@@ -1,0 +1,114 @@
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import SleepCard from '../components/SleepCard';
+import { deleteNight, getNights } from '../services/sleepService';
+import { formatDuration, sleepDuration } from '../utils/sleepMath';
+import { formatNightDate } from '../utils/dates';
+import { DEMO_UID } from '../config';
+import "../services/sleepService"
+
+export default function HistoryScreen() {
+  const [nights, setNights] = useState([]);
+  const [loading, setLoading] = useState(true); // טעינה ראשונה
+  const [refreshing, setRefreshing] = useState(false); // משיכה למטה לרענון
+  const [error, setError] = useState(null);
+
+  async function loadNights() {
+    setError(null);
+    try {
+      const data = await getNights(DEMO_UID);
+      setNights(data);
+    } catch (e) {
+      console.log('שגיאה בטעינה:', e);
+      setError('לא הצלחנו לטעון את הלילות.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // כמו useEffect, אבל רץ בכל פעם שהטאב נפתח, ולא רק בפעם הראשונה.
+  // ככה לילה שנשמר בטאב "רישום" מופיע כאן כשחוזרים
+  useFocusEffect(
+    useCallback(() => {
+      loadNights();
+    }, [])
+  );
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    await loadNights();
+    setRefreshing(false);
+  }
+
+  function confirmDelete(night) {
+    Alert.alert('למחוק את הלילה?', formatNightDate(night.date), [
+      { text: 'ביטול', style: 'cancel' },
+      { text: 'מחיקה', style: 'destructive', onPress: () => removeNight(night.id) },
+    ]);
+  }
+
+  async function removeNight(nightId) {
+    try {
+      await deleteNight(DEMO_UID, nightId);
+      // מעדכנים את הרשימה במקום, בלי לטעון הכל מחדש מהשרת
+      setNights((current) => current.filter((n) => n.id !== nightId));
+    } catch (e) {
+      console.log('שגיאה במחיקה:', e);
+      setError('המחיקה נכשלה. נסי שוב.');
+    }
+  }
+
+  // ערכים נגזרים
+  const total = nights.reduce((sum, n) => sum + sleepDuration(n.bedMin, n.wakeMin), 0);
+  const average = nights.length > 0 ? Math.round(total / nights.length) : 0;
+  const qualityTotal = nights.reduce((sum, n) => sum + n.quality, 0);
+  const qualityAverage = nights.length > 0 ? (qualityTotal / nights.length).toFixed(1) : '0';
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#b9a8ff" />
+      </View>
+    );
+  }
+
+  return (
+    <FlatList
+      data={nights}
+      keyExtractor={(night) => night.id}
+      renderItem={({ item }) => <SleepCard night={item} onLongPress={() => confirmDelete(item)} />}
+      contentContainerStyle={styles.list}
+      refreshing={refreshing}
+      onRefresh={handleRefresh}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <Text style={styles.title}>היסטוריה</Text>
+          <Text style={styles.sub}>
+            {nights.length} לילות · ממוצע {formatDuration(average)} שעות · איכות ממוצעת {qualityAverage}
+          </Text>
+          <Text style={styles.hint}>לחיצה ארוכה על לילה מוחקת אותו</Text>
+          {error ? (
+            <Pressable onPress={handleRefresh}>
+              <Text style={styles.error}>{error} לחצי לנסות שוב.</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      }
+      ListEmptyComponent={
+        error ? null : <Text style={styles.empty}>עוד אין לילות. רשמי את הראשון בטאב "רישום".</Text>
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  list: { paddingTop: 80, paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
+  header: { marginBottom: 8, gap: 4 },
+  title: { color: '#efeaff', fontSize: 32, fontWeight: '800' },
+  sub: { color: '#b3aad6', fontSize: 15 },
+  hint: { color: '#8f86b8', fontSize: 13 },
+  error: { color: '#ff7a59', fontSize: 14, marginTop: 6 },
+  empty: { color: '#b3aad6', fontSize: 15, textAlign: 'center', marginTop: 40 },
+});

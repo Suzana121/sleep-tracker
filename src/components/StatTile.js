@@ -15,7 +15,7 @@ export default function StatTile({ label, value, unit = '', accent = '#b9a8ff',h
         
         <Text style={styles.unit}> {unit}</Text>
         </Text>
-        <Text style={styles.hint}>{hint}</Text>
+        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       
     </View>
   );
