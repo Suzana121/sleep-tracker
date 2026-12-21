@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // כל מה שמתחת ל-users/{userId}, כולל nights וכל מה שנוסיף בעתיד
+    match /users/{userId}/{document=**} {
+      // רק משתמשת מחוברת, ורק אם ה-uid שלה הוא אותו userId שבנתיב
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    // כל השאר חסום. אין צורך לכתוב את זה: מה שלא הותר במפורש, אסור
+  }
+}

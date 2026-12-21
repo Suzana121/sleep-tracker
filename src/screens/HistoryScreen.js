@@ -5,10 +5,10 @@ import SleepCard from '../components/SleepCard';
 import { deleteNight, getNights } from '../services/sleepService';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
 import { formatNightDate } from '../utils/dates';
-import { DEMO_UID } from '../config';
-import "../services/sleepService"
+import { useAuth } from '../context/AuthContext';
 
 export default function HistoryScreen() {
+  const { user } = useAuth();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true); // טעינה ראשונה
   const [refreshing, setRefreshing] = useState(false); // משיכה למטה לרענון
@@ -17,7 +17,7 @@ export default function HistoryScreen() {
   async function loadNights() {
     setError(null);
     try {
-      const data = await getNights(DEMO_UID);
+      const data = await getNights(user.uid);
       setNights(data);
     } catch (e) {
       console.log('שגיאה בטעינה:', e);
@@ -32,7 +32,7 @@ export default function HistoryScreen() {
   useFocusEffect(
     useCallback(() => {
       loadNights();
-    }, [])
+    }, [user.uid])
   );
 
   async function handleRefresh() {
@@ -50,7 +50,7 @@ export default function HistoryScreen() {
 
   async function removeNight(nightId) {
     try {
-      await deleteNight(DEMO_UID, nightId);
+      await deleteNight(user.uid, nightId);
       // מעדכנים את הרשימה במקום, בלי לטעון הכל מחדש מהשרת
       setNights((current) => current.filter((n) => n.id !== nightId));
     } catch (e) {
@@ -96,7 +96,7 @@ export default function HistoryScreen() {
         </View>
       }
       ListEmptyComponent={
-        error ? null : <Text style={styles.empty}>עוד אין לילות. רשמי את הראשון בטאב "רישום".</Text>
+        error ? null : <Text style={styles.empty}>עוד אין לילות. רשמי את הראשון בטאב ״רישום״.</Text>
       }
     />
   );

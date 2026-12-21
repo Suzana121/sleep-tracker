@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import StatTile from '../components/StatTile';
+import { useAuth } from '../context/AuthContext';
 
 const lastNight = {
   hours: '7:20',
@@ -9,11 +10,26 @@ const lastNight = {
 };
 
 export default function DashboardScreen() {
-  const userName = 'סוזנה';
+  const { user, logout } = useAuth();
+  // 'suzana@gmail.com' -> 'suzana'
+  const userName = user.email.split('@')[0];
+
+  function confirmLogout() {
+    Alert.alert('להתנתק?', user.email, [
+      { text: 'ביטול', style: 'cancel' },
+      // אחרי signOut ה-user הופך ל-null, וה-layout מחזיר למסך ההתחברות
+      { text: 'התנתקות', style: 'destructive', onPress: logout },
+    ]);
+  }
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.hello}>בוקר טוב, {userName} 🌙</Text>
+      <View style={styles.top}>
+        <Text style={styles.hello}>בוקר טוב, {userName} 🌙</Text>
+        <Pressable onPress={confirmLogout} hitSlop={10}>
+          <Text style={styles.logout}>התנתקות</Text>
+        </Pressable>
+      </View>
       <Text style={styles.title}>הלילה שלך</Text>
 
       <View style={styles.row}>
@@ -31,7 +47,9 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: 80, paddingHorizontal: 20, gap: 12 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hello: { color: '#b3aad6', fontSize: 16 },
+  logout: { color: '#ff7a59', fontSize: 15, fontWeight: '700' },
   title: { color: '#efeaff', fontSize: 32, fontWeight: '800', marginBottom: 8 },
   row: { flexDirection: 'row', gap: 12 },
 });

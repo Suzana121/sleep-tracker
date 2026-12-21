@@ -10,7 +10,6 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { db } from '../firebase';
-import "firebase/firestore"
 
 // כל הגישה למסד הנתונים נמצאת בקובץ הזה. המסכים לא מדברים עם Firestore ישירות
 

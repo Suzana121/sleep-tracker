@@ -1,7 +1,16 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../../src/context/AuthContext';
 
 export default function TabsLayout() {
+  const { user } = useAuth();
+
+  // רגע אחרי התנתקות user כבר null, אבל הטאבים עוד לא הוסרו.
+  // בלי השורה הזו המסכים היו מנסים לקרוא user.uid ונופלים
+  if (!user) {
+    return null;
+  }
+
   return (
     <Tabs
       screenOptions={{

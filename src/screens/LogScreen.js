@@ -6,9 +6,10 @@ import TagChips from '../components/TagChips';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
 import { todayString } from '../utils/dates';
 import { addNight } from '../services/sleepService';
-import { DEMO_UID } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 export default function LogScreen() {
+  const { user } = useAuth(); // המשתמשת המחוברת
   const [bedMin, setBedMin] = useState(23 * 60); // 23:00
   const [wakeMin, setWakeMin] = useState(7 * 60); // 07:00
   const [quality, setQuality] = useState(3);
@@ -47,7 +48,7 @@ export default function LogScreen() {
     setSaving(true);
     setError(null);
     try {
-      await addNight(DEMO_UID, {
+      await addNight(user.uid, {
         date: todayString(),
         bedMin,
         wakeMin,
