@@ -5,6 +5,7 @@ export default {
   days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   // {{day}} and {{date}} are filled in by i18n.t(...)
+  months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   nightDate: '{{day}}, {{date}}',
   tags: {
     coffee: 'Coffee after 4 PM',
@@ -75,6 +76,17 @@ export default {
     save: 'Save night',
     saved: 'Saved ✓',
     saveError: 'Saving failed. Check your connection and try again.',
+    previousNight: 'Previous night',
+    nextNight: 'Next night',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    pickDate: 'Pick a date',
+    lastNight: 'Last night',
+    nightBetween: 'The night of {{from}} to {{to}}',
+    alreadyLogged: 'You already logged this night. Change anything and update it.',
+    update: 'Update night',
+    loadError: "Couldn't load your past nights. You can still save.",
+    calendarLegend: '• = night already logged',
   },
   history: {
     title: 'History',

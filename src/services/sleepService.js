@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -7,7 +6,9 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
@@ -22,13 +23,21 @@ function nightDoc(uid, nightId) {
   return doc(db, 'users', uid, 'nights', nightId);
 }
 
-// Create
-export async function addNight(uid, night) {
-  const ref = await addDoc(nightsCollection(uid), {
+// Create or replace. המזהה של הלילה הוא התאריך שלו ('2026-12-21'),
+// ולכן אי אפשר שיהיו שני לילות באותו תאריך: שמירה שנייה פשוט מחליפה את הראשונה
+export async function saveNight(uid, night) {
+  await setDoc(nightDoc(uid, night.date), {
     ...night,
-    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   });
-  return ref.id;
+
+  // לילות ישנים נשמרו עם מזהה אקראי, ולפעמים כמה פעמים לאותו תאריך.
+  // אחרי השמירה מוחקים אותם, כדי שיישאר רק הלילה הזה
+  const sameDate = await getDocs(query(nightsCollection(uid), where('date', '==', night.date)));
+  const oldCopies = sameDate.docs.filter((d) => d.id !== night.date);
+  await Promise.all(oldCopies.map((d) => deleteDoc(d.ref)));
+
+  return night.date;
 }
 
 // Read: החדש ביותר ראשון
