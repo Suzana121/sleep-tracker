@@ -1,5 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { initializeAuth, getReactNativePersistence } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // הערכים מגיעים מקובץ .env.local, שלא נכנס ל-git
 const firebaseConfig = {
@@ -13,3 +15,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+
+// initializeAuth ולא getAuth: ככה אפשר להגיד ל-Firebase איפה לשמור את החיבור.
+// AsyncStorage שומר אותו בזיכרון של הטלפון, ולכן נשארים מחוברות גם אחרי סגירת האפליקציה
+export const auth = initializeAuth(app, {
+  persistence: getReactNativePersistence(AsyncStorage),
+});

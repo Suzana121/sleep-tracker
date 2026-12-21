@@ -1,12 +1,40 @@
+import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { AuthProvider, useAuth } from '../src/context/AuthContext';
 
-// השורש של כל האפליקציה. בבלוק 5 נוסיף כאן את בדיקת ההתחברות
+// השורש עוטף הכל ב-AuthProvider, כדי שכל מסך יוכל לקרוא ל-useAuth()
 export default function RootLayout() {
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }} />
+    <AuthProvider>
+      <RootNavigator />
       <StatusBar style="light" />
-    </>
+    </AuthProvider>
+  );
+}
+
+// קומפוננטה נפרדת, כי useAuth עובד רק בתוך AuthProvider, ולא בקומפוננטה שיוצרת אותו
+function RootNavigator() {
+  const { user, initializing } = useAuth();
+
+  // עד ש-Firebase בודק אם יש חיבור שמור, מציגים ספינר. ככה מסך ההתחברות לא "מהבהב"
+  if (initializing) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#14112a', alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color="#b9a8ff" />
+      </View>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#14112a' } }}>
+      {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
+      <Stack.Protected guard={!!user}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!user}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
   );
 }

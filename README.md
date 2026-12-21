@@ -11,9 +11,10 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **History:** a list of every night, newest first, with the average duration and average quality. Pull down to refresh, long-press to delete.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Tab navigation** with Expo Router: Dashboard, Log, History.
+- **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the login screens.
+- **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
 
 **In progress**
-- Email and password sign-up and login (Firebase Auth), with each user's data protected by Firestore Security Rules
 - A real dashboard with a 7-day bar chart
 - A daily bedtime reminder and an insights screen ("on nights with coffee after 16:00 you slept 42 minutes less")
 - Unit tests for the sleep calculations (Jest)
@@ -24,7 +25,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 |---|---|
 | App | React Native 0.88, React 19, Expo SDK 58 |
 | Navigation | Expo Router (file-based routing) |
-| Backend | Firebase: Cloud Firestore (Auth coming next) |
+| Backend | Firebase Auth + Cloud Firestore with Security Rules |
 | Icons | `@expo/vector-icons` (Ionicons) |
 | Testing on device | Expo Go on Android |
 
@@ -34,6 +35,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 React Native app  ⇄  Firebase Auth  ⇄  Cloud Firestore + Security Rules
 ```
 
+- An `AuthProvider` (React Context) listens to Firebase Auth and exposes the signed-in user through a `useAuth()` hook. The root layout uses Expo Router's `Stack.Protected` to show either the `(auth)` screens or the `(tabs)` screens, so there is no manual redirect code.
 - Screens never talk to Firestore directly. All database access goes through one service file, `src/services/sleepService.js` (`addNight`, `getNights`, `updateNight`, `deleteNight`).
 - Time math is kept in plain functions in `src/utils/sleepMath.js`, separate from React, so it's easy to test.
 - Times are stored as **minutes after midnight** (23:00 = 1380) and only formatted for display.
@@ -59,20 +61,23 @@ Each night is one document under the user's own collection:
 
 ```
 app/                     # Expo Router: every file is a screen
-  _layout.js             # root stack + status bar
+  _layout.js             # AuthProvider + protected routes
+  (auth)/
+    login.js, register.js
   (tabs)/
     _layout.js           # tab bar and icons
     index.js             # Dashboard
     log.js               # Log a night
     history.js           # History
 src/
-  firebase.js            # Firebase initialization (config from .env.local)
-  config.js
+  firebase.js            # Firebase app, Firestore and Auth (config from .env.local)
+  context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   screens/               # screen components
   components/            # StatTile, TimeStepper, QualityPicker, TagChips, SleepCard
-  utils/                 # sleepMath.js, dates.js
+  utils/                 # sleepMath.js, dates.js, authErrors.js
   data/tags.js           # the single list of tags
+firestore.rules          # Security Rules (paste into the Firebase Console)
 ```
 
 ## Getting started
@@ -87,17 +92,15 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
    npm install
    ```
 
-2. In the [Firebase Console](https://console.firebase.google.com), create a project, add a **Web** app, and create a **Firestore** database.
+2. In the [Firebase Console](https://console.firebase.google.com):
+   - create a project and add a **Web** app
+   - **Authentication** → Sign-in method → enable **Email/Password**
+   - create a **Firestore** database, and paste the contents of `firestore.rules` into its **Rules** tab
 
-3. Create a `.env.local` file in the project root with the values from your Firebase web app config (this file is ignored by git):
+3. Copy the env template and fill in the values from your Firebase web app config (`.env.local` is ignored by git):
 
-   ```
-   EXPO_PUBLIC_FIREBASE_API_KEY=
-   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=
-   EXPO_PUBLIC_FIREBASE_PROJECT_ID=
-   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=
-   EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-   EXPO_PUBLIC_FIREBASE_APP_ID=
+   ```bash
+   cp .env.example .env.local
    ```
 
 4. Start the dev server and scan the QR code with Expo Go:
@@ -117,7 +120,7 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
 | 2 | Log screen: `useState`, events, conditional rendering | ✅ |
 | 3 | Expo Router tabs and history list: `FlatList`, keys | ✅ |
 | 4 | Firestore CRUD: async/await, loading and error states | ✅ |
-| 5 | Sign-up, login and Security Rules: Context, `useAuth` | ⏳ |
+| 5 | Sign-up, login and Security Rules: Context, `useAuth` | ✅ |
 | 6 | Dashboard and weekly chart: `useMemo` | |
 | 7 | Bedtime reminder, insights screen, Jest tests | |
 | 8 | Polish, screenshots, README | |

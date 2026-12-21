@@ -1,0 +1,53 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth';
+import { auth } from '../firebase';
+
+// 1. יוצרים "ערוץ" ריק. הערך שלו ייקבע ב-Provider
+const AuthContext = createContext(null);
+
+// 2. ה-Provider עוטף את כל האפליקציה ומחזיק את המשתמשת המחוברת
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  // בהתחלה עוד לא יודעים אם יש חיבור שמור בטלפון. עד ש-Firebase עונה, לא מציגים אף מסך
+  const [initializing, setInitializing] = useState(true);
+
+  useEffect(() => {
+    // Firebase קורא לפונקציה הזו בכל שינוי: בפתיחת האפליקציה, אחרי התחברות ואחרי התנתקות
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser); // null כשאף אחת לא מחוברת
+      setInitializing(false);
+    });
+    // פונקציית ניקוי: מפסיקים להאזין כשהקומפוננטה יוצאת מהמסך
+    return unsubscribe;
+  }, []);
+
+  // שלוש הפעולות לא מעדכנות את user בעצמן. onAuthStateChanged כבר יעשה את זה
+  function login(email, password) {
+    return signInWithEmailAndPassword(auth, email.trim(), password);
+  }
+
+  function register(email, password) {
+    return createUserWithEmailAndPassword(auth, email.trim(), password);
+  }
+
+  function logout() {
+    return signOut(auth);
+  }
+
+  const value = { user, initializing, login, register, logout };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+// 3. custom hook: כל מסך כותב useAuth() ומקבל את הכל
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth חייב להיות בתוך AuthProvider');
+  }
+  return context;
+}
