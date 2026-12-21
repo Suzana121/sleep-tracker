@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from './AppText';
 
 
-import { TAGS } from '../data/tags';
+import { TAGS, tagLabel } from '../data/tags';
 
 export default function TagChips({ selected, onToggle }) {
   return (
@@ -14,7 +15,7 @@ export default function TagChips({ selected, onToggle }) {
             onPress={() => onToggle(tag.id)}
             style={[styles.chip, isOn && styles.chipOn]}
           >
-            <Text style={[styles.text, isOn && styles.textOn]}>{tag.label}</Text>
+            <Text style={[styles.text, isOn && styles.textOn]}>{tagLabel(tag.id)}</Text>
           </Pressable>
         );
       })}

@@ -1,11 +1,11 @@
-const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+import { t } from '../i18n';
 
-// '2026-12-15' -> 'יום שלישי, 15.12'
+// '2026-12-15' -> 'Tuesday, 15.12' / 'יום שלישי, 15.12'
 export function formatNightDate(dateString) {
   // מפרקים ידנית: new Date('2026-12-15') מתפרש כ-UTC ועלול לתת יום לא נכון
   const [year, month, day] = dateString.split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return `יום ${DAYS[date.getDay()]}, ${day}.${month}`;
+  return t('nightDate', { day: t('days')[date.getDay()], date: `${day}.${month}` });
 }
 
 // התאריך של היום, לפי השעון של הטלפון: '2026-12-20'

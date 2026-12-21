@@ -1,13 +1,20 @@
 import { ActivityIndicator, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { direction } from '../src/i18n';
 
 // השורש עוטף הכל ב-AuthProvider, כדי שכל מסך יוכל לקרוא ל-useAuth()
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootNavigator />
+      {/* direction: 'rtl' in Hebrew flips rows and aligns text to the right for the whole app */}
+      <View style={{ flex: 1, direction }}>
+        {/* LocaleProvider tells the navigators (tabs, stack animations) about the direction too */}
+        <LocaleProvider direction={direction}>
+          <RootNavigator />
+        </LocaleProvider>
+      </View>
       <StatusBar style="light" />
     </AuthProvider>
   );
