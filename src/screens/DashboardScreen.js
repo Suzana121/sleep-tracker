@@ -1,57 +1,179 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
 import StatTile from '../components/StatTile';
+import WeekChart from '../components/WeekChart';
 import { useAuth } from '../context/AuthContext';
+import { getNights } from '../services/sleepService';
+import { formatDuration, formatTime } from '../utils/sleepMath';
+import { todayString } from '../utils/dates';
+import { dashboardStats } from '../utils/stats';
 import { t } from '../i18n';
 
-const lastNight = {
-  hours: '7:20',
-  quality: 4,
-  weekAverage: '6:52',
-  wakeTime: '7:00',
-};
+// 'Good morning' / 'Good afternoon' / ... by the phone's clock
+function greetingKey(hour) {
+  if (hour >= 5 && hour < 12) return 'dashboard.greetingMorning';
+  if (hour >= 12 && hour < 17) return 'dashboard.greetingAfternoon';
+  if (hour >= 17 && hour < 22) return 'dashboard.greetingEvening';
+  return 'dashboard.greetingNight';
+}
+
+// +20 -> '+20 min vs. the night before'
+function changeHint(minutes) {
+  if (minutes === null) return '';
+  if (minutes === 0) return t('dashboard.sameAsBefore');
+  const key = minutes > 0 ? 'dashboard.moreThanBefore' : 'dashboard.lessThanBefore';
+  return t(key, { duration: formatDuration(Math.abs(minutes)) });
+}
 
 export default function DashboardScreen() {
   const { user, logout } = useAuth();
-  // 'suzana@gmail.com' -> 'suzana'
+  const [nights, setNights] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   const userName = user.email.split('@')[0];
+
+  async function loadNights() {
+    setError(null);
+    try {
+      setNights(await getNights(user.uid));
+    } catch (e) {
+      console.log('Dashboard load error:', e);
+      setError(t('dashboard.loadError'));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Reload every time the tab opens, so a night saved in "Log" shows up here
+  useFocusEffect(
+    useCallback(() => {
+      loadNights();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user.uid])
+  );
+
+  // All the numbers are derived from `nights`. useMemo recalculates them only when nights change
+  const stats = useMemo(() => dashboardStats(nights, todayString()), [nights]);
 
   function confirmLogout() {
     Alert.alert(t('dashboard.logoutConfirm'), user.email, [
       { text: t('common.cancel'), style: 'cancel' },
-      // אחרי signOut ה-user הופך ל-null, וה-layout מחזיר למסך ההתחברות
       { text: t('dashboard.logout'), style: 'destructive', onPress: logout },
     ]);
   }
 
-  return (
-    <View style={styles.screen}>
-      <View style={styles.top}>
-        <Text style={styles.hello}>{t('dashboard.greeting', { name: userName })}</Text>
-        <Pressable onPress={confirmLogout} hitSlop={10}>
-          <Text style={styles.logout}>{t('dashboard.logout')}</Text>
-        </Pressable>
+  const header = (
+    <View style={styles.top}>
+      <Text style={styles.hello}>{t(greetingKey(new Date().getHours()), { name: userName })}</Text>
+      <Pressable onPress={confirmLogout} hitSlop={10}>
+        <Text style={styles.logout}>{t('dashboard.logout')}</Text>
+      </Pressable>
+    </View>
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#b9a8ff" />
       </View>
+    );
+  }
+
+  // No nights yet: invite her to log the first one
+  if (!stats.last) {
+    return (
+      <View style={styles.screen}>
+        {header}
+        <View style={styles.emptyBox}>
+          <Text style={styles.emptyMoon}>🌙</Text>
+          <Text style={styles.emptyTitle}>{t('dashboard.emptyTitle')}</Text>
+          <Text style={styles.emptyText}>{error ?? t('dashboard.emptyText')}</Text>
+          <Pressable style={styles.button} onPress={() => (error ? loadNights() : router.push('/log'))}>
+            <Text style={styles.buttonText}>
+              {error ? t('dashboard.retry') : t('dashboard.logFirst')}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  const { last, lastMinutes, changeMinutes, week, weekAverage, weekNights } = stats;
+
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      {header}
       <Text style={styles.title}>{t('dashboard.title')}</Text>
 
       <View style={styles.row}>
-        <StatTile label={t('dashboard.sleepHours')} value={lastNight.hours} unit={t('dashboard.hoursUnit')} hint={t('dashboard.vsYesterday')} />
-        <StatTile label={t('dashboard.quality')} value={lastNight.quality} unit={t('dashboard.outOf5')} accent="#ffe9b8" />
+        <StatTile
+          label={t('dashboard.sleepHours')}
+          value={formatDuration(lastMinutes)}
+          unit={t('dashboard.hoursUnit')}
+          hint={changeHint(changeMinutes)}
+          accent={lastMinutes < 6 * 60 ? '#ff7a59' : '#b9a8ff'}
+        />
+        <StatTile
+          label={t('dashboard.quality')}
+          value={last.quality}
+          unit={t('dashboard.outOf5')}
+          accent="#ffe9b8"
+        />
       </View>
 
       <View style={styles.row}>
-        <StatTile label={t('dashboard.weekAverage')} value={lastNight.weekAverage} unit={t('dashboard.hoursUnit')} accent="#ff7a59" />
-        <StatTile label={t('dashboard.wakeTime')} value={lastNight.wakeTime} accent="#ff7a59" />
+        <StatTile
+          label={t('dashboard.bedTime')}
+          value={formatTime(last.bedMin)}
+          accent="#b9a8ff"
+        />
+        <StatTile
+          label={t('dashboard.wakeTime')}
+          value={formatTime(last.wakeMin)}
+          accent="#ffe9b8"
+        />
       </View>
-    </View>
+
+      <View style={styles.weekHeader}>
+        <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
+        <Text style={styles.weekAvg}>
+          {weekAverage === null
+            ? ''
+            : t('dashboard.weekSummary', { average: formatDuration(weekAverage), count: weekNights })}
+        </Text>
+      </View>
+      <WeekChart days={week} />
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingTop: 80, paddingHorizontal: 20, gap: 12 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hello: { color: '#b3aad6', fontSize: 16 },
   logout: { color: '#ff7a59', fontSize: 15, fontWeight: '700' },
   title: { color: '#efeaff', fontSize: 32, fontWeight: '800', marginBottom: 8 },
   row: { flexDirection: 'row', gap: 12 },
+  weekHeader: { marginTop: 12, gap: 2 },
+  section: { color: '#efeaff', fontSize: 17, fontWeight: '700' },
+  weekAvg: { color: '#b3aad6', fontSize: 14 },
+  error: { color: '#ff7a59', fontSize: 14 },
+  emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 80 },
+  emptyMoon: { fontSize: 48 },
+  emptyTitle: { color: '#efeaff', fontSize: 24, fontWeight: '800', textAlign: 'center' },
+  emptyText: { color: '#b3aad6', fontSize: 15, textAlign: 'center', maxWidth: 280 },
+  button: {
+    marginTop: 12,
+    backgroundColor: '#ff7a59',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+  },
+  buttonText: { color: '#1a0d08', fontSize: 16, fontWeight: '800', textAlign: 'center' },
 });

@@ -7,6 +7,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 ## Features
 
 **Working now**
+- **Dashboard:** last night's hours (with the change from the night before), quality, bedtime and wake time, plus a 7-day bar chart and weekly average. Short nights are highlighted, and a new user gets an empty state that leads to logging the first night.
 - **Log a night:** bedtime and wake time in 15-minute steps, a 1–5 quality rating, and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
 - **History:** a list of every night, newest first, with the average duration and average quality. Pull down to refresh, long-press to delete.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
@@ -16,7 +17,6 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
 
 **In progress**
-- A real dashboard with a 7-day bar chart
 - A daily bedtime reminder and an insights screen ("on nights with coffee after 16:00 you slept 42 minutes less")
 - Unit tests for the sleep calculations (Jest)
 
@@ -39,7 +39,7 @@ React Native app  ⇄  Firebase Auth  ⇄  Cloud Firestore + Security Rules
 
 - An `AuthProvider` (React Context) listens to Firebase Auth and exposes the signed-in user through a `useAuth()` hook. The root layout uses Expo Router's `Stack.Protected` to show either the `(auth)` screens or the `(tabs)` screens, so there is no manual redirect code.
 - Screens never talk to Firestore directly. All database access goes through one service file, `src/services/sleepService.js` (`addNight`, `getNights`, `updateNight`, `deleteNight`).
-- Time math is kept in plain functions in `src/utils/sleepMath.js`, separate from React, so it's easy to test.
+- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
 - Times are stored as **minutes after midnight** (23:00 = 1380) and only formatted for display.
 
 ### Data model
@@ -76,8 +76,8 @@ src/
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   screens/               # screen components
-  components/            # AppText (direction-aware text), StatTile, TimeStepper, QualityPicker, TagChips, SleepCard
-  utils/                 # sleepMath.js, dates.js, authErrors.js
+  components/            # AppText (direction-aware text), WeekChart, StatTile, TimeStepper, QualityPicker, TagChips, SleepCard
+  utils/                 # sleepMath.js, dateMath.js, stats.js, dates.js, authErrors.js
   i18n/                  # en.js (base language), he.js, setup
   data/tags.js           # the single list of tags
 firestore.rules          # Security Rules (paste into the Firebase Console)
@@ -124,6 +124,6 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
 | 3 | Expo Router tabs and history list: `FlatList`, keys | ✅ |
 | 4 | Firestore CRUD: async/await, loading and error states | ✅ |
 | 5 | Sign-up, login and Security Rules: Context, `useAuth` | ✅ |
-| 6 | Dashboard and weekly chart: `useMemo` | |
+| 6 | Dashboard and weekly chart: `useMemo` | ✅ |
 | 7 | Bedtime reminder, insights screen, Jest tests | |
 | 8 | Polish, screenshots, README | |

@@ -34,6 +34,7 @@ export default function HistoryScreen() {
   useFocusEffect(
     useCallback(() => {
       loadNights();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user.uid])
   );
 
