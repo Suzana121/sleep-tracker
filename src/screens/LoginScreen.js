@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet } from 'react-native';
+import Text from '../components/AppText';
 import { Link } from 'expo-router';
 import AuthField from '../components/AuthField';
 import { useAuth } from '../context/AuthContext';
 import { authErrorMessage } from '../utils/authErrors';
+import { t } from '../i18n';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -19,7 +21,7 @@ export default function LoginScreen() {
       await login(email, password);
       // אין כאן router.push: כש-user משתנה, ה-layout מעביר לטאבים לבד
     } catch (e) {
-      console.log('שגיאה בהתחברות:', e.code);
+      console.log('Login error:', e.code);
       setError(authErrorMessage(e));
       setLoading(false);
     }
@@ -28,11 +30,11 @@ export default function LoginScreen() {
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text style={styles.moon}>🌙</Text>
-      <Text style={styles.title}>ברוכה השבה</Text>
-      <Text style={styles.sub}>התחברי כדי לראות את הלילות שלך</Text>
+      <Text style={styles.title}>{t('auth.loginTitle')}</Text>
+      <Text style={styles.sub}>{t('auth.loginSubtitle')}</Text>
 
       <AuthField
-        label="אימייל"
+        label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -40,7 +42,7 @@ export default function LoginScreen() {
         placeholder="you@example.com"
       />
       <AuthField
-        label="סיסמה"
+        label={t('auth.password')}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -57,13 +59,13 @@ export default function LoginScreen() {
         {loading ? (
           <ActivityIndicator color="#1a0d08" />
         ) : (
-          <Text style={styles.buttonText}>התחברות</Text>
+          <Text style={styles.buttonText}>{t('auth.loginButton')}</Text>
         )}
       </Pressable>
 
       {/* Link הוא כמו a href, אבל בין מסכים */}
       <Link href="/register" style={styles.link}>
-        <Text>אין לך חשבון? להרשמה</Text>
+        <Text>{t('auth.toRegister')}</Text>
       </Link>
     </ScrollView>
   );

@@ -12,6 +12,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Tab navigation** with Expo Router: Dashboard, Log, History.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the login screens.
+- **English and Hebrew:** the app follows the phone's language, with full right-to-left layout in Hebrew.
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
 
 **In progress**
@@ -27,6 +28,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 | Navigation | Expo Router (file-based routing) |
 | Backend | Firebase Auth + Cloud Firestore with Security Rules |
 | Icons | `@expo/vector-icons` (Ionicons) |
+| Localization | `expo-localization` + `i18n-js`, RTL layout |
 | Testing on device | Expo Go on Android |
 
 ## Architecture
@@ -74,8 +76,9 @@ src/
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   screens/               # screen components
-  components/            # StatTile, TimeStepper, QualityPicker, TagChips, SleepCard
+  components/            # AppText (direction-aware text), StatTile, TimeStepper, QualityPicker, TagChips, SleepCard
   utils/                 # sleepMath.js, dates.js, authErrors.js
+  i18n/                  # en.js (base language), he.js, setup
   data/tags.js           # the single list of tags
 firestore.rules          # Security Rules (paste into the Firebase Console)
 ```

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from './AppText';
 import { addMinutes, formatTime } from '../utils/sleepMath';
 
 // לא מחזיקה state! מקבלת את השעה מההורה, ומבקשת ממנו לשנות דרך onChange

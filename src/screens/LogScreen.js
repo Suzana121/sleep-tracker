@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import TimeStepper from '../components/TimeStepper';
 import QualityPicker from '../components/QualityPicker';
 import TagChips from '../components/TagChips';
@@ -7,6 +8,7 @@ import { formatDuration, sleepDuration } from '../utils/sleepMath';
 import { todayString } from '../utils/dates';
 import { addNight } from '../services/sleepService';
 import { useAuth } from '../context/AuthContext';
+import { t } from '../i18n';
 
 export default function LogScreen() {
   const { user } = useAuth(); // המשתמשת המחוברת
@@ -58,8 +60,8 @@ export default function LogScreen() {
       });
       setSaved(true);
     } catch (e) {
-      console.log('שגיאה בשמירה:', e);
-      setError('השמירה נכשלה. בדקי את החיבור לאינטרנט ונסי שוב.');
+      console.log('Save error:', e);
+      setError(t('log.saveError'));
     } finally {
       setSaving(false); // רץ תמיד, גם אחרי הצלחה וגם אחרי שגיאה
     }
@@ -67,22 +69,22 @@ export default function LogScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.title}>רישום לילה</Text>
+      <Text style={styles.title}>{t('log.title')}</Text>
 
       <View style={styles.row}>
-        <TimeStepper label="הלכתי לישון" minutes={bedMin} onChange={changeBedTime} />
-        <TimeStepper label="קמתי" minutes={wakeMin} onChange={changeWakeTime} />
+        <TimeStepper label={t('log.bedTime')} minutes={bedMin} onChange={changeBedTime} />
+        <TimeStepper label={t('log.wakeTime')} minutes={wakeMin} onChange={changeWakeTime} />
       </View>
 
-      <Text style={styles.duration}>ישנת {formatDuration(duration)} שעות</Text>
+      <Text style={styles.duration}>{t('log.slept', { duration: formatDuration(duration) })}</Text>
       {duration < 6 * 60 ? (
-        <Text style={styles.warn}>פחות מ-6 שעות. מגיע לך לילה טוב יותר</Text>
+        <Text style={styles.warn}>{t('log.shortWarning')}</Text>
       ) : null}
 
-      <Text style={styles.section}>איך ישנת?</Text>
+      <Text style={styles.section}>{t('log.howDidYouSleep')}</Text>
       <QualityPicker value={quality} onChange={changeQuality} />
 
-      <Text style={styles.section}>מה היה אתמול?</Text>
+      <Text style={styles.section}>{t('log.yesterday')}</Text>
       <TagChips selected={tags} onToggle={toggleTag} />
 
       <Pressable
@@ -93,7 +95,7 @@ export default function LogScreen() {
         {saving ? (
           <ActivityIndicator color="#1a0d08" />
         ) : (
-          <Text style={styles.saveText}>{saved ? 'נשמר ✓' : 'שמירת הלילה'}</Text>
+          <Text style={styles.saveText}>{saved ? t('log.saved') : t('log.save')}</Text>
         )}
       </Pressable>
 

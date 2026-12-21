@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import Text from './AppText';
 
 // שדה טקסט עם תווית. את כל השאר (secureTextEntry, keyboardType...) מעבירים הלאה ל-TextInput
 export default function AuthField({ label, value, onChangeText, ...inputProps }) {
@@ -30,5 +31,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     color: '#efeaff',
     fontSize: 16,
+    textAlign: 'left', // start: left in English, right in Hebrew
   },
 });

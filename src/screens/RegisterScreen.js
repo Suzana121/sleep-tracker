@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet } from 'react-native';
+import Text from '../components/AppText';
 import { Link } from 'expo-router';
 import AuthField from '../components/AuthField';
 import { useAuth } from '../context/AuthContext';
 import { authErrorMessage } from '../utils/authErrors';
+import { t } from '../i18n';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
@@ -16,7 +18,7 @@ export default function RegisterScreen() {
   async function handleRegister() {
     // בדיקה בצד הלקוח, לפני שפונים לשרת
     if (password !== confirm) {
-      setError('הסיסמאות לא זהות.');
+      setError(t('auth.mismatch'));
       return;
     }
     setLoading(true);
@@ -25,7 +27,7 @@ export default function RegisterScreen() {
       // אחרי הרשמה מוצלחת Firebase גם מחבר אוטומטית, וה-layout מעביר לטאבים
       await register(email, password);
     } catch (e) {
-      console.log('שגיאה בהרשמה:', e.code);
+      console.log('Register error:', e.code);
       setError(authErrorMessage(e));
       setLoading(false);
     }
@@ -34,11 +36,11 @@ export default function RegisterScreen() {
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text style={styles.moon}>🌙</Text>
-      <Text style={styles.title}>חשבון חדש</Text>
-      <Text style={styles.sub}>הלילות שלך יישמרו רק בשבילך</Text>
+      <Text style={styles.title}>{t('auth.registerTitle')}</Text>
+      <Text style={styles.sub}>{t('auth.registerSubtitle')}</Text>
 
       <AuthField
-        label="אימייל"
+        label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -46,14 +48,14 @@ export default function RegisterScreen() {
         placeholder="you@example.com"
       />
       <AuthField
-        label="סיסמה (לפחות 6 תווים)"
+        label={t('auth.passwordHint')}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         autoComplete="new-password"
       />
       <AuthField
-        label="סיסמה שוב"
+        label={t('auth.confirmPassword')}
         value={confirm}
         onChangeText={setConfirm}
         secureTextEntry
@@ -70,12 +72,12 @@ export default function RegisterScreen() {
         {loading ? (
           <ActivityIndicator color="#1a0d08" />
         ) : (
-          <Text style={styles.buttonText}>הרשמה</Text>
+          <Text style={styles.buttonText}>{t('auth.registerButton')}</Text>
         )}
       </Pressable>
 
       <Link href="/login" style={styles.link}>
-        <Text>כבר יש לך חשבון? להתחברות</Text>
+        <Text>{t('auth.toLogin')}</Text>
       </Link>
     </ScrollView>
   );

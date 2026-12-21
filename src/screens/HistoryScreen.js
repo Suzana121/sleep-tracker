@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import { useFocusEffect } from 'expo-router';
 import SleepCard from '../components/SleepCard';
 import { deleteNight, getNights } from '../services/sleepService';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
 import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
+import { t } from '../i18n';
 
 export default function HistoryScreen() {
   const { user } = useAuth();
@@ -20,8 +22,8 @@ export default function HistoryScreen() {
       const data = await getNights(user.uid);
       setNights(data);
     } catch (e) {
-      console.log('שגיאה בטעינה:', e);
-      setError('לא הצלחנו לטעון את הלילות.');
+      console.log('Load error:', e);
+      setError(t('history.loadError'));
     } finally {
       setLoading(false);
     }
@@ -42,9 +44,9 @@ export default function HistoryScreen() {
   }
 
   function confirmDelete(night) {
-    Alert.alert('למחוק את הלילה?', formatNightDate(night.date), [
-      { text: 'ביטול', style: 'cancel' },
-      { text: 'מחיקה', style: 'destructive', onPress: () => removeNight(night.id) },
+    Alert.alert(t('history.deleteConfirm'), formatNightDate(night.date), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => removeNight(night.id) },
     ]);
   }
 
@@ -54,8 +56,8 @@ export default function HistoryScreen() {
       // מעדכנים את הרשימה במקום, בלי לטעון הכל מחדש מהשרת
       setNights((current) => current.filter((n) => n.id !== nightId));
     } catch (e) {
-      console.log('שגיאה במחיקה:', e);
-      setError('המחיקה נכשלה. נסי שוב.');
+      console.log('Delete error:', e);
+      setError(t('history.deleteError'));
     }
   }
 
@@ -83,20 +85,24 @@ export default function HistoryScreen() {
       onRefresh={handleRefresh}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={styles.title}>היסטוריה</Text>
+          <Text style={styles.title}>{t('history.title')}</Text>
           <Text style={styles.sub}>
-            {nights.length} לילות · ממוצע {formatDuration(average)} שעות · איכות ממוצעת {qualityAverage}
+            {t('history.summary', {
+              count: nights.length,
+              average: formatDuration(average),
+              quality: qualityAverage,
+            })}
           </Text>
-          <Text style={styles.hint}>לחיצה ארוכה על לילה מוחקת אותו</Text>
+          <Text style={styles.hint}>{t('history.deleteHint')}</Text>
           {error ? (
             <Pressable onPress={handleRefresh}>
-              <Text style={styles.error}>{error} לחצי לנסות שוב.</Text>
+              <Text style={styles.error}>{error} {t('history.retry')}</Text>
             </Pressable>
           ) : null}
         </View>
       }
       ListEmptyComponent={
-        error ? null : <Text style={styles.empty}>עוד אין לילות. רשמי את הראשון בטאב ״רישום״.</Text>
+        error ? null : <Text style={styles.empty}>{t('history.empty')}</Text>
       }
     />
   );
