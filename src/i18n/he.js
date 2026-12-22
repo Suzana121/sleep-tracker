@@ -12,6 +12,12 @@ export default {
     alcohol: 'אלכוהול',
     heavyMeal: 'ארוחה כבדה',
   },
+  welcome: {
+    title: 'כל בוקר טוב מתחיל בלילה טוב',
+    subtitle: 'רשמי איך ישנת, וגלי מה עוזר לך לקום ערנית.',
+    getStarted: 'בואי נתחיל',
+    haveAccount: 'כבר יש לי חשבון',
+  },
   auth: {
     email: 'אימייל',
     password: 'סיסמה',
@@ -26,6 +32,10 @@ export default {
     registerButton: 'הרשמה',
     toLogin: 'כבר יש לך חשבון? להתחברות',
     mismatch: 'הסיסמאות לא זהות.',
+    forgot: 'שכחתי סיסמה',
+    sendingReset: 'שולחת…',
+    forgotNeedsEmail: 'הקלידי את האימייל שלך, ואז לחצי על "שכחתי סיסמה".',
+    resetSent: 'אם יש חשבון עם {{email}}, שלחנו אליו קישור לבחירת סיסמה חדשה. כדאי לבדוק גם בספאם.',
     errors: {
       'auth/invalid-email': 'כתובת האימייל לא תקינה.',
       'auth/missing-password': 'צריך להקליד סיסמה.',

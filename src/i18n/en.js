@@ -14,6 +14,12 @@ export default {
     alcohol: 'Alcohol',
     heavyMeal: 'Heavy meal',
   },
+  welcome: {
+    title: 'Every good morning starts with a good night',
+    subtitle: 'Log how you slept and find out what helps you wake up rested.',
+    getStarted: 'Get started',
+    haveAccount: 'I already have an account',
+  },
   auth: {
     email: 'Email',
     password: 'Password',
@@ -28,6 +34,10 @@ export default {
     registerButton: 'Sign up',
     toLogin: 'Already have an account? Log in',
     mismatch: "Passwords don't match.",
+    forgot: 'Forgot password?',
+    sendingReset: 'Sending…',
+    forgotNeedsEmail: 'Type your email, then tap "Forgot password?".',
+    resetSent: "If there's an account for {{email}}, we sent it a link to choose a new password. Check your spam folder too.",
     errors: {
       'auth/invalid-email': 'That email address is not valid.',
       'auth/missing-password': 'Please enter a password.',
