@@ -13,14 +13,12 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Sleep stages:** every night shows deep, REM and light sleep on the dashboard and in history. They're estimated from the night's length (about 18% deep, 22% REM), not measured, and the app says so.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Insights:** for each tag, how much more or less you slept, and how the quality changed, compared with nights without it ("Coffee after 4 PM: 42 min less sleep"). A tag needs at least 3 nights with it and 3 without before it gets an insight, and until then the screen shows how many more nights it needs.
+- **Bedtime reminder:** a daily notification you turn on from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
 - **English and Hebrew:** the app follows the phone's language, with full right-to-left layout in Hebrew.
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
-- **Tests:** Jest tests cover the sleep, date, dashboard and insights math, including nights that cross midnight, month and year changes, and a new user with no nights.
-
-**In progress**
-- A daily bedtime reminder
+- **Tests:** Jest tests cover the sleep, date, dashboard, insights and reminder math, including nights that cross midnight, month and year changes, and a new user with no nights.
 
 ## Tech stack
 
@@ -30,6 +28,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 | Navigation | Expo Router (file-based routing) |
 | Backend | Firebase Auth + Cloud Firestore with Security Rules |
 | Icons | `@expo/vector-icons` (Ionicons) |
+| Notifications | `expo-notifications` (local daily reminder) |
 | Graphics | `react-native-svg` (the sleep clock) |
 | Localization | `expo-localization` + `i18n-js`, RTL layout |
 | Unit tests | Jest with the `jest-expo` preset |
@@ -43,7 +42,7 @@ React Native app  ⇄  Firebase Auth  ⇄  Cloud Firestore + Security Rules
 
 - An `AuthProvider` (React Context) listens to Firebase Auth and exposes the signed-in user through a `useAuth()` hook. The root layout uses Expo Router's `Stack.Protected` to show either the `(auth)` screens or the `(tabs)` screens, so there is no manual redirect code.
 - Screens never talk to Firestore directly. All database access goes through one service file, `src/services/sleepService.js` (`addNight`, `getNights`, `updateNight`, `deleteNight`).
-- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`, `insights.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
+- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`, `insights.js`, `reminder.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
 - Times are stored as **minutes after midnight** (23:00 = 1380) and only formatted for display.
 - Colors, text sizes, spacing and corner radius live in one file, `src/theme.js`. Screens and components use `colors.primary` or `spacing.md` instead of writing `'#b9a8ff'` or `12` themselves, so a change there shows up everywhere.
 
@@ -82,9 +81,10 @@ src/
   theme.js               # colors, font sizes, spacing and radius used by every screen
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
+  services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone
   screens/               # screen components
-  components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard
-  utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, dates.js, authErrors.js
+  components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard, ReminderCard
+  utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, reminder.js, dates.js, authErrors.js
   i18n/                  # en.js (base language), he.js, setup
   data/tags.js           # the single list of tags
 __tests__/               # Jest tests for the math in src/utils (outside app/, so they aren't routes)
@@ -139,5 +139,5 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
 | 4 | Firestore CRUD: async/await, loading and error states | ✅ |
 | 5 | Sign-up, login and Security Rules: Context, `useAuth` | ✅ |
 | 6 | Dashboard and weekly chart: `useMemo` | ✅ |
-| 7 | Bedtime reminder, insights screen, Jest tests | Tests ✅ Insights ✅ |
+| 7 | Bedtime reminder, insights screen, Jest tests | ✅ |
 | 8 | Polish, screenshots, README | |

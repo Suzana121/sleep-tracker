@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'react';
+import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Text from './AppText';
+import { loadReminder, turnOffReminder, turnOnReminder } from '../services/reminderService';
+import { addMinutes, formatTime } from '../utils/sleepMath';
+import { REMINDER_STEP } from '../utils/reminder';
+import { t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
+
+// The bedtime reminder on the dashboard: a switch, and − / + to move the time.
+// `suggested` = half an hour before your usual bedtime, used until you pick a time yourself
+// `bedtime` = your usual bedtime (or null), shown as a hint
+export default function ReminderCard({ suggested, bedtime }) {
+  const [enabled, setEnabled] = useState(false);
+  // The time you saved or picked. null = none yet, so the card follows the suggestion,
+  // which moves as you log nights. `minutes` is derived on every render, not copied into state
+  const [picked, setPicked] = useState(null);
+  const minutes = picked ?? suggested;
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false); // notifications are turned off for the app
+  const [error, setError] = useState(null);
+
+  // Read the saved setting from the phone once
+  useEffect(() => {
+    loadReminder()
+      .then((saved) => {
+        if (saved) {
+          setEnabled(saved.enabled);
+          setPicked(saved.minutes);
+        }
+      })
+      .catch((e) => console.log('Reminder load error:', e))
+      .finally(() => setLoaded(true));
+  }, []);
+
+  // Schedule (or cancel) the notification, then show the new state
+  async function apply(nextEnabled, nextMinutes) {
+    setBusy(true);
+    setError(null);
+    setBlocked(false);
+    try {
+      if (nextEnabled) {
+        const allowed = await turnOnReminder(nextMinutes);
+        if (!allowed) {
+          setBlocked(true);
+          setEnabled(false);
+          return;
+        }
+      } else {
+        await turnOffReminder(nextMinutes);
+      }
+      setEnabled(nextEnabled);
+      setPicked(nextMinutes);
+    } catch (e) {
+      console.log('Reminder error:', e);
+      setError(t('reminder.error'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function move(delta) {
+    const next = addMinutes(minutes, delta);
+    if (enabled) apply(true, next); // already on: move the scheduled notification too
+    else setPicked(next);
+  }
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.top}>
+        <View style={styles.titleBox}>
+          <Text style={styles.title}>{t('reminder.title')}</Text>
+          <Text style={styles.sub}>{enabled ? t('reminder.onText') : t('reminder.offText')}</Text>
+        </View>
+        <Switch
+          value={enabled}
+          onValueChange={(value) => apply(value, minutes)}
+          disabled={busy || !loaded}
+          trackColor={{ false: colors.border, true: colors.primary }}
+          thumbColor={colors.text}
+          accessibilityLabel={t('reminder.title')}
+        />
+      </View>
+
+      <View style={styles.timeRow}>
+        <Pressable
+          style={styles.step}
+          onPress={() => move(-REMINDER_STEP)}
+          disabled={busy}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('reminder.earlier', { m: REMINDER_STEP })}
+        >
+          <Ionicons name="remove" size={22} color={colors.text} />
+        </Pressable>
+        <Text style={[styles.time, !enabled && styles.timeOff]}>{formatTime(minutes)}</Text>
+        <Pressable
+          style={styles.step}
+          onPress={() => move(REMINDER_STEP)}
+          disabled={busy}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('reminder.later', { m: REMINDER_STEP })}
+        >
+          <Ionicons name="add" size={22} color={colors.text} />
+        </Pressable>
+      </View>
+
+      {bedtime !== null ? (
+        <Text style={styles.hint}>{t('reminder.usualBedtime', { time: formatTime(bedtime) })}</Text>
+      ) : null}
+
+      {blocked ? (
+        <Pressable onPress={() => Linking.openSettings()}>
+          <Text style={styles.error}>{t('reminder.blocked')}</Text>
+        </Pressable>
+      ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.lg, gap: spacing.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  titleBox: { flex: 1, gap: 2 },
+  title: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
+  sub: { color: colors.textMuted, fontSize: fontSizes.small },
+  timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xxl },
+  step: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.large,
+    backgroundColor: colors.cardRaised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  time: { color: colors.primary, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], minWidth: 100, textAlign: 'center' },
+  timeOff: { color: colors.textFaint },
+  hint: { color: colors.textFaint, fontSize: fontSizes.caption, textAlign: 'center' },
+  error: { color: colors.warning, fontSize: fontSizes.body },
+});

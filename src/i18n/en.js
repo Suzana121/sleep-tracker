@@ -144,4 +144,17 @@ export default {
     loadError: "Couldn't load your nights.",
     retry: 'Tap to try again.',
   },
+  reminder: {
+    title: 'Bedtime reminder',
+    onText: 'Every day at this time',
+    offText: 'Off. Turn it on to get a nudge every evening',
+    earlier: '{{m}} minutes earlier',
+    later: '{{m}} minutes later',
+    usualBedtime: 'Your usual bedtime is {{time}}',
+    blocked: "Notifications are off for this app. Tap to open your phone's settings and allow them.",
+    error: "Couldn't set the reminder. Please try again.",
+    channelName: 'Bedtime reminder',
+    notificationTitle: 'Time to wind down 🌙',
+    notificationBody: 'Put the screen away and get ready for bed.',
+  },
 };
