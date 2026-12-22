@@ -1,48 +1,71 @@
-// The app's look in one place: colors, text sizes, spacing and corner radius.
-// Screens and components import from here instead of writing '#b9a8ff' or 14
+// The app's look in one place: colors, fonts, text sizes, spacing and corner radius.
+// Screens and components import from here instead of writing '#c9b8ff' or 14
 // themselves, so changing a value here changes it everywhere.
 //
 //   import { colors, fontSizes, spacing, radius } from '../theme';
 //   title: { color: colors.text, fontSize: fontSizes.title, marginBottom: spacing.sm }
+//
+// The look is "glass": a near-black night sky with soft colored glows (GlassBackground),
+// and see-through cards with a thin light outline floating on top of it.
 
 export const colors = {
-  // Backgrounds, from darkest to lightest
-  tabBar: '#0d0b1e',
-  background: '#14112a', // behind every screen
-  card: '#1f1a3d', // tiles, cards, inputs, chips
-  cardRaised: '#2a2350', // buttons inside a card, the clock's track
-  border: '#352d63', // card and input borders, empty chart bars
-  overlay: 'rgba(8, 6, 20, 0.7)', // dims the screen behind a modal
+  // Backgrounds
+  background: '#06050d', // the night sky behind the glows
+  glowViolet: '#7c5cff', // the soft glows painted by GlassBackground
+  glowBlue: '#2a63ff',
+  glowPink: '#e056c4',
+  card: 'rgba(255, 255, 255, 0.07)', // glass: tiles, cards, inputs, chips
+  cardRaised: 'rgba(255, 255, 255, 0.12)', // buttons inside a card, the clock's track
+  border: 'rgba(255, 255, 255, 0.14)', // the thin outline of every glass card
+  sheet: '#17142b', // solid, for things that float over the screen (the calendar)
+  tabBar: 'rgba(30, 26, 52, 0.55)', // under the tab bar's blur
+  overlay: 'rgba(4, 3, 10, 0.72)', // dims the screen behind a modal
 
   // Text, from brightest to faintest
-  text: '#efeaff',
-  textMuted: '#b3aad6', // labels and secondary text
-  textFaint: '#8f86b8', // hints, legends, notes
-  placeholder: '#6f6799',
-  textDisabled: '#4a4370', // days in the future
+  text: '#f4f2ff',
+  textMuted: 'rgba(244, 242, 255, 0.68)', // labels and secondary text
+  textFaint: 'rgba(244, 242, 255, 0.52)', // hints, legends, notes
+  placeholder: 'rgba(244, 242, 255, 0.38)',
+  textDisabled: 'rgba(244, 242, 255, 0.22)', // days in the future
 
   // Brand colors
-  primary: '#b9a8ff', // lavender: sleep durations, links, chart bars, spinners
-  onPrimary: '#14112a', // text on a lavender background
-  accent: '#ff7a59', // coral: main buttons and the selected day
-  onAccent: '#1a0d08', // text on a coral button
-  highlight: '#ffe9b8', // moon yellow: today, the quality rating, the active tab
+  primary: '#c9b8ff', // lavender: links, chart bars, spinners, selected chips
+  onPrimary: '#0b0a18', // text on a lavender background
+  accent: '#f4f2ff', // the main button is almost white, like iOS
+  onAccent: '#0b0a18', // text on the main button
+  highlight: '#ffffff', // today, the active tab, the selected quality
+  ringStart: '#8f7bff', // the sleep ring's gradient, from violet...
+  ringEnd: '#ff7ad9', // ...to pink
 
   // Meaning
-  warning: '#ff7a59', // errors, nights under 6 hours, log out
-  success: '#7be0b5', // good news, like a sent reset email
+  warning: '#ff9a8a', // errors, nights under 6 hours, less sleep
+  success: '#7ff0c4', // good news, more sleep, a sent reset email
 
-  // Sleep stages (REM uses primary, light uses highlight)
-  deepSleep: '#5b47d6',
+  // Sleep stages (REM uses primary)
+  deepSleep: '#6b55ff',
+  lightSleep: 'rgba(201, 184, 255, 0.45)',
 
   // The round sleep clock on the Log screen
-  clockDial: '#1a1633',
-  clockTick: '#463d70', // the small ticks between the hours
-  clockArc: '#7f6df2',
-  clockArcActive: '#9a8cff', // while the whole arc is dragged
-  clockArcEdge: '#e6e0ff',
+  clockDial: 'rgba(255, 255, 255, 0.04)',
+  clockTick: 'rgba(255, 255, 255, 0.2)', // the small ticks between the hours
+  clockArc: '#8f7bff',
+  clockArcActive: '#a998ff', // while the whole arc is dragged
+  clockArcEdge: '#ffffff',
   white: '#ffffff', // the bed and alarm icons on the arc
   whiteFaint: '#ffffff33', // behind a handle while it is dragged
+};
+
+// Heebo, a clean Hebrew and Latin font, in the weights the app uses.
+// AppText picks the right one from fontWeight, so styles keep writing fontWeight: '700'.
+// (On Android a custom font ignores fontWeight, so each weight is its own font file.)
+export const fonts = {
+  200: 'Heebo_200ExtraLight', // the big thin numbers
+  300: 'Heebo_300Light',
+  400: 'Heebo_400Regular',
+  500: 'Heebo_500Medium',
+  600: 'Heebo_600SemiBold',
+  700: 'Heebo_700Bold',
+  800: 'Heebo_800ExtraBold',
 };
 
 // Text sizes that repeat across the app. One-off display sizes
@@ -67,8 +90,13 @@ export const spacing = {
   xxl: 24,
 };
 
+// How much room the floating tab bar takes at the bottom (64 high, 26 from the edge, plus air).
+// Tab screens use it as their bottom padding, so the last card isn't hidden under the bar
+export const TAB_BAR_SPACE = 110;
+
 export const radius = {
   small: 6, // chart bars and the sleep-stage bar
-  card: 16, // cards, tiles, buttons, inputs
-  large: 20, // tag chips, round buttons and the calendar
+  card: 24, // cards, tiles and inputs
+  large: 28, // big cards, tag chips and round buttons
+  pill: 999, // buttons and the tab bar
 };

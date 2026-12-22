@@ -257,5 +257,5 @@ const styles = StyleSheet.create({
   },
   endActive: { backgroundColor: colors.whiteFaint, transform: [{ scale: 1.1 }] },
   summary: { color: colors.primary, fontSize: 18, textAlign: 'center' },
-  summaryValue: { color: colors.primary, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  summaryValue: { color: colors.primary, fontSize: 22, fontWeight: '300', fontVariant: ['tabular-nums'] },
 });

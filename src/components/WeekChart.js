@@ -68,19 +68,26 @@ export default function WeekChart({ days, selectedDate, onPressDay }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 14, gap: 10 },
+  card: { gap: 10 }, // the dashboard puts it inside a glass card
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs },
   value: { color: colors.textMuted, fontSize: 10 },
   valueSelected: { color: colors.text, fontWeight: '700' },
-  add: { color: colors.placeholder, fontSize: fontSizes.lead, fontWeight: '700' },
-  barSelected: { borderWidth: 2, borderColor: colors.text },
-  daySelected: { color: colors.text, fontWeight: '800' },
-  bar: { width: '100%', maxWidth: 28, borderRadius: radius.small, backgroundColor: colors.primary },
-  empty: { backgroundColor: colors.border },
+  add: { color: colors.placeholder, fontSize: fontSizes.lead, fontWeight: '300' },
+  // The selected night glows white, like the active day on the Apple Health charts
+  barSelected: {
+    backgroundColor: colors.white,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.9,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  daySelected: { color: colors.text, fontWeight: '600' },
+  bar: { width: 12, borderRadius: radius.pill, backgroundColor: colors.primary },
+  empty: { backgroundColor: colors.cardRaised },
   short: { backgroundColor: colors.warning },
   day: { color: colors.textFaint, fontSize: fontSizes.caption },
-  today: { color: colors.highlight, fontWeight: '700' },
+  today: { color: colors.text, fontWeight: '500' },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   legendText: { color: colors.textFaint, fontSize: fontSizes.caption },

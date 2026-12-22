@@ -43,7 +43,9 @@
         {
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-font",
+      "expo-splash-screen"
     ]
   }
 }

@@ -2,19 +2,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
+import { Ionicons } from '@expo/vector-icons';
 import StatTile from '../components/StatTile';
+import GlassCard from '../components/GlassCard';
+import MoonOrb from '../components/MoonOrb';
+import SleepRing, { goalPercent } from '../components/SleepRing';
 import WeekChart from '../components/WeekChart';
 import SleepStages from '../components/SleepStages';
 import ReminderCard from '../components/ReminderCard';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
 import { formatDuration, formatTime } from '../utils/sleepMath';
-import { qualityFace, qualityLabel } from '../data/quality';
+import { qualityLabel } from '../data/quality';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { suggestedReminder, typicalBedtime } from '../utils/reminder';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing, radius } from '../theme';
+import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
 // 'Good morning' / 'Good afternoon' / ... by the phone's clock
 function greetingKey(hour) {
@@ -108,8 +112,14 @@ export default function DashboardScreen() {
   const header = (
     <View style={styles.top}>
       <Text style={styles.hello}>{t(greetingKey(new Date().getHours()), { name: userName })}</Text>
-      <Pressable onPress={confirmLogout} hitSlop={10}>
-        <Text style={styles.logout}>{t('dashboard.logout')}</Text>
+      {/* A round glass button; tapping it asks before logging out */}
+      <Pressable
+        onPress={confirmLogout}
+        style={styles.account}
+        accessibilityRole="button"
+        accessibilityLabel={t('dashboard.logout')}
+      >
+        <Ionicons name="person-outline" size={20} color={colors.text} />
       </Pressable>
     </View>
   );
@@ -128,7 +138,7 @@ export default function DashboardScreen() {
       <View style={styles.screen}>
         {header}
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyMoon}>🌙</Text>
+          <MoonOrb size={150} />
           <Text style={styles.emptyTitle}>{t('dashboard.emptyTitle')}</Text>
           <Text style={styles.emptyText}>{error ?? t('dashboard.emptyText')}</Text>
           <Pressable style={styles.button} onPress={() => (error ? loadNights() : router.push('/log'))}>
@@ -148,47 +158,40 @@ export default function DashboardScreen() {
       {header}
       <Text style={styles.title}>{isLatest ? t('dashboard.title') : formatNightDate(night.date)}</Text>
 
-      <View style={styles.row}>
-        <StatTile
-          label={t('dashboard.sleepHours')}
-          value={formatDuration(minutes)}
-          unit={t('dashboard.hoursUnit')}
-          hint={changeHint(changeMinutes)}
-          accent={minutes < 6 * 60 ? colors.warning : colors.primary}
-        />
-        <StatTile
-          label={t('dashboard.quality')}
-          value={qualityFace(night.quality)}
-          unit={qualityLabel(night.quality)}
-          accent={colors.highlight}
-        />
-      </View>
+      {/* The big card: a ring toward 8 hours, and how it compares to the night before */}
+      <GlassCard style={styles.hero}>
+        <SleepRing minutes={minutes} />
+        <View style={styles.heroSide}>
+          <Text style={styles.heroLabel}>{t('dashboard.sleepHours')}</Text>
+          <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
+          {changeMinutes !== null ? (
+            <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
+              {changeHint(changeMinutes)}
+            </Text>
+          ) : null}
+        </View>
+      </GlassCard>
 
       <View style={styles.row}>
-        <StatTile
-          label={t('dashboard.bedTime')}
-          value={formatTime(night.bedMin)}
-          accent={colors.primary}
-        />
-        <StatTile
-          label={t('dashboard.wakeTime')}
-          value={formatTime(night.wakeMin)}
-          accent={colors.highlight}
-        />
+        <StatTile label={t('dashboard.quality')} value={qualityLabel(night.quality)} />
+        <StatTile label={t('dashboard.bedTime')} value={formatTime(night.bedMin)} />
+        <StatTile label={t('dashboard.wakeTime')} value={formatTime(night.wakeMin)} />
       </View>
 
       <SleepStages minutes={minutes} />
 
-      <View style={styles.weekHeader}>
-        <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
-        <Text style={styles.weekAvg}>
-          {weekAverage === null
-            ? ''
-            : t('dashboard.weekSummary', { average: formatDuration(weekAverage), count: weekNights })}
-        </Text>
-      </View>
-      <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
-      <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
+      <GlassCard style={styles.week}>
+        <View style={styles.weekHeader}>
+          <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
+          <Text style={styles.weekAvg}>
+            {weekAverage === null
+              ? ''
+              : t('dashboard.weekSummary', { average: formatDuration(weekAverage), count: weekNights })}
+          </Text>
+        </View>
+        <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
+        <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
+      </GlassCard>
 
       <ReminderCard suggested={reminderTime} bedtime={bedtime} />
 
@@ -199,27 +202,41 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: 32, gap: spacing.md },
+  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hello: { color: colors.textMuted, fontSize: fontSizes.lead },
-  logout: { color: colors.warning, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800', marginBottom: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.md },
-  weekHeader: { marginTop: spacing.md, gap: 2 },
-  section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
+  account: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', letterSpacing: -0.4, marginTop: -spacing.sm },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderRadius: radius.large },
+  heroSide: { flex: 1, gap: 6 },
+  heroLabel: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
+  heroGoal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
+  heroChange: { fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
+  row: { flexDirection: 'row', gap: 10 },
+  week: { gap: spacing.md },
+  weekHeader: { gap: 2 },
+  section: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   weekAvg: { color: colors.textMuted, fontSize: fontSizes.body },
   weekHint: { color: colors.textFaint, fontSize: fontSizes.caption },
   error: { color: colors.warning, fontSize: fontSizes.body },
   emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 80 },
-  emptyMoon: { fontSize: 48 },
-  emptyTitle: { color: colors.text, fontSize: 24, fontWeight: '800', textAlign: 'center' },
+  emptyTitle: { color: colors.text, fontSize: 24, fontWeight: '700', textAlign: 'center' },
   emptyText: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, textAlign: 'center', maxWidth: 280 },
   button: {
     marginTop: spacing.md,
     backgroundColor: colors.accent,
-    borderRadius: radius.card,
+    borderRadius: radius.pill,
     paddingVertical: 14,
     paddingHorizontal: spacing.xxl,
   },
-  buttonText: { color: colors.onAccent, fontSize: fontSizes.lead, fontWeight: '800', textAlign: 'center' },
+  buttonText: { color: colors.onAccent, fontSize: fontSizes.lead, fontWeight: '500', textAlign: 'center' },
 });

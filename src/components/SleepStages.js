@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
+import GlassCard from './GlassCard';
 import { formatDuration, sleepStages } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
@@ -7,7 +8,7 @@ import { colors, fontSizes, spacing, radius } from '../theme';
 const STAGES = [
   { key: 'deep', color: colors.deepSleep },
   { key: 'rem', color: colors.primary },
-  { key: 'light', color: colors.highlight },
+  { key: 'light', color: colors.lightSleep },
 ];
 
 // פס אחד מחולק לשינה עמוקה, REM וקלה, ומתחתיו כמה זמן כל אחת.
@@ -15,9 +16,10 @@ const STAGES = [
 export default function SleepStages({ minutes, compact = false }) {
   const stages = sleepStages(minutes);
   if (minutes <= 0) return null;
+  const Wrapper = compact ? View : GlassCard; // on the dashboard it's its own glass card
 
   return (
-    <View style={[styles.wrap, compact && styles.wrapCompact]}>
+    <Wrapper style={compact ? styles.wrapCompact : styles.wrap}>
       {compact ? null : <Text style={styles.title}>{t('stages.title')}</Text>}
       <View style={[styles.bar, compact && styles.barCompact]}>
         {STAGES.map(({ key, color }) =>
@@ -35,15 +37,15 @@ export default function SleepStages({ minutes, compact = false }) {
         ))}
       </View>
       {compact ? null : <Text style={styles.note}>{t('stages.estimate')}</Text>}
-    </View>
+    </Wrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: colors.card, borderRadius: radius.card, padding: 14, gap: 10 },
-  wrapCompact: { backgroundColor: 'transparent', padding: 0, gap: 6, marginTop: spacing.xs },
-  title: { color: colors.textMuted, fontSize: fontSizes.small },
-  bar: { flexDirection: 'row', height: 12, borderRadius: radius.small, overflow: 'hidden', gap: 2 },
+  wrap: { gap: 10 },
+  wrapCompact: { gap: 6, marginTop: spacing.xs },
+  title: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
+  bar: { flexDirection: 'row', height: 10, borderRadius: radius.pill, overflow: 'hidden', gap: 3 },
   barCompact: { height: 6, borderRadius: 3 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 6 },
