@@ -1,6 +1,6 @@
 // English is the base language: every key must exist here
 export default {
-  tabs: { dashboard: 'Dashboard', log: 'Log', history: 'History' },
+  tabs: { dashboard: 'Dashboard', log: 'Log', history: 'History', insights: 'Insights' },
   common: { cancel: 'Cancel', delete: 'Delete', hours: 'hours' },
   days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -121,5 +121,27 @@ export default {
     empty: 'No nights yet. Log your first one in the "Log" tab.',
     deleteConfirm: 'Delete this night?',
     times: 'Bed {{bed}} · Wake {{wake}}',
+  },
+  insights: {
+    title: 'Insights',
+    subtitle: 'Based on the {{count}} nights you logged',
+    longer: '{{duration}} more sleep',
+    shorter: '{{duration}} less sleep',
+    same: 'About the same sleep',
+    compared: 'than on nights without it',
+    quality: 'Quality {{with}} with it, {{without}} without',
+    counts: '{{with}} nights with it · {{without}} without',
+    min: '{{m}} min',
+    h: '{{h}} h',
+    hMin: '{{h}} h {{m}} min',
+    note: 'These are patterns in your own nights, not proof of what causes what.',
+    emptyTitle: 'No insights yet',
+    emptyText:
+      'When you log a night, tag what you did the day before. Once a tag has {{count}} nights with it and {{count}} without it, you will see here how it changes your sleep.',
+    waitingTitle: 'Still collecting',
+    needWith: { one: '1 more night with it', other: '{{count}} more nights with it' },
+    needWithout: { one: '1 more night without it', other: '{{count}} more nights without it' },
+    loadError: "Couldn't load your nights.",
+    retry: 'Tap to try again.',
   },
 };

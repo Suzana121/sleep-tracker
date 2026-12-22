@@ -45,6 +45,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar" color={color} size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="insights"
+        options={{
+          title: t('tabs.insights'),
+          tabBarIcon: ({ color, size }) => <Ionicons name="bulb" color={color} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }
