@@ -7,6 +7,7 @@ import WeekChart from '../components/WeekChart';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
 import { formatDuration, formatTime } from '../utils/sleepMath';
+import { qualityFace, qualityLabel } from '../data/quality';
 import { todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { t } from '../i18n';
@@ -118,8 +119,8 @@ export default function DashboardScreen() {
         />
         <StatTile
           label={t('dashboard.quality')}
-          value={last.quality}
-          unit={t('dashboard.outOf5')}
+          value={qualityFace(last.quality)}
+          unit={qualityLabel(last.quality)}
           accent="#ffe9b8"
         />
       </View>

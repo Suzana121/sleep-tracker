@@ -1,6 +1,7 @@
 import { ActivityIndicator, View } from 'react-native';
 import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { direction } from '../src/i18n';
 
@@ -8,13 +9,14 @@ import { direction } from '../src/i18n';
 export default function RootLayout() {
   return (
     <AuthProvider>
-      {/* direction: 'rtl' in Hebrew flips rows and aligns text to the right for the whole app */}
-      <View style={{ flex: 1, direction }}>
+      {/* GestureHandlerRootView: required for gestures (dragging the sleep clock's handles).
+          direction: 'rtl' in Hebrew flips rows and aligns text to the right for the whole app */}
+      <GestureHandlerRootView style={{ flex: 1, direction }}>
         {/* LocaleProvider tells the navigators (tabs, stack animations) about the direction too */}
         <LocaleProvider direction={direction}>
           <RootNavigator />
         </LocaleProvider>
-      </View>
+      </GestureHandlerRootView>
       <StatusBar style="light" />
     </AuthProvider>
   );

@@ -8,7 +8,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 
 **Working now**
 - **Dashboard:** last night's hours (with the change from the night before), quality, bedtime and wake time, plus a 7-day bar chart and weekly average. Short nights are highlighted, and a new user gets an empty state that leads to logging the first night.
-- **Log a night:** bedtime and wake time in 15-minute steps, a 1–5 quality rating, and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
+- **Log a night:** a round 24-hour clock: drag the bed end to bedtime and the alarm end to wake time (they stop at each other), or drag the whole arc to shift the night, in 5-minute steps, plus a 1–5 quality rating and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
 - **History:** a list of every night, newest first, with the average duration and average quality. Pull down to refresh, long-press to delete.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Tab navigation** with Expo Router: Dashboard, Log, History.
@@ -28,6 +28,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 | Navigation | Expo Router (file-based routing) |
 | Backend | Firebase Auth + Cloud Firestore with Security Rules |
 | Icons | `@expo/vector-icons` (Ionicons) |
+| Graphics | `react-native-svg` (the sleep clock) |
 | Localization | `expo-localization` + `i18n-js`, RTL layout |
 | Testing on device | Expo Go on Android |
 
@@ -76,7 +77,7 @@ src/
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   screens/               # screen components
-  components/            # AppText (direction-aware text), WeekChart, StatTile, TimeStepper, QualityPicker, TagChips, SleepCard
+  components/            # AppText (direction-aware text), SleepClock, WeekChart, StatTile, QualityPicker, TagChips, SleepCard
   utils/                 # sleepMath.js, dateMath.js, stats.js, dates.js, authErrors.js
   i18n/                  # en.js (base language), he.js, setup
   data/tags.js           # the single list of tags
