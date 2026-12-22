@@ -7,9 +7,10 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 ## Features
 
 **Working now**
-- **Dashboard:** last night's hours (with the change from the night before), quality, bedtime and wake time, plus a 7-day bar chart and weekly average. Short nights are highlighted, and a new user gets an empty state that leads to logging the first night.
-- **Log a night:** a round 24-hour clock: drag the bed end to bedtime and the alarm end to wake time (they stop at each other), or drag the whole arc to shift the night, in 5-minute steps, plus a 1–5 quality rating and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
+- **Dashboard:** last night's hours (with the change from the night before), quality, bedtime and wake time, plus a 7-day bar chart and weekly average. Tap a day in the chart to see that night above, or tap an empty day to log it. Short nights are highlighted, and a new user gets an empty state that leads to logging the first night.
+- **Log a night:** a round 24-hour clock: drag the bed end to bedtime and the alarm end to wake time (they stop at each other), or drag the whole arc to shift the night, in 5-minute steps, plus a quality rating from 😫 to 😄 and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
 - **History:** a list of every night, newest first, with the average duration and average quality. Pull down to refresh, long-press to delete.
+- **Sleep stages:** every night shows deep, REM and light sleep on the dashboard and in history. They're estimated from the night's length (about 18% deep, 22% REM), not measured, and the app says so.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Tab navigation** with Expo Router: Dashboard, Log, History.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the login screens.
@@ -77,7 +78,7 @@ src/
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   screens/               # screen components
-  components/            # AppText (direction-aware text), SleepClock, WeekChart, StatTile, QualityPicker, TagChips, SleepCard
+  components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard
   utils/                 # sleepMath.js, dateMath.js, stats.js, dates.js, authErrors.js
   i18n/                  # en.js (base language), he.js, setup
   data/tags.js           # the single list of tags

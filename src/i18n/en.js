@@ -63,6 +63,15 @@ export default {
     logFirst: 'Log your first night',
     loadError: "Couldn't load your nights.",
     retry: 'Try again',
+    weekHint: 'Tap a day to see it above. Tap an empty day to log that night',
+    notLogged: 'not logged',
+  },
+  stages: {
+    title: 'Sleep stages',
+    deep: 'Deep',
+    rem: 'REM',
+    light: 'Light',
+    estimate: 'Estimated from how long you slept, not measured',
   },
   quality: { 1: 'Exhausted', 2: 'Tired', 3: 'Okay', 4: 'Rested', 5: 'Wide awake' },
   log: {

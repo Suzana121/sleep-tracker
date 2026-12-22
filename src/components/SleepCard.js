@@ -6,6 +6,7 @@ import { qualityFace, qualityLabel } from '../data/quality';
 import { t } from '../i18n';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from './AppText';
+import SleepStages from './SleepStages';
 
 export default function SleepCard({ night, onLongPress }) {
   const duration = sleepDuration(night.bedMin, night.wakeMin);
@@ -24,6 +25,7 @@ export default function SleepCard({ night, onLongPress }) {
       <Text style={styles.times}>
         {t('history.times', { bed: formatTime(night.bedMin), wake: formatTime(night.wakeMin) })}
       </Text>
+      <SleepStages minutes={duration} compact />
 
       {night.tags.length > 0 ? (
         <View style={styles.tags}>

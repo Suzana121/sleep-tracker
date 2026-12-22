@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 // ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import Text from '../components/AppText';
 import SleepClock from '../components/SleepClock';
 import QualityPicker from '../components/QualityPicker';
@@ -40,6 +40,10 @@ export default function LogScreen() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+
+  // הדשבורד יכול לשלוח לכאן תאריך (לחיצה על יום ריק בגרף): /log?date=2026-12-20&at=...
+  const params = useLocalSearchParams();
+  const [handledRequest, setHandledRequest] = useState(null);
 
   // ref ולא state: זוכר אם כבר מילאנו את הטופס, בלי לגרום לרינדור נוסף
   const hasLoaded = useRef(false);
@@ -128,6 +132,15 @@ export default function LogScreen() {
     } finally {
       setSaving(false); // רץ תמיד, גם אחרי הצלחה וגם אחרי שגיאה
     }
+  }
+
+  // בקשה חדשה מהדשבורד: עוברים לתאריך שלה, אחרי שהלילות נטענו.
+  // משנים state תוך כדי רינדור (ולא ב-useEffect), כמו שריאקט ממליצה לשינוי שנובע מ-props
+  const request = `${params.date}@${params.at}`;
+  const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? '') && params.date <= today ? params.date : null;
+  if (!loading && requestedDate && request !== handledRequest) {
+    setHandledRequest(request);
+    pickDate(requestedDate);
   }
 
   if (loading) {

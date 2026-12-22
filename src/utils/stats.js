@@ -32,16 +32,19 @@ export function averageMinutes(days) {
   return Math.round(total / logged.length);
 }
 
-// Everything the dashboard shows, computed in one place
-export function dashboardStats(nights, today) {
+// Everything the dashboard shows, computed in one place.
+// `selectedDate` is the day picked in the week chart; null (or a day with no night) = the latest night
+export function dashboardStats(nights, today, selectedDate = null) {
   const week = lastSevenDays(nights, today);
-  const last = nights[0] ?? null;
-  const previous = nights[1] ?? null;
+  const index = Math.max(0, nights.findIndex((n) => n.date === selectedDate));
+  const night = nights[index] ?? null;
+  const previous = nights[index + 1] ?? null;
   return {
-    last,
-    lastMinutes: last ? nightDuration(last) : null,
+    night,
+    isLatest: index === 0,
+    minutes: night ? nightDuration(night) : null,
     // difference from the night before, in minutes (null if there is no night before)
-    changeMinutes: last && previous ? nightDuration(last) - nightDuration(previous) : null,
+    changeMinutes: night && previous ? nightDuration(night) - nightDuration(previous) : null,
     week,
     weekAverage: averageMinutes(week),
     weekNights: week.filter((d) => d.night).length,
