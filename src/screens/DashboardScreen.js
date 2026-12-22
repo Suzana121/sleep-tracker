@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
@@ -47,6 +47,27 @@ export default function DashboardScreen() {
       setLoading(false);
     }
   }
+
+  // First load, as soon as the screen appears. useFocusEffect alone isn't enough: on the first
+  // screen after the app opens or after logging in, Expo Router never reports it as focused,
+  // so the spinner stayed until you visited another tab and came back
+  useEffect(() => {
+    let active = true; // false once the screen closes: then the answer is ignored
+    getNights(user.uid)
+      .then((data) => {
+        if (active) setNights(data);
+      })
+      .catch((e) => {
+        console.log('Dashboard load error:', e);
+        if (active) setError(t('dashboard.loadError'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user.uid]);
 
   // Reload every time the tab opens, so a night saved in "Log" shows up here
   useFocusEffect(
