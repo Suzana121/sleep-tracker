@@ -1,7 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import { formatDuration } from '../utils/sleepMath';
 import { dayOfWeek } from '../utils/dateMath';
+import { formatNightDate } from '../utils/dates';
 import { SHORT_NIGHT_MIN } from '../utils/stats';
 import { t } from '../i18n';
 
@@ -12,7 +13,8 @@ const MIN_SCALE = 10 * 60;
 // A bar chart of the last 7 days, built from plain Views (no chart library needed).
 // `days` comes from lastSevenDays(): oldest first. In Hebrew the row is mirrored,
 // so time still reads in the direction of the language.
-export default function WeekChart({ days }) {
+// Tapping a day calls onPressDay(day); the selected day is highlighted.
+export default function WeekChart({ days, selectedDate, onPressDay }) {
   const scale = Math.max(MIN_SCALE, ...days.map((d) => d.minutes ?? 0));
   const lastIndex = days.length - 1;
 
@@ -22,23 +24,36 @@ export default function WeekChart({ days }) {
         {days.map((day, index) => {
           const isShort = day.minutes !== null && day.minutes < SHORT_NIGHT_MIN;
           const height = day.minutes ? (day.minutes / scale) * CHART_HEIGHT : 4;
+          const selected = day.date === selectedDate;
           return (
-            <View key={day.date} style={styles.column}>
+            <Pressable
+              key={day.date}
+              style={styles.column}
+              onPress={() => onPressDay(day)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${formatNightDate(day.date)}, ${
+                day.minutes === null ? t('dashboard.notLogged') : formatDuration(day.minutes)
+              }`}
+            >
               {day.minutes ? (
-                <Text style={styles.value}>{formatDuration(day.minutes)}</Text>
-              ) : null}
+                <Text style={[styles.value, selected && styles.valueSelected]}>{formatDuration(day.minutes)}</Text>
+              ) : (
+                <Text style={styles.add}>+</Text> // יום ריק: לחיצה פותחת את הרישום שלו
+              )}
               <View
                 style={[
                   styles.bar,
                   { height },
                   day.minutes === null && styles.empty,
                   isShort && styles.short,
+                  selected && styles.barSelected,
                 ]}
               />
-              <Text style={[styles.day, index === lastIndex && styles.today]}>
+              <Text style={[styles.day, index === lastIndex && styles.today, selected && styles.daySelected]}>
                 {t('daysShort')[dayOfWeek(day.date)]}
               </Text>
-            </View>
+            </Pressable>
           );
         })}
       </View>
@@ -56,6 +71,10 @@ const styles = StyleSheet.create({
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   value: { color: '#b3aad6', fontSize: 10 },
+  valueSelected: { color: '#efeaff', fontWeight: '700' },
+  add: { color: '#6b6299', fontSize: 16, fontWeight: '700' },
+  barSelected: { borderWidth: 2, borderColor: '#efeaff' },
+  daySelected: { color: '#efeaff', fontWeight: '800' },
   bar: { width: '100%', maxWidth: 28, borderRadius: 6, backgroundColor: '#b9a8ff' },
   empty: { backgroundColor: '#352d63' },
   short: { backgroundColor: '#ff7a59' },

@@ -4,11 +4,12 @@ import { router, useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
 import StatTile from '../components/StatTile';
 import WeekChart from '../components/WeekChart';
+import SleepStages from '../components/SleepStages';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
 import { formatDuration, formatTime } from '../utils/sleepMath';
 import { qualityFace, qualityLabel } from '../data/quality';
-import { todayString } from '../utils/dates';
+import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { t } from '../i18n';
 
@@ -33,6 +34,7 @@ export default function DashboardScreen() {
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(null); // היום שנבחר בגרף. null = הלילה האחרון
 
   const userName = user.email.split('@')[0];
 
@@ -57,7 +59,17 @@ export default function DashboardScreen() {
   );
 
   // All the numbers are derived from `nights`. useMemo recalculates them only when nights change
-  const stats = useMemo(() => dashboardStats(nights, todayString()), [nights]);
+  const stats = useMemo(
+    () => dashboardStats(nights, todayString(), selectedDate),
+    [nights, selectedDate]
+  );
+
+  // יום עם לילה: מציגים אותו למעלה. יום ריק: עוברים לרישום של אותו לילה
+  // (at: כדי שלחיצה שנייה על אותו יום תעבוד גם אם בינתיים החלפת תאריך ברישום)
+  function pressDay(day) {
+    if (day.night) setSelectedDate(day.date);
+    else router.navigate({ pathname: '/log', params: { date: day.date, at: String(Date.now()) } });
+  }
 
   function confirmLogout() {
     Alert.alert(t('dashboard.logoutConfirm'), user.email, [
@@ -84,7 +96,7 @@ export default function DashboardScreen() {
   }
 
   // No nights yet: invite her to log the first one
-  if (!stats.last) {
+  if (!stats.night) {
     return (
       <View style={styles.screen}>
         {header}
@@ -102,25 +114,25 @@ export default function DashboardScreen() {
     );
   }
 
-  const { last, lastMinutes, changeMinutes, week, weekAverage, weekNights } = stats;
+  const { night, isLatest, minutes, changeMinutes, week, weekAverage, weekNights } = stats;
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       {header}
-      <Text style={styles.title}>{t('dashboard.title')}</Text>
+      <Text style={styles.title}>{isLatest ? t('dashboard.title') : formatNightDate(night.date)}</Text>
 
       <View style={styles.row}>
         <StatTile
           label={t('dashboard.sleepHours')}
-          value={formatDuration(lastMinutes)}
+          value={formatDuration(minutes)}
           unit={t('dashboard.hoursUnit')}
           hint={changeHint(changeMinutes)}
-          accent={lastMinutes < 6 * 60 ? '#ff7a59' : '#b9a8ff'}
+          accent={minutes < 6 * 60 ? '#ff7a59' : '#b9a8ff'}
         />
         <StatTile
           label={t('dashboard.quality')}
-          value={qualityFace(last.quality)}
-          unit={qualityLabel(last.quality)}
+          value={qualityFace(night.quality)}
+          unit={qualityLabel(night.quality)}
           accent="#ffe9b8"
         />
       </View>
@@ -128,15 +140,17 @@ export default function DashboardScreen() {
       <View style={styles.row}>
         <StatTile
           label={t('dashboard.bedTime')}
-          value={formatTime(last.bedMin)}
+          value={formatTime(night.bedMin)}
           accent="#b9a8ff"
         />
         <StatTile
           label={t('dashboard.wakeTime')}
-          value={formatTime(last.wakeMin)}
+          value={formatTime(night.wakeMin)}
           accent="#ffe9b8"
         />
       </View>
+
+      <SleepStages minutes={minutes} />
 
       <View style={styles.weekHeader}>
         <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
@@ -146,7 +160,8 @@ export default function DashboardScreen() {
             : t('dashboard.weekSummary', { average: formatDuration(weekAverage), count: weekNights })}
         </Text>
       </View>
-      <WeekChart days={week} />
+      <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
+      <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </ScrollView>
@@ -164,6 +179,7 @@ const styles = StyleSheet.create({
   weekHeader: { marginTop: 12, gap: 2 },
   section: { color: '#efeaff', fontSize: 17, fontWeight: '700' },
   weekAvg: { color: '#b3aad6', fontSize: 14 },
+  weekHint: { color: '#8f86b8', fontSize: 12 },
   error: { color: '#ff7a59', fontSize: 14 },
   emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 80 },
   emptyMoon: { fontSize: 48 },

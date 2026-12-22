@@ -26,3 +26,13 @@ export function formatDuration(minutes) {
   const m = String(minutes % 60).padStart(2, '0');
   return `${h}:${m}`;
 }
+// הערכה של שלבי השינה לפי האורך בלבד (אין חיישן): בערך 18% שינה עמוקה ו-22% REM,
+// והשאר שינה קלה. מעוגל ל-5 דקות
+const DEEP_SHARE = 0.18;
+const REM_SHARE = 0.22;
+export function sleepStages(minutes) {
+  const round5 = (m) => Math.round(m / 5) * 5;
+  const deep = round5(minutes * DEEP_SHARE);
+  const rem = round5(minutes * REM_SHARE);
+  return { deep, rem, light: Math.max(0, minutes - deep - rem) };
+}
