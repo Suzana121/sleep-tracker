@@ -50,7 +50,6 @@ export default {
     sleepHours: 'Hours slept',
     hoursUnit: 'h',
     quality: 'Quality',
-    outOf5: 'of 5',
     bedTime: 'Bedtime',
     wakeTime: 'Wake time',
     moreThanBefore: '+{{duration}} vs. the night before',
@@ -102,7 +101,6 @@ export default {
     retry: 'Tap to try again.',
     empty: 'No nights yet. Log your first one in the "Log" tab.',
     deleteConfirm: 'Delete this night?',
-    qualityLabel: 'Quality {{quality}}/5',
     times: 'Bed {{bed}} · Wake {{wake}}',
   },
 };

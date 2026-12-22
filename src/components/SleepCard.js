@@ -2,6 +2,7 @@
 import { formatDuration, formatTime, sleepDuration } from '../utils/sleepMath';
 import { formatNightDate } from '../utils/dates';
 import { tagLabel } from '../data/tags';
+import { qualityFace, qualityLabel } from '../data/quality';
 import { t } from '../i18n';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from './AppText';
@@ -14,7 +15,7 @@ export default function SleepCard({ night, onLongPress }) {
     <Pressable style={styles.card} onLongPress={onLongPress}>
       <View style={styles.top}>
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
-        <Text style={styles.quality}>{t('history.qualityLabel', { quality: night.quality })}</Text>
+        <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
       </View>
 
       <Text style={[styles.duration, isShort && styles.short]}>

@@ -48,7 +48,6 @@ export default {
     sleepHours: 'שעות שינה',
     hoursUnit: 'ש׳',
     quality: 'איכות',
-    outOf5: 'מתוך 5',
     bedTime: 'שעת שינה',
     wakeTime: 'שעת קימה',
     moreThanBefore: '+{{duration}} מהלילה הקודם',
@@ -100,7 +99,6 @@ export default {
     retry: 'לחצי לנסות שוב.',
     empty: 'עוד אין לילות. רשמי את הראשון בטאב ״רישום״.',
     deleteConfirm: 'למחוק את הלילה?',
-    qualityLabel: 'איכות {{quality}}/5',
     times: 'שינה {{bed}} · קימה {{wake}}',
   },
 };

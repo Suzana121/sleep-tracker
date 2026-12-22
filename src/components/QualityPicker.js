@@ -1,32 +1,29 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from './AppText';
-import { t } from '../i18n';
+import { QUALITY_LEVELS, qualityFace, qualityLabel } from '../data/quality';
 
-// מ"גמורה מעייפות" (1) עד "ערנית לגמרי" (5). במסד הנתונים נשמר רק המספר
-const QUALITY_FACES = { 1: '😫', 2: '🥱', 3: '😐', 4: '🙂', 5: '😄' };
-const LEVELS = [1, 2, 3, 4, 5];
 
 export default function QualityPicker({ value, onChange }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        {LEVELS.map((level) => {
+        {QUALITY_LEVELS.map((level) => {
           const on = level === value;
           return (
             <Pressable
               key={level}
               onPress={() => onChange(level)}
               accessibilityRole="radio"
-              accessibilityLabel={t(`quality.${level}`)}
+              accessibilityLabel={qualityLabel(level)}
               accessibilityState={{ selected: on }}
               style={[styles.face, on && styles.faceOn]}
             >
-              <Text style={[styles.emoji, !on && styles.emojiOff]}>{QUALITY_FACES[level]}</Text>
+              <Text style={[styles.emoji, !on && styles.emojiOff]}>{qualityFace(level)}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={styles.label}>{t(`quality.${value}`)}</Text>
+      <Text style={styles.label}>{qualityLabel(value)}</Text>
     </View>
   );
 }
