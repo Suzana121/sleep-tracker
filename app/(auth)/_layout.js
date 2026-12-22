@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router';
 
-// הסדר חשוב: welcome ראשון, ולכן הוא המסך שנפתח כשמגיעים לקבוצה
+// anchor: המסך שנפתח כשמגיעים לקבוצה (גם בפתיחה של האפליקציה וגם אחרי התנתקות)
+export const unstable_settings = { anchor: 'welcome' };
+
 export default function AuthLayout() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#14112a' } }}>

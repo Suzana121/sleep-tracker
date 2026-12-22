@@ -15,7 +15,7 @@ export default {
     heavyMeal: 'Heavy meal',
   },
   welcome: {
-    title: 'Every good morning starts with a good night',
+    title: 'Every good morning\nstarts with a good night',
     subtitle: 'Log how you slept and find out what helps you wake up rested.',
     getStarted: 'Get started',
     haveAccount: 'I already have an account',

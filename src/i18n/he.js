@@ -13,7 +13,7 @@ export default {
     heavyMeal: 'ארוחה כבדה',
   },
   welcome: {
-    title: 'כל בוקר טוב מתחיל בלילה טוב',
+    title: 'כל בוקר טוב מתחיל\nבלילה טוב',
     subtitle: 'רשמי איך ישנת, וגלי מה עוזר לך לקום ערנית.',
     getStarted: 'בואי נתחיל',
     haveAccount: 'כבר יש לי חשבון',
