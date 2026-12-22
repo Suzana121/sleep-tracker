@@ -16,10 +16,10 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
 - **English and Hebrew:** the app follows the phone's language, with full right-to-left layout in Hebrew.
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
+- **Tests:** Jest tests cover the sleep, date and dashboard math, including nights that cross midnight, month and year changes, and a new user with no nights.
 
 **In progress**
 - A daily bedtime reminder and an insights screen ("on nights with coffee after 16:00 you slept 42 minutes less")
-- Unit tests for the sleep calculations (Jest)
 
 ## Tech stack
 
@@ -31,6 +31,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 | Icons | `@expo/vector-icons` (Ionicons) |
 | Graphics | `react-native-svg` (the sleep clock) |
 | Localization | `expo-localization` + `i18n-js`, RTL layout |
+| Unit tests | Jest with the `jest-expo` preset |
 | Testing on device | Expo Go on Android |
 
 ## Architecture
@@ -84,6 +85,7 @@ src/
   utils/                 # sleepMath.js, dateMath.js, stats.js, dates.js, authErrors.js
   i18n/                  # en.js (base language), he.js, setup
   data/tags.js           # the single list of tags
+__tests__/               # Jest tests for the math in src/utils (outside app/, so they aren't routes)
 firestore.rules          # Security Rules (paste into the Firebase Console)
 ```
 
@@ -118,6 +120,12 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
 
    If your phone can't reach your computer on the same Wi-Fi, use `npx expo start --tunnel`.
 
+5. Run the tests (`npm run test:watch` reruns them on every save):
+
+   ```bash
+   npm test
+   ```
+
 ## Roadmap
 
 | Block | Topic | Status |
@@ -129,5 +137,5 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
 | 4 | Firestore CRUD: async/await, loading and error states | ✅ |
 | 5 | Sign-up, login and Security Rules: Context, `useAuth` | ✅ |
 | 6 | Dashboard and weekly chart: `useMemo` | ✅ |
-| 7 | Bedtime reminder, insights screen, Jest tests | |
+| 7 | Bedtime reminder, insights screen, Jest tests | Tests ✅ |
 | 8 | Polish, screenshots, README | |
