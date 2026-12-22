@@ -69,7 +69,6 @@ export default {
     title: 'Log a night',
     bedTime: 'Went to bed',
     wakeTime: 'Woke up',
-    slept: 'You slept {{duration}} hours',
     shortWarning: 'Less than 6 hours. You deserve a better night.',
     howDidYouSleep: 'How did you sleep?',
     yesterday: 'What happened yesterday?',

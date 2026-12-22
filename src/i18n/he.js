@@ -67,7 +67,6 @@ export default {
     title: 'רישום לילה',
     bedTime: 'הלכתי לישון',
     wakeTime: 'קמתי',
-    slept: 'ישנת {{duration}} שעות',
     shortWarning: 'פחות מ-6 שעות. מגיע לך לילה טוב יותר',
     howDidYouSleep: 'איך ישנת?',
     yesterday: 'מה היה אתמול?',
