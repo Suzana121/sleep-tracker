@@ -44,6 +44,7 @@ React Native app  ⇄  Firebase Auth  ⇄  Cloud Firestore + Security Rules
 - Screens never talk to Firestore directly. All database access goes through one service file, `src/services/sleepService.js` (`addNight`, `getNights`, `updateNight`, `deleteNight`).
 - Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
 - Times are stored as **minutes after midnight** (23:00 = 1380) and only formatted for display.
+- Colors, text sizes, spacing and corner radius live in one file, `src/theme.js`. Screens and components use `colors.primary` or `spacing.md` instead of writing `'#b9a8ff'` or `12` themselves, so a change there shows up everywhere.
 
 ### Data model
 
@@ -76,6 +77,7 @@ app/                     # Expo Router: every file is a screen
     history.js           # History
 src/
   firebase.js            # Firebase app, Firestore and Auth (config from .env.local)
+  theme.js               # colors, font sizes, spacing and radius used by every screen
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   screens/               # screen components

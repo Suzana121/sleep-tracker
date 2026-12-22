@@ -5,6 +5,7 @@ import { dayOfWeek } from '../utils/dateMath';
 import { formatNightDate } from '../utils/dates';
 import { SHORT_NIGHT_MIN } from '../utils/stats';
 import { t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 const CHART_HEIGHT = 120;
 // Bars are scaled against at least 10 hours, so one 6-hour week doesn't look "full"
@@ -67,20 +68,20 @@ export default function WeekChart({ days, selectedDate, onPressDay }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#1f1a3d', borderRadius: 16, padding: 14, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 14, gap: 10 },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  value: { color: '#b3aad6', fontSize: 10 },
-  valueSelected: { color: '#efeaff', fontWeight: '700' },
-  add: { color: '#6b6299', fontSize: 16, fontWeight: '700' },
-  barSelected: { borderWidth: 2, borderColor: '#efeaff' },
-  daySelected: { color: '#efeaff', fontWeight: '800' },
-  bar: { width: '100%', maxWidth: 28, borderRadius: 6, backgroundColor: '#b9a8ff' },
-  empty: { backgroundColor: '#352d63' },
-  short: { backgroundColor: '#ff7a59' },
-  day: { color: '#8f86b8', fontSize: 12 },
-  today: { color: '#ffe9b8', fontWeight: '700' },
+  column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs },
+  value: { color: colors.textMuted, fontSize: 10 },
+  valueSelected: { color: colors.text, fontWeight: '700' },
+  add: { color: colors.placeholder, fontSize: fontSizes.lead, fontWeight: '700' },
+  barSelected: { borderWidth: 2, borderColor: colors.text },
+  daySelected: { color: colors.text, fontWeight: '800' },
+  bar: { width: '100%', maxWidth: 28, borderRadius: radius.small, backgroundColor: colors.primary },
+  empty: { backgroundColor: colors.border },
+  short: { backgroundColor: colors.warning },
+  day: { color: colors.textFaint, fontSize: fontSizes.caption },
+  today: { color: colors.highlight, fontWeight: '700' },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  legendText: { color: '#8f86b8', fontSize: 12 },
+  legendText: { color: colors.textFaint, fontSize: fontSizes.caption },
 });

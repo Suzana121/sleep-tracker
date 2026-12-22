@@ -6,6 +6,7 @@ import AuthField from '../components/AuthField';
 import { useAuth } from '../context/AuthContext';
 import { authErrorMessage } from '../utils/authErrors';
 import { t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 export default function LoginScreen() {
   const { login, resetPassword } = useAuth();
@@ -88,7 +89,7 @@ export default function LoginScreen() {
         disabled={loading}
       >
         {loading ? (
-          <ActivityIndicator color="#1a0d08" />
+          <ActivityIndicator color={colors.onAccent} />
         ) : (
           <Text style={styles.buttonText}>{t('auth.loginButton')}</Text>
         )}
@@ -103,23 +104,23 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 60, gap: 14 },
+  screen: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingVertical: 60, gap: 14 },
   moon: { fontSize: 44 },
-  title: { color: '#efeaff', fontSize: 32, fontWeight: '800' },
-  sub: { color: '#b3aad6', fontSize: 15, marginBottom: 12 },
-  error: { color: '#ff7a59', fontSize: 14 },
-  notice: { color: '#7be0b5', fontSize: 14 },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800' },
+  sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, marginBottom: spacing.md },
+  error: { color: colors.warning, fontSize: fontSizes.body },
+  notice: { color: colors.success, fontSize: fontSizes.body },
   forgot: { alignSelf: 'flex-start', marginTop: -4 },
-  forgotText: { color: '#b9a8ff', fontSize: 14 },
+  forgotText: { color: colors.primary, fontSize: fontSizes.body },
   forgotStrong: { fontWeight: '800', textDecorationLine: 'underline' }, // אחרי סיסמה שגויה: בולט יותר
   button: {
-    marginTop: 8,
-    backgroundColor: '#ff7a59',
-    borderRadius: 16,
-    paddingVertical: 16,
+    marginTop: spacing.sm,
+    backgroundColor: colors.accent,
+    borderRadius: radius.card,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
   },
   disabled: { opacity: 0.6 },
-  buttonText: { color: '#1a0d08', fontSize: 17, fontWeight: '800' },
-  link: { color: '#b9a8ff', fontSize: 15, textAlign: 'center', marginTop: 8 },
+  buttonText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '800' },
+  link: { color: colors.primary, fontSize: fontSizes.bodyLarge, textAlign: 'center', marginTop: spacing.sm },
 });

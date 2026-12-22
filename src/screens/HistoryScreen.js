@@ -9,6 +9,7 @@ import { qualityFace } from '../data/quality';
 import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
+import { colors, fontSizes, spacing } from '../theme';
 
 export default function HistoryScreen() {
   const { user } = useAuth();
@@ -73,7 +74,7 @@ export default function HistoryScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#b9a8ff" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -113,11 +114,11 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { paddingTop: 80, paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
-  header: { marginBottom: 8, gap: 4 },
-  title: { color: '#efeaff', fontSize: 32, fontWeight: '800' },
-  sub: { color: '#b3aad6', fontSize: 15 },
-  hint: { color: '#8f86b8', fontSize: 13 },
-  error: { color: '#ff7a59', fontSize: 14, marginTop: 6 },
-  empty: { color: '#b3aad6', fontSize: 15, textAlign: 'center', marginTop: 40 },
+  list: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.md },
+  header: { marginBottom: spacing.sm, gap: spacing.xs },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800' },
+  sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge },
+  hint: { color: colors.textFaint, fontSize: fontSizes.small },
+  error: { color: colors.warning, fontSize: fontSizes.body, marginTop: 6 },
+  empty: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, textAlign: 'center', marginTop: 40 },
 });

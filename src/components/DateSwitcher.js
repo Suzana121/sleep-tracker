@@ -4,6 +4,7 @@ import Text from './AppText';
 import { addDays, dayOfWeek } from '../utils/dateMath';
 import { formatNightDate } from '../utils/dates';
 import { isRTL, t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 // "‹ Sunday, 21.12 ›": moves one night back or forward, and a tap on the date opens the calendar.
 // A night belongs to the day you woke up, so "Sunday" is the night between Saturday and Sunday.
@@ -23,7 +24,7 @@ export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }
         accessibilityLabel={t('log.previousNight')}
         hitSlop={8}
       >
-        <Ionicons name={backIcon} size={22} color="#efeaff" />
+        <Ionicons name={backIcon} size={22} color={colors.text} />
       </Pressable>
 
       <Pressable style={styles.middle} onPress={onOpenCalendar} accessibilityLabel={t('log.pickDate')}>
@@ -45,7 +46,7 @@ export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }
         accessibilityLabel={t('log.nextNight')}
         hitSlop={8}
       >
-        <Ionicons name={forwardIcon} size={22} color="#efeaff" />
+        <Ionicons name={forwardIcon} size={22} color={colors.text} />
       </Pressable>
     </View>
   );
@@ -55,20 +56,20 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1f1a3d',
-    borderRadius: 16,
-    padding: 8,
+    backgroundColor: colors.card,
+    borderRadius: radius.card,
+    padding: spacing.sm,
   },
   arrow: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: '#2a2350',
+    borderRadius: radius.large,
+    backgroundColor: colors.cardRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
   hidden: { opacity: 0 },
   middle: { flex: 1, alignItems: 'center', gap: 2 },
-  date: { color: '#efeaff', fontSize: 17, fontWeight: '800', textAlign: 'center' },
-  between: { color: '#b3aad6', fontSize: 13, textAlign: 'center' },
+  date: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '800', textAlign: 'center' },
+  between: { color: colors.textMuted, fontSize: fontSizes.small, textAlign: 'center' },
 });

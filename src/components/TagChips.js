@@ -3,6 +3,7 @@ import Text from './AppText';
 
 
 import { TAGS, tagLabel } from '../data/tags';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 export default function TagChips({ selected, onToggle }) {
   return (
@@ -24,16 +25,16 @@ export default function TagChips({ selected, onToggle }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: radius.large,
     borderWidth: 1,
-    borderColor: '#352d63',
-    backgroundColor: '#1f1a3d',
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
-  chipOn: { backgroundColor: '#b9a8ff', borderColor: '#b9a8ff' },
-  text: { color: '#b3aad6', fontSize: 14 },
-  textOn: { color: '#14112a', fontWeight: '700' },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  text: { color: colors.textMuted, fontSize: fontSizes.body },
+  textOn: { color: colors.onPrimary, fontWeight: '700' },
 });

@@ -12,6 +12,7 @@ import { qualityFace, qualityLabel } from '../data/quality';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 // 'Good morning' / 'Good afternoon' / ... by the phone's clock
 function greetingKey(hour) {
@@ -111,7 +112,7 @@ export default function DashboardScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#b9a8ff" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -148,13 +149,13 @@ export default function DashboardScreen() {
           value={formatDuration(minutes)}
           unit={t('dashboard.hoursUnit')}
           hint={changeHint(changeMinutes)}
-          accent={minutes < 6 * 60 ? '#ff7a59' : '#b9a8ff'}
+          accent={minutes < 6 * 60 ? colors.warning : colors.primary}
         />
         <StatTile
           label={t('dashboard.quality')}
           value={qualityFace(night.quality)}
           unit={qualityLabel(night.quality)}
-          accent="#ffe9b8"
+          accent={colors.highlight}
         />
       </View>
 
@@ -162,12 +163,12 @@ export default function DashboardScreen() {
         <StatTile
           label={t('dashboard.bedTime')}
           value={formatTime(night.bedMin)}
-          accent="#b9a8ff"
+          accent={colors.primary}
         />
         <StatTile
           label={t('dashboard.wakeTime')}
           value={formatTime(night.wakeMin)}
-          accent="#ffe9b8"
+          accent={colors.highlight}
         />
       </View>
 
@@ -191,27 +192,27 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
+  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: 32, gap: spacing.md },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  hello: { color: '#b3aad6', fontSize: 16 },
-  logout: { color: '#ff7a59', fontSize: 15, fontWeight: '700' },
-  title: { color: '#efeaff', fontSize: 32, fontWeight: '800', marginBottom: 8 },
-  row: { flexDirection: 'row', gap: 12 },
-  weekHeader: { marginTop: 12, gap: 2 },
-  section: { color: '#efeaff', fontSize: 17, fontWeight: '700' },
-  weekAvg: { color: '#b3aad6', fontSize: 14 },
-  weekHint: { color: '#8f86b8', fontSize: 12 },
-  error: { color: '#ff7a59', fontSize: 14 },
+  hello: { color: colors.textMuted, fontSize: fontSizes.lead },
+  logout: { color: colors.warning, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800', marginBottom: spacing.sm },
+  row: { flexDirection: 'row', gap: spacing.md },
+  weekHeader: { marginTop: spacing.md, gap: 2 },
+  section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
+  weekAvg: { color: colors.textMuted, fontSize: fontSizes.body },
+  weekHint: { color: colors.textFaint, fontSize: fontSizes.caption },
+  error: { color: colors.warning, fontSize: fontSizes.body },
   emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 80 },
   emptyMoon: { fontSize: 48 },
-  emptyTitle: { color: '#efeaff', fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  emptyText: { color: '#b3aad6', fontSize: 15, textAlign: 'center', maxWidth: 280 },
+  emptyTitle: { color: colors.text, fontSize: 24, fontWeight: '800', textAlign: 'center' },
+  emptyText: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, textAlign: 'center', maxWidth: 280 },
   button: {
-    marginTop: 12,
-    backgroundColor: '#ff7a59',
-    borderRadius: 16,
+    marginTop: spacing.md,
+    backgroundColor: colors.accent,
+    borderRadius: radius.card,
     paddingVertical: 14,
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.xxl,
   },
-  buttonText: { color: '#1a0d08', fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  buttonText: { color: colors.onAccent, fontSize: fontSizes.lead, fontWeight: '800', textAlign: 'center' },
 });

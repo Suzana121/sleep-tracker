@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { direction } from '../src/i18n';
+import { colors } from '../src/theme';
 
 // השורש עוטף הכל ב-AuthProvider, כדי שכל מסך יוכל לקרוא ל-useAuth()
 export default function RootLayout() {
@@ -29,14 +30,14 @@ function RootNavigator() {
   // עד ש-Firebase בודק אם יש חיבור שמור, מציגים ספינר. ככה מסך ההתחברות לא "מהבהב"
   if (initializing) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#14112a', alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color="#b9a8ff" />
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#14112a' } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />

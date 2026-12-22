@@ -14,6 +14,7 @@ import { todayString } from '../utils/dates';
 import { getNights, saveNight } from '../services/sleepService';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [] };
 
@@ -146,7 +147,7 @@ export default function LogScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#b9a8ff" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -181,7 +182,7 @@ export default function LogScreen() {
         disabled={saving || saved}
       >
         {saving ? (
-          <ActivityIndicator color="#1a0d08" />
+          <ActivityIndicator color={colors.onAccent} />
         ) : (
           <Text style={styles.saveText}>{saved ? t('log.saved') : existing ? t('log.update') : t('log.save')}</Text>
         )}
@@ -203,19 +204,19 @@ export default function LogScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  note: { color: '#b3aad6', fontSize: 13 },
-  screen: { paddingTop: 80, paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
-  title: { color: '#efeaff', fontSize: 32, fontWeight: '800', marginBottom: 8 },
-  warn: { color: '#ff7a59', fontSize: 14 },
-  section: { color: '#efeaff', fontSize: 17, fontWeight: '700', marginTop: 12 },
+  note: { color: colors.textMuted, fontSize: fontSizes.small },
+  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: 40, gap: spacing.md },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800', marginBottom: spacing.sm },
+  warn: { color: colors.warning, fontSize: fontSizes.body },
+  section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },
   save: {
-    marginTop: 20,
-    backgroundColor: '#ff7a59',
-    borderRadius: 16,
-    paddingVertical: 16,
+    marginTop: spacing.xl,
+    backgroundColor: colors.accent,
+    borderRadius: radius.card,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
   },
   saveDisabled: { opacity: 0.6 },
-  saveText: { color: '#1a0d08', fontSize: 17, fontWeight: '800' },
-  error: { color: '#ff7a59', fontSize: 14, textAlign: 'center' },
+  saveText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '800' },
+  error: { color: colors.warning, fontSize: fontSizes.body, textAlign: 'center' },
 });

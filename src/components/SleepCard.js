@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import SleepStages from './SleepStages';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 export default function SleepCard({ night, onLongPress }) {
   const duration = sleepDuration(night.bedMin, night.wakeMin);
@@ -41,21 +42,21 @@ export default function SleepCard({ night, onLongPress }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#1f1a3d', borderRadius: 16, padding: 16, gap: 6 },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.lg, gap: 6 },
   top: { flexDirection: 'row', justifyContent: 'space-between' },
-  date: { color: '#efeaff', fontSize: 15, fontWeight: '700' },
-  quality: { color: '#ffe9b8', fontSize: 14 },
-  duration: { color: '#b9a8ff', fontSize: 26, fontWeight: '800' },
-  short: { color: '#ff7a59' },
-  unit: { fontSize: 14, color: '#b3aad6', fontWeight: '500' },
-  times: { color: '#b3aad6', fontSize: 14 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  date: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
+  quality: { color: colors.highlight, fontSize: fontSizes.body },
+  duration: { color: colors.primary, fontSize: 26, fontWeight: '800' },
+  short: { color: colors.warning },
+  unit: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },
+  times: { color: colors.textMuted, fontSize: fontSizes.body },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.xs },
   tag: {
-    color: '#14112a',
-    backgroundColor: '#b9a8ff',
-    fontSize: 12,
+    color: colors.onPrimary,
+    backgroundColor: colors.primary,
+    fontSize: fontSizes.caption,
     fontWeight: '700',
-    paddingVertical: 4,
+    paddingVertical: spacing.xs,
     paddingHorizontal: 10,
     borderRadius: 12,
     overflow: 'hidden',

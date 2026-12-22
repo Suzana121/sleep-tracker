@@ -6,6 +6,7 @@ import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import Text from './AppText';
 import { DAY, TIME_STEP, addMinutes, formatTime, sleepDuration } from '../utils/sleepMath';
 import { t } from '../i18n';
+import { colors, spacing } from '../theme';
 
 const SIZE = 310;
 const CENTER = SIZE / 2;
@@ -87,8 +88,8 @@ const LABELS = [0, 6, 12, 18].map((hour) => ({ hour, at: pointAt(hour * 60, DIAL
 const ClockFace = memo(function ClockFace() {
   return (
     <>
-      <Circle cx={CENTER} cy={CENTER} r={RADIUS} stroke="#2a2350" strokeWidth={STROKE} fill="none" />
-      <Circle cx={CENTER} cy={CENTER} r={DIAL} fill="#1a1633" />
+      <Circle cx={CENTER} cy={CENTER} r={RADIUS} stroke={colors.cardRaised} strokeWidth={STROKE} fill="none" />
+      <Circle cx={CENTER} cy={CENTER} r={DIAL} fill={colors.clockDial} />
       {TICKS.map(({ i, hourly, from, to }) => (
         <Line
           key={i}
@@ -96,13 +97,13 @@ const ClockFace = memo(function ClockFace() {
           y1={from.y}
           x2={to.x}
           y2={to.y}
-          stroke={hourly ? '#8c82b8' : '#463d70'}
+          stroke={hourly ? colors.textFaint : colors.clockTick}
           strokeWidth={hourly ? 1.5 : 1}
           strokeLinecap="round"
         />
       ))}
       {LABELS.map(({ hour, at }) => (
-        <SvgText key={hour} x={at.x} y={at.y + 5} fill="#b3aad6" fontSize="15" fontWeight="600" textAnchor="middle">
+        <SvgText key={hour} x={at.x} y={at.y + 5} fill={colors.textMuted} fontSize="15" fontWeight="600" textAnchor="middle">
           {hour}
         </SvgText>
       ))}
@@ -124,7 +125,7 @@ function EndIcon({ minutes, icon, label, active, onStep }) {
       onAccessibilityAction={(e) => onStep(e.nativeEvent.actionName === 'increment' ? TIME_STEP : -TIME_STEP)}
       style={[styles.end, { left: point.x - STROKE / 2, top: point.y - STROKE / 2 }, active && styles.endActive]}
     >
-      <Ionicons name={icon} size={22} color="#ffffff" />
+      <Ionicons name={icon} size={22} color={colors.white} />
     </View>
   );
 }
@@ -182,7 +183,7 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
             <ClockFace />
             <Path
               d={arcPath(bedMin, wakeMin)}
-              stroke={dragging === BLOCK ? '#9a8cff' : '#7f6df2'}
+              stroke={dragging === BLOCK ? colors.clockArcActive : colors.clockArc}
               strokeWidth={STROKE}
               strokeLinecap="round"
               fill="none"
@@ -190,7 +191,7 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
             {duration > inset * 2 ? (
               <Path
                 d={arcPath(bedMin + inset, wakeMin - inset)}
-                stroke="#e6e0ff"
+                stroke={colors.clockArcEdge}
                 strokeWidth={3}
                 strokeDasharray="0.1 7"
                 strokeLinecap="round"
@@ -202,11 +203,11 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
           <View style={styles.center} pointerEvents="none">
             <View style={styles.timeRow}>
               <Text style={styles.time}>{formatTime(bedMin)}</Text>
-              <Ionicons name="bed" size={20} color="#b3aad6" />
+              <Ionicons name="bed" size={20} color={colors.textMuted} />
             </View>
             <View style={styles.timeRow}>
               <Text style={styles.time}>{formatTime(wakeMin)}</Text>
-              <Ionicons name="alarm" size={20} color="#b3aad6" />
+              <Ionicons name="alarm" size={20} color={colors.textMuted} />
             </View>
           </View>
 
@@ -235,13 +236,13 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: 16, marginVertical: 8 },
+  wrap: { alignItems: 'center', gap: spacing.lg, marginVertical: spacing.sm },
   // השעון תמיד משמאל לימין ועם כיוון השעון, גם בעברית (האייקונים ממוקמים עם left)
   clock: { width: SIZE, height: SIZE, direction: 'ltr' },
   center: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   time: {
-    color: '#efeaff',
+    color: colors.text,
     fontSize: 30,
     fontWeight: '700',
     fontVariant: ['tabular-nums'], // הספרות באותו רוחב, אז השעה לא "קופצת" בזמן גרירה
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  endActive: { backgroundColor: '#ffffff33', transform: [{ scale: 1.1 }] },
-  summary: { color: '#b9a8ff', fontSize: 18, textAlign: 'center' },
-  summaryValue: { color: '#b9a8ff', fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  endActive: { backgroundColor: colors.whiteFaint, transform: [{ scale: 1.1 }] },
+  summary: { color: colors.primary, fontSize: 18, textAlign: 'center' },
+  summaryValue: { color: colors.primary, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
 });

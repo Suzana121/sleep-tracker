@@ -1,5 +1,6 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 import Text from './AppText';
+import { colors, fontSizes, spacing } from '../theme';
 
 // שדה טקסט עם תווית. את כל השאר (secureTextEntry, keyboardType...) מעבירים הלאה ל-TextInput
 export default function AuthField({ label, value, onChangeText, ...inputProps }) {
@@ -10,7 +11,7 @@ export default function AuthField({ label, value, onChangeText, ...inputProps })
         style={styles.input}
         value={value}
         onChangeText={onChangeText}
-        placeholderTextColor="#6f6799"
+        placeholderTextColor={colors.placeholder}
         autoCapitalize="none"
         autoCorrect={false}
         {...inputProps}
@@ -21,16 +22,16 @@ export default function AuthField({ label, value, onChangeText, ...inputProps })
 
 const styles = StyleSheet.create({
   box: { gap: 6 },
-  label: { color: '#b3aad6', fontSize: 14 },
+  label: { color: colors.textMuted, fontSize: fontSizes.body },
   input: {
-    backgroundColor: '#1f1a3d',
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#352d63',
+    borderColor: colors.border,
     borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#efeaff',
-    fontSize: 16,
+    paddingVertical: spacing.md,
+    color: colors.text,
+    fontSize: fontSizes.lead,
     textAlign: 'left', // start: left in English, right in Hebrew
   },
 });
