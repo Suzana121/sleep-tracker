@@ -5,12 +5,14 @@ import Text from '../components/AppText';
 import StatTile from '../components/StatTile';
 import WeekChart from '../components/WeekChart';
 import SleepStages from '../components/SleepStages';
+import ReminderCard from '../components/ReminderCard';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
 import { formatDuration, formatTime } from '../utils/sleepMath';
 import { qualityFace, qualityLabel } from '../data/quality';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
+import { suggestedReminder, typicalBedtime } from '../utils/reminder';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
@@ -85,6 +87,9 @@ export default function DashboardScreen() {
     () => dashboardStats(nights, todayString(), selectedDate),
     [nights, selectedDate]
   );
+  // The reminder suggests half an hour before your usual bedtime
+  const bedtime = useMemo(() => typicalBedtime(nights), [nights]);
+  const reminderTime = useMemo(() => suggestedReminder(nights), [nights]);
 
   // יום עם לילה: מציגים אותו למעלה. יום ריק: עוברים לרישום של אותו לילה
   // (at: כדי שלחיצה שנייה על אותו יום תעבוד גם אם בינתיים החלפת תאריך ברישום)
@@ -184,6 +189,8 @@ export default function DashboardScreen() {
       </View>
       <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
       <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
+
+      <ReminderCard suggested={reminderTime} bedtime={bedtime} />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </ScrollView>

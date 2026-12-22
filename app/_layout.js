@@ -3,8 +3,12 @@ import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { setupNotifications } from '../src/services/reminderService';
 import { direction } from '../src/i18n';
 import { colors } from '../src/theme';
+
+// Once, when the app starts: show the bedtime reminder even while the app is open
+setupNotifications();
 
 // השורש עוטף הכל ב-AuthProvider, כדי שכל מסך יוכל לקרוא ל-useAuth()
 export default function RootLayout() {
