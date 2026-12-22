@@ -13,7 +13,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Sleep stages:** every night shows deep, REM and light sleep on the dashboard and in history. They're estimated from the night's length (about 18% deep, 22% REM), not measured, and the app says so.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Tab navigation** with Expo Router: Dashboard, Log, History.
-- **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the login screens.
+- **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
 - **English and Hebrew:** the app follows the phone's language, with full right-to-left layout in Hebrew.
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
 
@@ -67,7 +67,7 @@ Each night is one document under the user's own collection:
 app/                     # Expo Router: every file is a screen
   _layout.js             # AuthProvider + protected routes
   (auth)/
-    login.js, register.js
+    welcome.js, login.js, register.js
   (tabs)/
     _layout.js           # tab bar and icons
     index.js             # Dashboard

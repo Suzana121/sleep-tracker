@@ -8,15 +8,18 @@ import { authErrorMessage } from '../utils/authErrors';
 import { t } from '../i18n';
 
 export default function LoginScreen() {
-  const { login } = useAuth();
+  const { login, resetPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null); // הודעה טובה: נשלח מייל לאיפוס
+  const [sending, setSending] = useState(false);
 
   async function handleLogin() {
     setLoading(true);
     setError(null);
+    setNotice(null);
     try {
       await login(email, password);
       // אין כאן router.push: כש-user משתנה, ה-layout מעביר לטאבים לבד
@@ -24,6 +27,27 @@ export default function LoginScreen() {
       console.log('Login error:', e.code);
       setError(authErrorMessage(e));
       setLoading(false);
+    }
+  }
+
+  // שכחתי סיסמה: שולחים מייל לאיפוס לכתובת שבשדה
+  async function handleForgot() {
+    setError(null);
+    setNotice(null);
+    if (!email.trim()) {
+      setError(t('auth.forgotNeedsEmail'));
+      return;
+    }
+    setSending(true);
+    try {
+      await resetPassword(email);
+      // Firebase לא מגלה אם יש חשבון עם המייל הזה (כדי שאי אפשר יהיה לנחש), אז גם ההודעה לא
+      setNotice(t('auth.resetSent', { email: email.trim() }));
+    } catch (e) {
+      console.log('Reset error:', e.code);
+      setError(authErrorMessage(e));
+    } finally {
+      setSending(false);
     }
   }
 
@@ -49,7 +73,14 @@ export default function LoginScreen() {
         autoComplete="password"
       />
 
+      <Pressable onPress={handleForgot} disabled={sending} hitSlop={8} style={styles.forgot}>
+        <Text style={[styles.forgotText, error && styles.forgotStrong]}>
+          {sending ? t('auth.sendingReset') : t('auth.forgot')}
+        </Text>
+      </Pressable>
+
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
       <Pressable
         style={[styles.button, loading && styles.disabled]}
@@ -77,6 +108,10 @@ const styles = StyleSheet.create({
   title: { color: '#efeaff', fontSize: 32, fontWeight: '800' },
   sub: { color: '#b3aad6', fontSize: 15, marginBottom: 12 },
   error: { color: '#ff7a59', fontSize: 14 },
+  notice: { color: '#7be0b5', fontSize: 14 },
+  forgot: { alignSelf: 'flex-start', marginTop: -4 },
+  forgotText: { color: '#b9a8ff', fontSize: 14 },
+  forgotStrong: { fontWeight: '800', textDecorationLine: 'underline' }, // אחרי סיסמה שגויה: בולט יותר
   button: {
     marginTop: 8,
     backgroundColor: '#ff7a59',

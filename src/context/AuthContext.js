@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
@@ -35,11 +36,16 @@ export function AuthProvider({ children }) {
     return createUserWithEmailAndPassword(auth, email.trim(), password);
   }
 
+  // שולח מייל עם קישור לבחירת סיסמה חדשה
+  function resetPassword(email) {
+    return sendPasswordResetEmail(auth, email.trim());
+  }
+
   function logout() {
     return signOut(auth);
   }
 
-  const value = { user, initializing, login, register, logout };
+  const value = { user, initializing, login, register, resetPassword, logout };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
