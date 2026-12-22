@@ -2,11 +2,12 @@ import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import { formatDuration, sleepStages } from '../utils/sleepMath';
 import { t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 const STAGES = [
-  { key: 'deep', color: '#5b47d6' },
-  { key: 'rem', color: '#b9a8ff' },
-  { key: 'light', color: '#ffe9b8' },
+  { key: 'deep', color: colors.deepSleep },
+  { key: 'rem', color: colors.primary },
+  { key: 'light', color: colors.highlight },
 ];
 
 // פס אחד מחולק לשינה עמוקה, REM וקלה, ומתחתיו כמה זמן כל אחת.
@@ -39,15 +40,15 @@ export default function SleepStages({ minutes, compact = false }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#1f1a3d', borderRadius: 16, padding: 14, gap: 10 },
-  wrapCompact: { backgroundColor: 'transparent', padding: 0, gap: 6, marginTop: 4 },
-  title: { color: '#b3aad6', fontSize: 13 },
-  bar: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2 },
+  wrap: { backgroundColor: colors.card, borderRadius: radius.card, padding: 14, gap: 10 },
+  wrapCompact: { backgroundColor: 'transparent', padding: 0, gap: 6, marginTop: spacing.xs },
+  title: { color: colors.textMuted, fontSize: fontSizes.small },
+  bar: { flexDirection: 'row', height: 12, borderRadius: radius.small, overflow: 'hidden', gap: 2 },
   barCompact: { height: 6, borderRadius: 3 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { color: '#b3aad6', fontSize: 13 },
-  value: { color: '#efeaff', fontWeight: '700', fontVariant: ['tabular-nums'] },
-  note: { color: '#8f86b8', fontSize: 12 },
+  label: { color: colors.textMuted, fontSize: fontSizes.small },
+  value: { color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  note: { color: colors.textFaint, fontSize: fontSizes.caption },
 });

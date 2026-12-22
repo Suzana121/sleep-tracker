@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/context/AuthContext';
 import { t } from '../../src/i18n';
+import { colors } from '../../src/theme';
 
 export default function TabsLayout() {
   const { user } = useAuth();
@@ -16,10 +17,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: '#14112a' }, // רקע כהה לכל המסכים
-        tabBarStyle: { backgroundColor: '#0d0b1e', borderTopColor: '#352d63' },
-        tabBarActiveTintColor: '#ffe9b8',
-        tabBarInactiveTintColor: '#b3aad6',
+        sceneStyle: { backgroundColor: colors.background }, // רקע כהה לכל המסכים
+        tabBarStyle: { backgroundColor: colors.tabBar, borderTopColor: colors.border },
+        tabBarActiveTintColor: colors.highlight,
+        tabBarInactiveTintColor: colors.textMuted,
       }}
     >
       <Tabs.Screen

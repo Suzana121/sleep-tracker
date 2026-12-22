@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import { QUALITY_LEVELS, qualityFace, qualityLabel } from '../data/quality';
+import { colors, fontSizes, spacing } from '../theme';
 
 
 export default function QualityPicker({ value, onChange }) {
@@ -29,20 +30,20 @@ export default function QualityPicker({ value, onChange }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
+  wrap: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: 10 },
   face: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#1f1a3d',
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#352d63',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  faceOn: { backgroundColor: '#ffe9b8', borderColor: '#ffe9b8', transform: [{ scale: 1.08 }] },
+  faceOn: { backgroundColor: colors.highlight, borderColor: colors.highlight, transform: [{ scale: 1.08 }] },
   emoji: { fontSize: 26, textAlign: 'center' },
   emojiOff: { opacity: 0.55 }, // הפרצופים שלא נבחרו קצת דהויים, כדי שהנבחר יבלוט
-  label: { color: '#ffe9b8', fontSize: 15, fontWeight: '600' },
+  label: { color: colors.highlight, fontSize: fontSizes.bodyLarge, fontWeight: '600' },
 });

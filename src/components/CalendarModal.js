@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
 import { monthGrid } from '../utils/dateMath';
 import { direction, isRTL, t } from '../i18n';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 // A month calendar in a popup. Days after maxDate can't be picked,
 // and days that already have a night get a dot.
@@ -40,7 +41,7 @@ export default function CalendarModal({ visible, selected, maxDate, loggedDates,
           <View style={styles.header}>
             <Pressable style={styles.arrow} onPress={() => moveMonth(-1)} hitSlop={8}
               accessibilityLabel={t('log.previousMonth')}>
-              <Ionicons name={backIcon} size={20} color="#efeaff" />
+              <Ionicons name={backIcon} size={20} color={colors.text} />
             </Pressable>
             <Text style={styles.month}>
               {t('months')[view.month]} {view.year}
@@ -52,7 +53,7 @@ export default function CalendarModal({ visible, selected, maxDate, loggedDates,
               hitSlop={8}
               accessibilityLabel={t('log.nextMonth')}
             >
-              <Ionicons name={forwardIcon} size={20} color="#efeaff" />
+              <Ionicons name={forwardIcon} size={20} color={colors.text} />
             </Pressable>
           </View>
 
@@ -99,38 +100,38 @@ function monthOf(dateString) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(8, 6, 20, 0.7)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
-    padding: 20,
+    padding: spacing.xl,
   },
-  card: { backgroundColor: '#1f1a3d', borderRadius: 20, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.large, padding: spacing.lg, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2a2350',
+    backgroundColor: colors.cardRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
   hidden: { opacity: 0 },
-  month: { color: '#efeaff', fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  month: { color: colors.text, fontSize: 18, fontWeight: '800', textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   weekday: {
     width: `${100 / 7}%`,
-    color: '#8f86b8',
-    fontSize: 12,
+    color: colors.textFaint,
+    fontSize: fontSizes.caption,
     textAlign: 'center',
     marginBottom: 6,
   },
   cell: { width: `${100 / 7}%`, height: 48, alignItems: 'center', justifyContent: 'center' },
   circle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-  selected: { backgroundColor: '#ff7a59' },
-  day: { color: '#efeaff', fontSize: 15, fontWeight: '600', textAlign: 'center' },
-  selectedText: { color: '#1a0d08', fontWeight: '800' },
-  future: { color: '#4a4370' },
+  selected: { backgroundColor: colors.accent },
+  day: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '600', textAlign: 'center' },
+  selectedText: { color: colors.onAccent, fontWeight: '800' },
+  future: { color: colors.textDisabled },
   // position absolute: the dot sits under the number without pushing it up
-  dot: { position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, backgroundColor: '#b9a8ff' },
-  dotSelected: { backgroundColor: '#1a0d08' },
-  legend: { color: '#8f86b8', fontSize: 12, textAlign: 'center' },
+  dot: { position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary },
+  dotSelected: { backgroundColor: colors.onAccent },
+  legend: { color: colors.textFaint, fontSize: fontSizes.caption, textAlign: 'center' },
 });
