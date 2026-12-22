@@ -65,6 +65,7 @@ export default {
     loadError: "Couldn't load your nights.",
     retry: 'Try again',
   },
+  quality: { 1: 'Exhausted', 2: 'Tired', 3: 'Okay', 4: 'Rested', 5: 'Wide awake' },
   log: {
     title: 'Log a night',
     bedTime: 'Went to bed',

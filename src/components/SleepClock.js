@@ -202,11 +202,11 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
           <View style={styles.center} pointerEvents="none">
             <View style={styles.timeRow}>
               <Text style={styles.time}>{formatTime(bedMin)}</Text>
-              <Ionicons name="bed" size={24} color="#b3aad6" />
+              <Ionicons name="bed" size={20} color="#b3aad6" />
             </View>
             <View style={styles.timeRow}>
               <Text style={styles.time}>{formatTime(wakeMin)}</Text>
-              <Ionicons name="alarm" size={24} color="#b3aad6" />
+              <Ionicons name="alarm" size={20} color="#b3aad6" />
             </View>
           </View>
 
@@ -238,11 +238,11 @@ const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: 16, marginVertical: 8 },
   // השעון תמיד משמאל לימין ועם כיוון השעון, גם בעברית (האייקונים ממוקמים עם left)
   clock: { width: SIZE, height: SIZE, direction: 'ltr' },
-  center: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  center: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   time: {
     color: '#efeaff',
-    fontSize: 40,
+    fontSize: 30,
     fontWeight: '700',
     fontVariant: ['tabular-nums'], // הספרות באותו רוחב, אז השעה לא "קופצת" בזמן גרירה
   },
