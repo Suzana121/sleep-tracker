@@ -78,7 +78,7 @@ export default function ReminderCard({ suggested, bedtime }) {
           value={enabled}
           onValueChange={(value) => apply(value, minutes)}
           disabled={busy || !loaded}
-          trackColor={{ false: colors.border, true: colors.primary }}
+          trackColor={{ false: colors.cardRaised, true: colors.ringStart }}
           thumbColor={colors.text}
           accessibilityLabel={t('reminder.title')}
         />
@@ -123,21 +123,30 @@ export default function ReminderCard({ suggested, bedtime }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.lg, gap: spacing.md },
+  card: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   titleBox: { flex: 1, gap: 2 },
-  title: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
+  title: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   sub: { color: colors.textMuted, fontSize: fontSizes.small },
   timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xxl },
   step: {
     width: 40,
     height: 40,
-    borderRadius: radius.large,
+    borderRadius: radius.pill,
     backgroundColor: colors.cardRaised,
+    borderColor: colors.border,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  time: { color: colors.primary, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], minWidth: 100, textAlign: 'center' },
+  time: { color: colors.text, fontSize: 36, fontWeight: '200', fontVariant: ['tabular-nums'], minWidth: 100, textAlign: 'center' },
   timeOff: { color: colors.textFaint },
   hint: { color: colors.textFaint, fontSize: fontSizes.caption, textAlign: 'center' },
   error: { color: colors.warning, fontSize: fontSizes.body },

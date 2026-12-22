@@ -1,32 +1,25 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
+import MoonOrb from '../components/MoonOrb';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
-// המסך הראשון למי שלא מחוברת: ירח, משפט קצר, ושתי דרכים להמשיך
+// המסך הראשון למי שלא מחוברת: ירח בבועת זכוכית, משפט קצר, ושתי דרכים להמשיך
 export default function WelcomeScreen() {
   return (
     <View style={styles.screen}>
-      <View style={styles.art}>
-        <View style={styles.glow}>
-          <Ionicons name="moon" size={76} color={colors.highlight} />
-        </View>
-        {/* כוכבים קטנים מסביב לירח */}
-        <Ionicons name="sparkles" size={22} color={colors.primary} style={[styles.star, { top: 8, left: 18 }]} />
-        <Ionicons name="star" size={12} color={colors.text} style={[styles.star, { top: 30, right: 14 }]} />
-        <Ionicons name="star" size={9} color={colors.primary} style={[styles.star, { bottom: 22, left: 6 }]} />
+      <View style={styles.top}>
+        <MoonOrb size={220} />
+        <Text style={styles.title}>{t('welcome.title')}</Text>
+        <Text style={styles.sub}>{t('welcome.subtitle')}</Text>
       </View>
-
-      <Text style={styles.title}>{t('welcome.title')}</Text>
-      <Text style={styles.sub}>{t('welcome.subtitle')}</Text>
 
       <View style={styles.actions}>
         <Pressable style={styles.button} onPress={() => router.push('/register')}>
           <Text style={styles.buttonText}>{t('welcome.getStarted')}</Text>
         </Pressable>
-        <Pressable style={styles.secondary} onPress={() => router.push('/login')} hitSlop={8}>
+        <Pressable style={styles.secondary} onPress={() => router.push('/login')}>
           <Text style={styles.secondaryText}>{t('welcome.haveAccount')}</Text>
         </Pressable>
       </View>
@@ -35,24 +28,21 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 28, gap: 14 },
-  art: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
-  glow: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: colors.card,
-    borderWidth: 1,
+  screen: { flex: 1, paddingHorizontal: spacing.xxl, paddingTop: 110, paddingBottom: 48 },
+  top: { flex: 1, alignItems: 'center', gap: 14 },
+  title: { color: colors.text, fontSize: 34, fontWeight: '700', textAlign: 'center', lineHeight: 40, letterSpacing: -0.5, marginTop: 30 },
+  sub: { color: colors.textMuted, fontSize: fontSizes.heading, fontWeight: '300', textAlign: 'center', maxWidth: 300, lineHeight: 25 },
+  actions: { gap: spacing.md },
+  button: { backgroundColor: colors.accent, borderRadius: radius.pill, height: 56, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '500' },
+  secondary: {
+    backgroundColor: colors.cardRaised,
     borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  star: { position: 'absolute' },
-  title: { color: colors.text, fontSize: 28, fontWeight: '800', textAlign: 'center' },
-  sub: { color: colors.textMuted, fontSize: fontSizes.lead, textAlign: 'center', maxWidth: 300, lineHeight: 22 },
-  actions: { alignSelf: 'stretch', marginTop: 28, gap: 14 },
-  button: { backgroundColor: colors.accent, borderRadius: radius.card, paddingVertical: spacing.lg, alignItems: 'center' },
-  buttonText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '800' },
-  secondary: { alignItems: 'center', paddingVertical: 6 },
-  secondaryText: { color: colors.primary, fontSize: fontSizes.bodyLarge, fontWeight: '600' },
+  secondaryText: { color: colors.text, fontSize: fontSizes.heading },
 });

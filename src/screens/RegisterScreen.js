@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
+import MoonOrb from '../components/MoonOrb';
 import { Link } from 'expo-router';
 import AuthField from '../components/AuthField';
 import { useAuth } from '../context/AuthContext';
@@ -36,7 +37,9 @@ export default function RegisterScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-      <Text style={styles.moon}>🌙</Text>
+      <View style={styles.moon}>
+        <MoonOrb size={96} />
+      </View>
       <Text style={styles.title}>{t('auth.registerTitle')}</Text>
       <Text style={styles.sub}>{t('auth.registerSubtitle')}</Text>
 
@@ -86,18 +89,19 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   screen: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingVertical: 60, gap: 14 },
-  moon: { fontSize: 44 },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800' },
+  moon: { alignSelf: 'flex-start', marginStart: -14, marginBottom: -spacing.sm },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', letterSpacing: -0.4 },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, marginBottom: spacing.md },
   error: { color: colors.warning, fontSize: fontSizes.body },
   button: {
     marginTop: spacing.sm,
     backgroundColor: colors.accent,
-    borderRadius: radius.card,
-    paddingVertical: spacing.lg,
+    borderRadius: radius.pill,
+    height: 56,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   disabled: { opacity: 0.6 },
-  buttonText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '800' },
+  buttonText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '500' },
   link: { color: colors.primary, fontSize: fontSizes.bodyLarge, textAlign: 'center', marginTop: spacing.sm },
 });

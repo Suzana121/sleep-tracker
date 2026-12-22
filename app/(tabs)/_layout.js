@@ -1,8 +1,22 @@
+import { StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 import { useAuth } from '../../src/context/AuthContext';
+import { fontFor } from '../../src/components/AppText';
 import { t } from '../../src/i18n';
-import { colors } from '../../src/theme';
+import { colors, radius } from '../../src/theme';
+
+// The tab bar's background: a real blur of what scrolls under it on iOS.
+// On Android expo-blur shows a see-through color instead unless it gets a blur target,
+// so colors.tabBar under it keeps the bar readable there too
+function GlassTabBackground() {
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.glass]}>
+      <BlurView intensity={40} tint="systemUltraThinMaterialDark" style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { user } = useAuth();
@@ -17,10 +31,15 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.background }, // רקע כהה לכל המסכים
-        tabBarStyle: { backgroundColor: colors.tabBar, borderTopColor: colors.border },
+        sceneStyle: { backgroundColor: 'transparent' }, // the glass background shows through
+        // A floating pill above the bottom edge, like the newer iOS tab bars
+        tabBarStyle: styles.bar,
+        tabBarBackground: () => <GlassTabBackground />,
+        tabBarItemStyle: styles.item,
+        tabBarLabelStyle: { fontFamily: fontFor('500'), fontSize: 11 },
         tabBarActiveTintColor: colors.highlight,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.textFaint,
+        tabBarActiveBackgroundColor: colors.cardRaised,
       }}
     >
       <Tabs.Screen
@@ -28,30 +47,50 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.dashboard'),
           // פונקציה שמקבלת צבע וגודל מהטאב, ומחזירה אייקון
-          tabBarIcon: ({ color, size }) => <Ionicons name="moon" color={color} size={size} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'moon' : 'moon-outline'} color={color} size={22} />,
         }}
       />
       <Tabs.Screen
         name="log"
         options={{
           title: t('tabs.log'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" color={color} size={size} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} color={color} size={22} />,
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
           title: t('tabs.history'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="calendar" color={color} size={size} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'calendar' : 'calendar-outline'} color={color} size={22} />,
         }}
       />
       <Tabs.Screen
         name="insights"
         options={{
           title: t('tabs.insights'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="bulb" color={color} size={size} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'bulb' : 'bulb-outline'} color={color} size={22} />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    marginHorizontal: 18,
+    bottom: 26,
+    height: 64,
+    paddingBottom: 0,
+    paddingHorizontal: 6,
+    borderRadius: radius.pill,
+    borderTopWidth: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderTopColor: colors.border,
+    backgroundColor: 'transparent',
+    elevation: 0,
+  },
+  glass: { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.tabBar },
+  item: { height: 52, marginTop: 5, borderRadius: radius.pill, overflow: 'hidden' },
+});

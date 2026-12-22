@@ -42,11 +42,11 @@ export default function SleepCard({ night, onLongPress }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.lg, gap: 6 },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: 6 },
   top: { flexDirection: 'row', justifyContent: 'space-between' },
   date: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
   quality: { color: colors.highlight, fontSize: fontSizes.body },
-  duration: { color: colors.primary, fontSize: 26, fontWeight: '800' },
+  duration: { color: colors.primary, fontSize: 26, fontWeight: '300' },
   short: { color: colors.warning },
   unit: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },
   times: { color: colors.textMuted, fontSize: fontSizes.body },

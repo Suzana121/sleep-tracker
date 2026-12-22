@@ -8,7 +8,7 @@ import { tagInsights, MIN_NIGHTS } from '../utils/insights';
 import { tagLabel } from '../data/tags';
 import { qualityFace } from '../data/quality';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing, radius } from '../theme';
+import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
 // 42 -> '42 min', 80 -> '1 h 20 min', 120 -> '2 h'
 function formatDifference(minutes) {
@@ -149,18 +149,18 @@ export default function InsightsScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: 40, gap: spacing.md },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800' },
+  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700' },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, marginBottom: spacing.sm },
   error: { color: colors.warning, fontSize: fontSizes.body },
 
-  emptyBox: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.lg, gap: spacing.sm },
+  emptyBox: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: spacing.sm },
   emptyTitle: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
   emptyText: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, lineHeight: 22 },
 
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.lg, gap: spacing.xs },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: spacing.xs },
   tag: { color: colors.highlight, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  headline: { fontSize: 26, fontWeight: '800' },
+  headline: { fontSize: 26, fontWeight: '300' },
   compared: { color: colors.textMuted, fontSize: fontSizes.body },
   detail: { color: colors.textFaint, fontSize: fontSizes.small, marginTop: spacing.xs },
   note: { color: colors.textFaint, fontSize: fontSizes.caption },

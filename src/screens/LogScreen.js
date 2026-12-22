@@ -14,7 +14,7 @@ import { todayString } from '../utils/dates';
 import { getNights, saveNight } from '../services/sleepService';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing, radius } from '../theme';
+import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
 const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [] };
 
@@ -205,18 +205,18 @@ export default function LogScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   note: { color: colors.textMuted, fontSize: fontSizes.small },
-  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: 40, gap: spacing.md },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800', marginBottom: spacing.sm },
+  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', marginBottom: spacing.sm },
   warn: { color: colors.warning, fontSize: fontSizes.body },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },
   save: {
     marginTop: spacing.xl,
     backgroundColor: colors.accent,
-    borderRadius: radius.card,
+    borderRadius: radius.pill,
     paddingVertical: spacing.lg,
     alignItems: 'center',
   },
   saveDisabled: { opacity: 0.6 },
-  saveText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '800' },
+  saveText: { color: colors.onAccent, fontSize: fontSizes.heading, fontWeight: '500' },
   error: { color: colors.warning, fontSize: fontSizes.body, textAlign: 'center' },
 });

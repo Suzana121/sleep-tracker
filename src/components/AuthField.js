@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, View } from 'react-native';
-import Text from './AppText';
-import { colors, fontSizes, spacing } from '../theme';
+import Text, { fontFor } from './AppText';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 // שדה טקסט עם תווית. את כל השאר (secureTextEntry, keyboardType...) מעבירים הלאה ל-TextInput
 export default function AuthField({ label, value, onChangeText, ...inputProps }) {
@@ -27,11 +27,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: spacing.md,
+    borderRadius: radius.card,
+    paddingHorizontal: spacing.lg,
+    height: 52,
     color: colors.text,
     fontSize: fontSizes.lead,
+    fontFamily: fontFor('400'), // TextInput isn't AppText, so it gets Heebo here
     textAlign: 'left', // start: left in English, right in Hebrew
   },
 });

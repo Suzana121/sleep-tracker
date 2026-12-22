@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
   },
-  card: { backgroundColor: colors.card, borderRadius: radius.large, padding: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: colors.sheet, borderColor: colors.border, borderWidth: 1, borderRadius: radius.large, padding: spacing.lg, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: {
     width: 36,
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hidden: { opacity: 0 },
-  month: { color: colors.text, fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  month: { color: colors.text, fontSize: 18, fontWeight: '700', textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   weekday: {
     width: `${100 / 7}%`,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   circle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   selected: { backgroundColor: colors.accent },
   day: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '600', textAlign: 'center' },
-  selectedText: { color: colors.onAccent, fontWeight: '800' },
+  selectedText: { color: colors.onAccent, fontWeight: '700' },
   future: { color: colors.textDisabled },
   // position absolute: the dot sits under the number without pushing it up
   dot: { position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary },

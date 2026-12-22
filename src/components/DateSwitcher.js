@@ -57,6 +57,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
     borderRadius: radius.card,
     padding: spacing.sm,
   },
@@ -70,6 +72,6 @@ const styles = StyleSheet.create({
   },
   hidden: { opacity: 0 },
   middle: { flex: 1, alignItems: 'center', gap: 2 },
-  date: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '800', textAlign: 'center' },
+  date: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', textAlign: 'center' },
   between: { color: colors.textMuted, fontSize: fontSizes.small, textAlign: 'center' },
 });

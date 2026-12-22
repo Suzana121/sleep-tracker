@@ -9,7 +9,7 @@ import { qualityFace } from '../data/quality';
 import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing } from '../theme';
+import { colors, fontSizes, spacing, TAB_BAR_SPACE } from '../theme';
 
 export default function HistoryScreen() {
   const { user } = useAuth();
@@ -114,9 +114,9 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.md },
+  list: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
   header: { marginBottom: spacing.sm, gap: spacing.xs },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '800' },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700' },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge },
   hint: { color: colors.textFaint, fontSize: fontSizes.small },
   error: { color: colors.warning, fontSize: fontSizes.body, marginTop: 6 },
