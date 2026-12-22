@@ -1,11 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-// ScrollView של gesture-handler: ככה גרירת ידית בשעון "מנצחת" את הגלילה
+// ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
 import { useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
-import TimeStepper from '../components/TimeStepper';
-import SleepClock, { BED_ICON, WAKE_ICON } from '../components/SleepClock';
+import SleepClock from '../components/SleepClock';
 import QualityPicker from '../components/QualityPicker';
 import TagChips from '../components/TagChips';
 import DateSwitcher from '../components/DateSwitcher';
@@ -102,13 +101,10 @@ export default function LogScreen() {
     setSaved(false);
   }
 
-  function changeBedTime(minutes) {
-    setBedMin(minutes);
-    setSaved(false);
-  }
-
-  function changeWakeTime(minutes) {
-    setWakeMin(minutes);
+  // השעון משנה את שתי השעות ביחד (למשל כשמזיזים את כל הקשת)
+  function changeTimes(bed, wake) {
+    setBedMin(bed);
+    setWakeMin(wake);
     setSaved(false);
   }
 
@@ -154,18 +150,7 @@ export default function LogScreen() {
       />
       {existing && !saved ? <Text style={styles.note}>{t('log.alreadyLogged')}</Text> : null}
 
-      <SleepClock
-        bedMin={bedMin}
-        wakeMin={wakeMin}
-        onChangeBed={changeBedTime}
-        onChangeWake={changeWakeTime}
-      />
-
-      {/* הכפתורים לכיוון עדין: הגרירה מהירה, הכפתורים מדויקים */}
-      <View style={styles.row}>
-        <TimeStepper label={`${BED_ICON} ${t('log.bedTime')}`} minutes={bedMin} onChange={changeBedTime} />
-        <TimeStepper label={`${WAKE_ICON} ${t('log.wakeTime')}`} minutes={wakeMin} onChange={changeWakeTime} />
-      </View>
+      <SleepClock bedMin={bedMin} wakeMin={wakeMin} onChange={changeTimes} />
 
       {duration < 6 * 60 ? (
         <Text style={styles.warn}>{t('log.shortWarning')}</Text>
@@ -208,7 +193,6 @@ const styles = StyleSheet.create({
   note: { color: '#b3aad6', fontSize: 13 },
   screen: { paddingTop: 80, paddingHorizontal: 20, paddingBottom: 40, gap: 12 },
   title: { color: '#efeaff', fontSize: 32, fontWeight: '800', marginBottom: 8 },
-  row: { flexDirection: 'row', gap: 12 },
   warn: { color: '#ff7a59', fontSize: 14 },
   section: { color: '#efeaff', fontSize: 17, fontWeight: '700', marginTop: 12 },
   save: {
