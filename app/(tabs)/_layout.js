@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useAuth } from '../../src/context/AuthContext';
-import { fontFor } from '../../src/components/AppText';
+import { fontFor } from '../../src/fonts';
 import { t } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 

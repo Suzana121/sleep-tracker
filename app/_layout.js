@@ -2,28 +2,20 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import {
-  Heebo_200ExtraLight,
-  Heebo_300Light,
-  Heebo_400Regular,
-  Heebo_500Medium,
-  Heebo_600SemiBold,
-  Heebo_700Bold,
-  Heebo_800ExtraBold,
-} from '@expo-google-fonts/heebo';
 import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import GlassBackground from '../src/components/GlassBackground';
 import { setupNotifications } from '../src/services/reminderService';
+import { fontFiles } from '../src/fonts';
 import { direction } from '../src/i18n';
 import { colors } from '../src/theme';
 
 // Once, when the app starts: show the bedtime reminder even while the app is open
 setupNotifications();
 
-// Keep the splash screen up until the Heebo fonts are loaded, so text never jumps font
+// Keep the splash screen up until the fonts are loaded, so text never jumps font
 SplashScreen.preventAutoHideAsync();
 
 // The navigators paint nothing, so the glass background shows through every screen
@@ -34,15 +26,7 @@ const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 't
 
 // השורש עוטף הכל ב-AuthProvider, כדי שכל מסך יוכל לקרוא ל-useAuth()
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Heebo_200ExtraLight,
-    Heebo_300Light,
-    Heebo_400Regular,
-    Heebo_500Medium,
-    Heebo_600SemiBold,
-    Heebo_700Bold,
-    Heebo_800ExtraBold,
-  });
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync();
