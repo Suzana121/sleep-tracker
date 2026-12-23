@@ -10,7 +10,6 @@ import { colors, fontSizes, spacing, radius } from '../theme';
 // A night belongs to the day you woke up, so "Sunday" is the night between Saturday and Sunday.
 export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }) {
   const canGoForward = date < maxDate;
-  const days = t('days');
 
   // In Hebrew "back" is on the right, so the arrows swap sides with the layout
   const backIcon = isRTL ? 'chevron-forward' : 'chevron-back';
@@ -33,8 +32,8 @@ export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }
         </Text>
         <Text style={styles.between}>
           {t('log.nightBetween', {
-            from: days[dayOfWeek(addDays(date, -1))],
-            to: days[dayOfWeek(date)],
+            from: t('daysFrom')[dayOfWeek(addDays(date, -1))],
+            to: t('daysTo')[dayOfWeek(date)],
           })}
         </Text>
       </Pressable>

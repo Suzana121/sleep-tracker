@@ -29,11 +29,13 @@
           "supportedLocales": {
             "ios": [
               "en",
-              "he"
+              "he",
+              "ru"
             ],
             "android": [
               "en",
-              "he"
+              "he",
+              "ru"
             ]
           }
         }

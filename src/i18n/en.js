@@ -1,8 +1,13 @@
 // English is the base language: every key must exist here
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 export default {
   tabs: { dashboard: 'Dashboard', log: 'Log', history: 'History', insights: 'Insights' },
   common: { cancel: 'Cancel', delete: 'Delete', hours: 'hours' },
-  days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  days,
+  // The day names inside log.nightBetween. The same here, but Russian changes their endings
+  daysFrom: days,
+  daysTo: days,
   daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   // {{day}} and {{date}} are filled in by i18n.t(...)
   months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],

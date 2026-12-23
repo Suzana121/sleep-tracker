@@ -1,5 +1,6 @@
 import { StyleSheet, TextInput, View } from 'react-native';
-import Text, { fontFor } from './AppText';
+import Text from './AppText';
+import { fontFor } from '../fonts';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
 // שדה טקסט עם תווית. את כל השאר (secureTextEntry, keyboardType...) מעבירים הלאה ל-TextInput
@@ -32,7 +33,7 @@ const styles = StyleSheet.create({
     height: 52,
     color: colors.text,
     fontSize: fontSizes.lead,
-    fontFamily: fontFor('400'), // TextInput isn't AppText, so it gets Heebo here
+    fontFamily: fontFor('400'), // TextInput isn't AppText, so it gets its font here
     textAlign: 'left', // start: left in English, right in Hebrew
   },
 });

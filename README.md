@@ -16,9 +16,9 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Bedtime reminder:** a daily notification you turn on from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
-- **English and Hebrew:** the app follows the phone's language, with full right-to-left layout in Hebrew.
+- **English, Hebrew and Russian:** the app follows the phone's language, with full right-to-left layout in Hebrew and the three Russian plural forms (1 ночь, 2 ночи, 5 ночей).
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
-- **Tests:** Jest tests cover the sleep, date, dashboard, insights and reminder math, including nights that cross midnight, month and year changes, and a new user with no nights.
+- **Tests:** Jest tests cover the sleep, date, dashboard, insights and reminder math, including nights that cross midnight, month and year changes, and a new user with no nights. They also check that every language has the same texts as English.
 
 ## Tech stack
 
@@ -79,15 +79,16 @@ app/                     # Expo Router: every file is a screen
 src/
   firebase.js            # Firebase app, Firestore and Auth (config from .env.local)
   theme.js               # colors, font sizes, spacing and radius used by every screen
+  fonts.js               # Heebo for Hebrew and English, Roboto for Russian
   context/AuthContext.js # AuthProvider + useAuth()
   services/sleepService.js
   services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone
   screens/               # screen components
   components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard, ReminderCard
   utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, reminder.js, dates.js, authErrors.js
-  i18n/                  # en.js (base language), he.js, setup
+  i18n/                  # en.js (base language), he.js, ru.js, plural.js (Russian plurals), setup
   data/tags.js           # the single list of tags
-__tests__/               # Jest tests for the math in src/utils (outside app/, so they aren't routes)
+__tests__/               # Jest tests for the math in src/utils and the translations (outside app/, so they aren't routes)
 firestore.rules          # Security Rules (paste into the Firebase Console)
 ```
 

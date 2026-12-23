@@ -1,4 +1,4 @@
-// The app's look in one place: colors, fonts, text sizes, spacing and corner radius.
+// The app's look in one place: colors, text sizes, spacing and corner radius (the fonts are in fonts.js).
 // Screens and components import from here instead of writing '#c9b8ff' or 14
 // themselves, so changing a value here changes it everywhere.
 //
@@ -53,19 +53,6 @@ export const colors = {
   clockArcEdge: '#ffffff',
   white: '#ffffff', // the bed and alarm icons on the arc
   whiteFaint: '#ffffff33', // behind a handle while it is dragged
-};
-
-// Heebo, a clean Hebrew and Latin font, in the weights the app uses.
-// AppText picks the right one from fontWeight, so styles keep writing fontWeight: '700'.
-// (On Android a custom font ignores fontWeight, so each weight is its own font file.)
-export const fonts = {
-  200: 'Heebo_200ExtraLight', // the big thin numbers
-  300: 'Heebo_300Light',
-  400: 'Heebo_400Regular',
-  500: 'Heebo_500Medium',
-  600: 'Heebo_600SemiBold',
-  700: 'Heebo_700Bold',
-  800: 'Heebo_800ExtraBold',
 };
 
 // Text sizes that repeat across the app. One-off display sizes
