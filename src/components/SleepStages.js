@@ -13,8 +13,9 @@ const STAGES = [
 
 // פס אחד מחולק לשינה עמוקה, REM וקלה, ומתחתיו כמה זמן כל אחת.
 // compact: גרסה קטנה לכרטיס בהיסטוריה, בלי הכותרת וההסבר
-export default function SleepStages({ minutes, compact = false }) {
-  const stages = sleepStages(minutes);
+// measured: { deep, rem, light } from a watch. Without it the stages are estimated from the length
+export default function SleepStages({ minutes, measured = null, compact = false }) {
+  const stages = measured ?? sleepStages(minutes);
   if (minutes <= 0) return null;
   const Wrapper = compact ? View : GlassCard; // on the dashboard it's its own glass card
 
@@ -36,7 +37,7 @@ export default function SleepStages({ minutes, compact = false }) {
           </View>
         ))}
       </View>
-      {compact ? null : <Text style={styles.note}>{t('stages.estimate')}</Text>}
+      {compact ? null : <Text style={styles.note}>{t(measured ? 'stages.measured' : 'stages.estimate')}</Text>}
     </Wrapper>
   );
 }

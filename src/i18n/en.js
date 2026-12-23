@@ -90,6 +90,7 @@ export default {
     rem: 'REM',
     light: 'Light',
     estimate: 'Estimated from how long you slept, not measured',
+    measured: 'Measured by your watch or phone',
   },
   quality: { 1: 'Exhausted', 2: 'Tired', 3: 'Okay', 4: 'Rested', 5: 'Wide awake' },
   log: {
@@ -118,6 +119,12 @@ export default {
     update: 'Update night',
     loadError: "Couldn't load your past nights. You can still save.",
     calendarLegend: '• = night already logged',
+  },
+  health: {
+    fill: 'Fill in from {{app}}',
+    found: 'Filled in from {{app}}. Check it and save.',
+    notFound: 'No sleep found in {{app}} for this night. If you did record it, check that this app is allowed to read your sleep.',
+    error: "Couldn't read from {{app}}. Please try again.",
   },
   history: {
     title: 'History',

@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 // ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import SleepClock from '../components/SleepClock';
 import QualityPicker from '../components/QualityPicker';
@@ -12,11 +13,13 @@ import CalendarModal from '../components/CalendarModal';
 import { sleepDuration } from '../utils/sleepMath';
 import { todayString } from '../utils/dates';
 import { getNights, saveNight } from '../services/sleepService';
+import { healthApp, readSleep } from '../services/healthService';
+import { healthNight, searchRange } from '../utils/healthNight';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
-const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [] };
+const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [], stages: null };
 
 // { '2026-12-21': night, ... }. If an old duplicate exists, the night saved under its date wins
 function indexByDate(nights) {
@@ -35,6 +38,14 @@ export default function LogScreen() {
   const [wakeMin, setWakeMin] = useState(DEFAULTS.wakeMin);
   const [quality, setQuality] = useState(DEFAULTS.quality);
   const [tags, setTags] = useState(DEFAULTS.tags);
+  const [stages, setStages] = useState(DEFAULTS.stages); // measured by a watch, or null
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState(null);
+  // The night on the screen now, for an import that finishes after she moved to another one
+  const shownDate = useRef(date);
+  useEffect(() => {
+    shownDate.current = date;
+  }, [date]);
   const [nightsByDate, setNightsByDate] = useState({}); // כל הלילות שכבר נרשמו
   const [loading, setLoading] = useState(true);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -60,6 +71,8 @@ export default function LogScreen() {
     setWakeMin(source.wakeMin);
     setQuality(source.quality);
     setTags(source.tags);
+    setStages(source.stages ?? null);
+    setImportNote(null);
     setSaved(false);
   }
 
@@ -110,7 +123,32 @@ export default function LogScreen() {
   function changeTimes(bed, wake) {
     setBedMin(bed);
     setWakeMin(wake);
+    setStages(null); // measured for the old times, so they don't fit anymore
+    setImportNote(null);
     setSaved(false);
+  }
+
+  // Fills the clock from the phone's health app. Nothing is saved until she taps "Save"
+  async function importNight() {
+    setImporting(true);
+    setImportNote(null);
+    try {
+      const { from, to } = searchRange(date);
+      const found = healthNight(await readSleep(from, to), date);
+      if (shownDate.current !== date) return;
+      if (found) {
+        setBedMin(found.bedMin);
+        setWakeMin(found.wakeMin);
+        setStages(found.stages);
+        setSaved(false);
+      }
+      setImportNote(t(found ? 'health.found' : 'health.notFound', { app: healthApp }));
+    } catch (e) {
+      console.log('Health import error:', e);
+      if (shownDate.current === date) setImportNote(t('health.error', { app: healthApp }));
+    } finally {
+      setImporting(false);
+    }
   }
 
   function changeQuality(level) {
@@ -122,7 +160,7 @@ export default function LogScreen() {
   async function handleSave() {
     setSaving(true);
     setError(null);
-    const night = { date, bedMin, wakeMin, durationMin: duration, quality, tags };
+    const night = { date, bedMin, wakeMin, durationMin: duration, quality, tags, stages };
     try {
       await saveNight(user.uid, night);
       setNightsByDate((current) => ({ ...current, [date]: { id: date, ...night } }));
@@ -164,6 +202,18 @@ export default function LogScreen() {
       />
       {existing && !saved ? <Text style={styles.note}>{t('log.alreadyLogged')}</Text> : null}
 
+      {healthApp ? (
+        <Pressable style={styles.import} onPress={importNight} disabled={importing} accessibilityRole="button">
+          {importing ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <Ionicons name="heart-outline" size={18} color={colors.primary} />
+          )}
+          <Text style={styles.importText}>{t('health.fill', { app: healthApp })}</Text>
+        </Pressable>
+      ) : null}
+      {importNote ? <Text style={styles.note}>{importNote}</Text> : null}
+
       <SleepClock bedMin={bedMin} wakeMin={wakeMin} onChange={changeTimes} />
 
       {duration < 6 * 60 ? (
@@ -179,7 +229,7 @@ export default function LogScreen() {
       <Pressable
         style={[styles.save, saving && styles.saveDisabled]}
         onPress={handleSave}
-        disabled={saving || saved}
+        disabled={saving || saved || importing}
       >
         {saving ? (
           <ActivityIndicator color={colors.onAccent} />
@@ -209,6 +259,18 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', marginBottom: spacing.sm },
   warn: { color: colors.warning, fontSize: fontSizes.body },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },
+  import: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  importText: { color: colors.primary, fontSize: fontSizes.bodyLarge, fontWeight: '500' },
   save: {
     marginTop: spacing.xl,
     backgroundColor: colors.accent,

@@ -168,7 +168,7 @@ export default function DashboardScreen() {
         <StatTile label={t('dashboard.wakeTime')} value={formatTime(night.wakeMin)} />
       </View>
 
-      <SleepStages minutes={minutes} />
+      <SleepStages minutes={minutes} measured={night.stages} />
 
       <GlassCard style={styles.week}>
         <View style={styles.weekHeader}>
