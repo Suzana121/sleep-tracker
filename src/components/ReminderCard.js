@@ -8,7 +8,7 @@ import { REMINDER_STEP } from '../utils/reminder';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
-// The bedtime reminder on the dashboard: a switch, and − / + to move the time.
+// The bedtime reminder's controls, on its own screen: a switch, and − / + to move the time.
 // `suggested` = half an hour before your usual bedtime, used until you pick a time yourself
 // `bedtime` = your usual bedtime (or null), shown as a hint
 export default function ReminderCard({ suggested, bedtime }) {

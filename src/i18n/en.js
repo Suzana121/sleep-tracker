@@ -161,6 +161,8 @@ export default {
     phoneSettings: "Open the phone's settings",
   },
   reminder: {
+    onAt: 'Every day at {{time}}', // on the dashboard
+    off: 'Off',
     title: 'Bedtime reminder',
     onText: 'Every day at this time',
     offText: 'Off. Turn it on to get a nudge every evening',

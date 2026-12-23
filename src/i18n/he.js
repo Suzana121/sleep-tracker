@@ -158,6 +158,8 @@ export default {
     phoneSettings: 'לפתיחת ההגדרות של הטלפון',
   },
   reminder: {
+    onAt: 'כל יום ב-{{time}}', // on the dashboard
+    off: 'כבויה',
     title: 'תזכורת לשינה',
     onText: 'כל יום בשעה הזו',
     offText: 'כבויה. הפעילי אותה כדי לקבל תזכורת כל ערב',
