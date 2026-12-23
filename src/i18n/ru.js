@@ -2,7 +2,7 @@
 // Where a number comes before a noun there are three forms: 1 ночь, 2 ночи, 5 ночей (see plural.js)
 export default {
   tabs: { dashboard: 'Главная', log: 'Запись', history: 'История', insights: 'Выводы' },
-  common: { cancel: 'Отмена', delete: 'Удалить', hours: 'ч' },
+  common: { back: 'Назад', cancel: 'Отмена', delete: 'Удалить', hours: 'ч' },
   days: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
   // "Ночь со вторника на среду": the day changes its ending, and "с" becomes "со" before some days
   daysFrom: ['с воскресенья', 'с понедельника', 'со вторника', 'со среды', 'с четверга', 'с пятницы', 'с субботы'],
@@ -165,6 +165,14 @@ export default {
     },
     loadError: 'Не удалось загрузить ночи.',
     retry: 'Нажми, чтобы попробовать снова.',
+  },
+  settings: {
+    title: 'Настройки',
+    account: 'Аккаунт',
+    language: 'Язык',
+    sameAsPhone: 'Как в телефоне',
+    notifications: 'Уведомления',
+    phoneSettings: 'Открыть настройки телефона',
   },
   reminder: {
     title: 'Напоминание о сне',

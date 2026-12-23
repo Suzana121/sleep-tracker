@@ -7,8 +7,27 @@ import { russianPlural } from './plural';
 
 const i18n = new I18n({ en, he, ru });
 
-// The language follows the phone
-i18n.locale = getLocales()[0]?.languageCode ?? 'en';
+// The languages in Settings, each written in its own language
+export const LANGUAGES = [
+  { code: 'he', name: 'עברית' },
+  { code: 'en', name: 'English' },
+  { code: 'ru', name: 'Русский' },
+];
+export const isSupported = (code) => LANGUAGES.some((language) => language.code === code);
+
+function phoneLanguage() {
+  const code = getLocales()[0]?.languageCode;
+  return isSupported(code) ? code : 'en';
+}
+
+// 'he' / 'en' / 'ru', or null to follow the phone. Screens don't call this:
+// they use changeLanguage from LanguageContext, which also redraws the app and remembers the choice
+export function setLanguage(code) {
+  i18n.locale = code ?? phoneLanguage();
+}
+export const currentLanguage = () => i18n.locale;
+
+setLanguage(null);
 i18n.defaultLocale = 'en';
 // A key missing in Hebrew or Russian falls back to English instead of showing "[missing ...]"
 i18n.enableFallback = true;
@@ -21,6 +40,7 @@ export const t = (key, options) => i18n.t(key, options);
 // The layout direction comes from the app's language, not from the phone's RTL setting
 // (Expo Go can keep the layout left-to-right even on a Hebrew phone).
 // The root layout applies it with the `direction` style, and every row and text below follows it.
-export const isRTL = i18n.locale === 'he';
-export const direction = isRTL ? 'rtl' : 'ltr';
+// Functions and not constants, because the language can change while the app is open.
+export const isRTL = () => i18n.locale === 'he';
+export const direction = () => (isRTL() ? 'rtl' : 'ltr');
 export default i18n;

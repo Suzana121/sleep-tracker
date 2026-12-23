@@ -1,21 +1,20 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import GlassBackground from '../src/components/GlassBackground';
 import { setupNotifications } from '../src/services/reminderService';
-import { fontFiles } from '../src/fonts';
 import { direction } from '../src/i18n';
 import { colors } from '../src/theme';
 
 // Once, when the app starts: show the bedtime reminder even while the app is open
 setupNotifications();
 
-// Keep the splash screen up until the fonts are loaded, so text never jumps font
+// Keep the splash screen up until the language and its font are loaded, so text never jumps font
 SplashScreen.preventAutoHideAsync();
 
 // The navigators paint nothing, so the glass background shows through every screen
@@ -26,23 +25,31 @@ const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 't
 
 // השורש עוטף הכל ב-AuthProvider, כדי שכל מסך יוכל לקרוא ל-useAuth()
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(fontFiles);
+  return (
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
+  );
+}
+
+function App() {
+  const { language } = useLanguage();
 
   useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
+    if (language) SplashScreen.hideAsync();
+  }, [language]);
 
-  // A font that fails to load falls back to the system font instead of blocking the app
-  if (!fontsLoaded && !fontError) return null;
+  if (!language) return null; // the splash screen is still up
 
   return (
     <AuthProvider>
       <GlassBackground />
       {/* GestureHandlerRootView: required for gestures (dragging the sleep clock's handles).
           direction: 'rtl' in Hebrew flips rows and aligns text to the right for the whole app */}
-      <GestureHandlerRootView style={{ flex: 1, direction }}>
+      {/* key: a new language builds all the screens again, so every text, font and arrow is updated */}
+      <GestureHandlerRootView key={language} style={{ flex: 1, direction: direction() }}>
         {/* LocaleProvider tells the navigators (tabs, stack animations) about the direction too */}
-        <LocaleProvider direction={direction}>
+        <LocaleProvider direction={direction()}>
           <ThemeProvider value={glassTheme}>
             <RootNavigator />
           </ThemeProvider>
@@ -71,6 +78,7 @@ function RootNavigator() {
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="settings" />
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="(auth)" />

@@ -68,6 +68,12 @@ export async function turnOnReminder(minutes) {
   return true;
 }
 
+// After the language changes: schedule the reminder again, so its text is in the new language
+export async function refreshReminder() {
+  const saved = await loadReminder();
+  if (saved?.enabled) await turnOnReminder(saved.minutes);
+}
+
 // Turn it off, but remember the time for next time
 export async function turnOffReminder(minutes) {
   await Notifications.cancelScheduledNotificationAsync(NOTIFICATION_ID);

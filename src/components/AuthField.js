@@ -9,7 +9,7 @@ export default function AuthField({ label, value, onChangeText, ...inputProps })
     <View style={styles.box}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, { fontFamily: fontFor('400') }]} // TextInput isn't AppText, so it gets its font here
         value={value}
         onChangeText={onChangeText}
         placeholderTextColor={colors.placeholder}
@@ -33,7 +33,6 @@ const styles = StyleSheet.create({
     height: 52,
     color: colors.text,
     fontSize: fontSizes.lead,
-    fontFamily: fontFor('400'), // TextInput isn't AppText, so it gets its font here
     textAlign: 'left', // start: left in English, right in Hebrew
   },
 });

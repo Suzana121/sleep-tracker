@@ -29,13 +29,13 @@ export default function CalendarModal({ visible, selected, maxDate, loggedDates,
     });
   }
 
-  const backIcon = isRTL ? 'chevron-forward' : 'chevron-back';
-  const forwardIcon = isRTL ? 'chevron-back' : 'chevron-forward';
+  const backIcon = isRTL() ? 'chevron-forward' : 'chevron-back';
+  const forwardIcon = isRTL() ? 'chevron-back' : 'chevron-forward';
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       {/* The popup is outside the app's main layout, so it needs the text direction again */}
-      <Pressable style={[styles.backdrop, { direction }]} onPress={onClose}>
+      <Pressable style={[styles.backdrop, { direction: direction() }]} onPress={onClose}>
         {/* Taps inside the card should not close it */}
         <Pressable style={styles.card} onPress={() => {}}>
           <View style={styles.header}>

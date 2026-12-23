@@ -2,7 +2,7 @@ const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 
 
 export default {
   tabs: { dashboard: 'דשבורד', log: 'רישום', history: 'היסטוריה', insights: 'תובנות' },
-  common: { cancel: 'ביטול', delete: 'מחיקה', hours: 'שעות' },
+  common: { back: 'חזרה', cancel: 'ביטול', delete: 'מחיקה', hours: 'שעות' },
   days,
   daysFrom: days,
   daysTo: days,
@@ -148,6 +148,14 @@ export default {
     needWithout: { one: 'עוד לילה אחד בלי זה', other: 'עוד {{count}} לילות בלי זה' },
     loadError: 'לא הצלחנו לטעון את הלילות.',
     retry: 'לחצי לנסות שוב.',
+  },
+  settings: {
+    title: 'הגדרות',
+    account: 'חשבון',
+    language: 'שפה',
+    sameAsPhone: 'כמו בטלפון',
+    notifications: 'התראות',
+    phoneSettings: 'לפתיחת ההגדרות של הטלפון',
   },
   reminder: {
     title: 'תזכורת לשינה',

@@ -3,7 +3,7 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 export default {
   tabs: { dashboard: 'Dashboard', log: 'Log', history: 'History', insights: 'Insights' },
-  common: { cancel: 'Cancel', delete: 'Delete', hours: 'hours' },
+  common: { back: 'Back', cancel: 'Cancel', delete: 'Delete', hours: 'hours' },
   days,
   // The day names inside log.nightBetween. The same here, but Russian changes their endings
   daysFrom: days,
@@ -151,6 +151,14 @@ export default {
     needWithout: { one: '1 more night without it', other: '{{count}} more nights without it' },
     loadError: "Couldn't load your nights.",
     retry: 'Tap to try again.',
+  },
+  settings: {
+    title: 'Settings',
+    account: 'Account',
+    language: 'Language',
+    sameAsPhone: 'Same as the phone',
+    notifications: 'Notifications',
+    phoneSettings: "Open the phone's settings",
   },
   reminder: {
     title: 'Bedtime reminder',

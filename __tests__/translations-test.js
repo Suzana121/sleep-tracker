@@ -2,7 +2,7 @@ import en from '../src/i18n/en';
 import he from '../src/i18n/he';
 import ru from '../src/i18n/ru';
 import { russianPlural } from '../src/i18n/plural';
-import i18n, { t } from '../src/i18n';
+import i18n, { currentLanguage, direction, setLanguage, t } from '../src/i18n';
 
 const PLURAL_FORMS = ['one', 'few', 'many', 'other'];
 const isPlural = (value) =>
@@ -66,4 +66,14 @@ describe('the app in Russian', () => {
     expect(nights(3)).toContain('3 ночи');
     expect(nights(11)).toContain('11 ночей');
   });
+});
+
+test('the language can change while the app is open', () => {
+  const before = currentLanguage();
+  setLanguage('he');
+  expect([t('settings.title'), direction()]).toEqual(['הגדרות', 'rtl']);
+  setLanguage('ru');
+  expect([t('settings.title'), direction()]).toEqual(['Настройки', 'ltr']);
+  setLanguage(null); // back to the phone's language
+  expect(currentLanguage()).toBe(before);
 });

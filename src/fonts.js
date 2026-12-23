@@ -39,14 +39,14 @@ const roboto = {
   700: ['Roboto_700Bold', Roboto_700Bold],
   800: ['Roboto_800ExtraBold', Roboto_800ExtraBold],
 };
-const family = i18n.locale === 'ru' ? roboto : heebo;
+const family = () => (i18n.locale === 'ru' ? roboto : heebo);
 
-// { Heebo_400Regular: file, ... } for useFonts. Only the font this language needs is loaded
-export const fontFiles = Object.fromEntries(Object.values(family));
+// { Heebo_400Regular: file, ... } for Font.loadAsync. Only the font this language needs is loaded
+export const fontFiles = () => Object.fromEntries(Object.values(family()));
 
 // The font name for a fontWeight: '700' -> 'Heebo_700Bold'. Weights without a file use the closest one.
 export function fontFor(weight = '400') {
   const w = Number(weight === 'bold' ? 700 : weight === 'normal' ? 400 : weight) || 400;
-  const closest = Object.keys(family).reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a));
-  return family[closest][0];
+  const closest = Object.keys(family()).reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a));
+  return family()[closest][0];
 }

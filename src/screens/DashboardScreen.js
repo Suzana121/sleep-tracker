@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,7 +37,7 @@ function changeHint(minutes) {
 }
 
 export default function DashboardScreen() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -102,22 +102,15 @@ export default function DashboardScreen() {
     else router.navigate({ pathname: '/log', params: { date: day.date, at: String(Date.now()) } });
   }
 
-  function confirmLogout() {
-    Alert.alert(t('dashboard.logoutConfirm'), user.email, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('dashboard.logout'), style: 'destructive', onPress: logout },
-    ]);
-  }
-
   const header = (
     <View style={styles.top}>
       <Text style={styles.hello}>{t(greetingKey(new Date().getHours()), { name: userName })}</Text>
-      {/* A round glass button; tapping it asks before logging out */}
+      {/* A round glass button that opens the settings */}
       <Pressable
-        onPress={confirmLogout}
+        onPress={() => router.push('/settings')}
         style={styles.account}
         accessibilityRole="button"
-        accessibilityLabel={t('dashboard.logout')}
+        accessibilityLabel={t('settings.title')}
       >
         <Ionicons name="person-outline" size={20} color={colors.text} />
       </Pressable>
