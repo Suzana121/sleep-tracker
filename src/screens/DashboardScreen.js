@@ -9,14 +9,13 @@ import MoonOrb from '../components/MoonOrb';
 import SleepRing, { goalPercent } from '../components/SleepRing';
 import WeekChart from '../components/WeekChart';
 import SleepStages from '../components/SleepStages';
-import ReminderCard from '../components/ReminderCard';
+import ReminderLink from '../components/ReminderLink';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
 import { formatDuration, formatTime } from '../utils/sleepMath';
 import { qualityLabel } from '../data/quality';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
-import { suggestedReminder, typicalBedtime } from '../utils/reminder';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
@@ -91,9 +90,6 @@ export default function DashboardScreen() {
     () => dashboardStats(nights, todayString(), selectedDate),
     [nights, selectedDate]
   );
-  // The reminder suggests half an hour before your usual bedtime
-  const bedtime = useMemo(() => typicalBedtime(nights), [nights]);
-  const reminderTime = useMemo(() => suggestedReminder(nights), [nights]);
 
   // יום עם לילה: מציגים אותו למעלה. יום ריק: עוברים לרישום של אותו לילה
   // (at: כדי שלחיצה שנייה על אותו יום תעבוד גם אם בינתיים החלפת תאריך ברישום)
@@ -186,7 +182,7 @@ export default function DashboardScreen() {
         <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
       </GlassCard>
 
-      <ReminderCard suggested={reminderTime} bedtime={bedtime} />
+      <ReminderLink />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </ScrollView>
