@@ -174,6 +174,23 @@ export default {
     notifications: 'Уведомления',
     phoneSettings: 'Открыть настройки телефона',
   },
+  bestTimes: {
+    title: 'Когда ложиться',
+    subtitle: 'Время, чтобы проснуться между циклами сна',
+    wake: 'Я встаю в…',
+    now: 'Я ложусь сейчас',
+    wakeAt: 'Хочу проснуться в',
+    nowIs: 'Сейчас',
+    goToBedAt: 'Ложись в',
+    setAlarmFor: 'Поставь будильник на',
+    detail: {
+      one: '{{duration}} ч сна · {{count}} цикл',
+      few: '{{duration}} ч сна · {{count}} цикла',
+      many: '{{duration}} ч сна · {{count}} циклов',
+    },
+    recommended: 'Рекомендуем',
+    note: 'Расчёт по циклам сна в 90 минут и {{m}} минутам на засыпание. Это средние значения, у тебя может быть иначе.',
+  },
   reminder: {
     onAt: 'Каждый день в {{time}}', // on the dashboard
     off: 'Выключено',
