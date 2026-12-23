@@ -16,6 +16,7 @@ import { getNights, saveNight } from '../services/sleepService';
 import { healthApp, readSleep } from '../services/healthService';
 import { healthNight, searchRange } from '../utils/healthNight';
 import { useAuth } from '../context/AuthContext';
+import { useHealth } from '../context/HealthContext';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
@@ -32,6 +33,7 @@ function indexByDate(nights) {
 
 export default function LogScreen() {
   const { user } = useAuth(); // המשתמשת המחוברת
+  const { connected: healthConnected } = useHealth(); // picked before the dashboard, or in Settings
   const today = todayString();
   const [date, setDate] = useState(today); // הלילה שמסתיים בתאריך הזה
   const [bedMin, setBedMin] = useState(DEFAULTS.bedMin);
@@ -202,7 +204,7 @@ export default function LogScreen() {
       />
       {existing && !saved ? <Text style={styles.note}>{t('log.alreadyLogged')}</Text> : null}
 
-      {healthApp ? (
+      {healthConnected ? (
         <Pressable style={styles.import} onPress={importNight} disabled={importing} accessibilityRole="button">
           {importing ? (
             <ActivityIndicator color={colors.primary} />
@@ -212,7 +214,7 @@ export default function LogScreen() {
           <Text style={styles.importText}>{t('health.fill', { app: healthApp })}</Text>
         </Pressable>
       ) : null}
-      {importNote ? <Text style={styles.note}>{importNote}</Text> : null}
+      {healthConnected && importNote ? <Text style={styles.note}>{importNote}</Text> : null}
 
       <SleepClock bedMin={bedMin} wakeMin={wakeMin} onChange={changeTimes} />
 

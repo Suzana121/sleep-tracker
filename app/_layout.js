@@ -5,6 +5,7 @@ import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { HealthProvider, useHealth } from '../src/context/HealthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import GlassBackground from '../src/components/GlassBackground';
 import { setupNotifications } from '../src/services/reminderService';
@@ -27,7 +28,9 @@ const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 't
 export default function RootLayout() {
   return (
     <LanguageProvider>
-      <App />
+      <HealthProvider>
+        <App />
+      </HealthProvider>
     </LanguageProvider>
   );
 }
@@ -63,9 +66,10 @@ function App() {
 // קומפוננטה נפרדת, כי useAuth עובד רק בתוך AuthProvider, ולא בקומפוננטה שיוצרת אותו
 function RootNavigator() {
   const { user, initializing } = useAuth();
+  const { loading: loadingHealth, needsChoice } = useHealth();
 
   // עד ש-Firebase בודק אם יש חיבור שמור, מציגים ספינר. ככה מסך ההתחברות לא "מהבהב"
-  if (initializing) {
+  if (initializing || loadingHealth) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -74,9 +78,14 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: transparent }}>
+    // statusBarStyle: in a built iPhone app the screens decide the color, not the StatusBar above
+    <Stack screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle: 'light' }}>
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
-      <Stack.Protected guard={!!user}>
+      {/* Before the dashboard, once on every phone that has a health app: connect it or not */}
+      <Stack.Protected guard={!!user && needsChoice}>
+        <Stack.Screen name="connect-health" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!user && !needsChoice}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="reminder" />

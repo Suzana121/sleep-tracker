@@ -14,9 +14,9 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Insights:** for each tag, how much more or less you slept, and how the quality changed, compared with nights without it ("Coffee after 4 PM: 42 min less sleep"). A tag needs at least 3 nights with it and 3 without before it gets an insight, and until then the screen shows how many more nights it needs.
 - **Bedtime reminder:** a daily notification with its own screen, opened from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
-- **Sleep from Apple Health (iPhone):** a button on the Log screen fills in the night, including the sleep stages an Apple Watch measured. You check it and save. It only reads, and it needs a build of our own (see below), because Expo Go doesn't include HealthKit.
+- **Sleep from Apple Health (iPhone):** a button on the Log screen fills in the night, including the sleep stages an Apple Watch measured. You check it and save. The app asks once, before the dashboard, whether to connect it, and a switch in Settings changes that at any time. It only reads, and it needs a build of our own (see below), because Expo Go doesn't include HealthKit.
 - **When to go to sleep:** pick a wake-up time and get bedtimes that end between 90-minute sleep cycles, or see when to set the alarm if you go to bed right now.
-- **Settings:** the person icon on the dashboard opens your account, the app's language (it changes right away, without a restart), the phone's notification settings and logging out.
+- **Settings:** the person icon on the dashboard opens your account, the app's language (it changes right away, without a restart), the health app connection, the phone's notification settings and logging out.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
 - **English, Hebrew and Russian:** the app follows the phone's language, or the one you pick in Settings, with full right-to-left layout in Hebrew and the three Russian plural forms (1 ночь, 2 ночи, 5 ночей).
@@ -71,6 +71,7 @@ Each night is one document under the user's own collection:
 ```
 app/                     # Expo Router: every file is a screen
   _layout.js             # AuthProvider + protected routes
+  connect-health.js      # Connect the phone's health app (once, before the dashboard)
   settings.js            # Settings
   reminder.js            # Bedtime reminder
   best-times.js          # When to go to sleep
@@ -88,6 +89,7 @@ src/
   fonts.js               # Heebo for Hebrew and English, Roboto for Russian
   context/AuthContext.js # AuthProvider + useAuth()
   context/LanguageContext.js  # the picked language, saved on the phone + useLanguage()
+  context/HealthContext.js  # use the phone's health app or not, saved on the phone + useHealth()
   services/sleepService.js
   services/healthService.ios.js  # reads sleep from Apple Health
   services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone

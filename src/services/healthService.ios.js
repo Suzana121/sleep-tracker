@@ -13,10 +13,14 @@ const healthKit = () => require('@kingstinct/react-native-healthkit');
 
 export const healthApp = !isRunningInExpoGo() && healthKit().isHealthDataAvailable() ? 'Apple Health' : null;
 
-export async function readSleep(from, to) {
-  // Shows Apple's permission screen the first time only. Apple doesn't tell the app if you said no:
-  // it just looks like there is no sleep
+// Shows Apple's permission screen the first time only. Apple doesn't tell the app if you said no:
+// it just looks like there is no sleep
+export async function connectHealth() {
   await healthKit().requestAuthorization({ toRead: [SLEEP] });
+}
+
+export async function readSleep(from, to) {
+  await connectHealth();
   const samples = await healthKit().queryCategorySamples(SLEEP, {
     limit: 0, // 0 = all of them
     filter: { date: { startDate: from, endDate: to } },
