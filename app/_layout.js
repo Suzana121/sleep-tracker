@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { isRunningInExpoGo } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { HealthProvider, useHealth } from '../src/context/HealthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import GlassBackground from '../src/components/GlassBackground';
 import { setupNotifications } from '../src/services/reminderService';
@@ -20,6 +22,10 @@ SplashScreen.preventAutoHideAsync();
 // The navigators paint nothing, so the glass background shows through every screen
 const transparent = { backgroundColor: 'transparent' };
 
+// In a built iPhone app the screens decide the color of the clock and icons at the top, not StatusBar.
+// In Expo Go it's the other way around, and setting it on the screens shows an error
+const statusBarStyle = isRunningInExpoGo() ? undefined : 'light';
+
 // The navigation theme paints a background behind every screen too; make it see-through
 const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: 'transparent' } };
 
@@ -27,7 +33,9 @@ const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 't
 export default function RootLayout() {
   return (
     <LanguageProvider>
-      <App />
+      <HealthProvider>
+        <App />
+      </HealthProvider>
     </LanguageProvider>
   );
 }
@@ -63,9 +71,10 @@ function App() {
 // קומפוננטה נפרדת, כי useAuth עובד רק בתוך AuthProvider, ולא בקומפוננטה שיוצרת אותו
 function RootNavigator() {
   const { user, initializing } = useAuth();
+  const { loading: loadingHealth, needsChoice } = useHealth();
 
   // עד ש-Firebase בודק אם יש חיבור שמור, מציגים ספינר. ככה מסך ההתחברות לא "מהבהב"
-  if (initializing) {
+  if (initializing || loadingHealth) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -74,9 +83,13 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: transparent }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle }}>
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
-      <Stack.Protected guard={!!user}>
+      {/* Before the dashboard, once on every phone that has a health app: connect it or not */}
+      <Stack.Protected guard={!!user && needsChoice}>
+        <Stack.Screen name="connect-health" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!user && !needsChoice}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="reminder" />

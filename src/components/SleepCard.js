@@ -26,7 +26,7 @@ export default function SleepCard({ night, onLongPress }) {
       <Text style={styles.times}>
         {t('history.times', { bed: formatTime(night.bedMin), wake: formatTime(night.wakeMin) })}
       </Text>
-      <SleepStages minutes={duration} compact />
+      <SleepStages minutes={duration} measured={night.stages} compact />
 
       {night.tags.length > 0 ? (
         <View style={styles.tags}>

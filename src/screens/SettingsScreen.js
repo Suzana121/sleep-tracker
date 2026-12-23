@@ -1,10 +1,13 @@
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import GlassCard from '../components/GlassCard';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
+import { useHealth } from '../context/HealthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { healthApp } from '../services/healthService';
 import { LANGUAGES, t } from '../i18n';
 import { colors, fontSizes, spacing } from '../theme';
 
@@ -21,6 +24,45 @@ function LanguageRow({ label, selected, onPress }) {
       <Text style={[styles.rowText, selected && styles.rowTextOn]}>{label}</Text>
       {selected ? <Ionicons name="checkmark" size={20} color={colors.primary} /> : null}
     </Pressable>
+  );
+}
+
+// The switch for the phone's health app: the same choice as on the screen before the dashboard
+function HealthRow() {
+  const { connected, changeConnected } = useHealth();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function change(next) {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await changeConnected(next);
+    } catch (e) {
+      console.log('Health connect error:', e);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowBox}>
+        <Text style={styles.rowText}>{healthApp}</Text>
+        <Text style={styles.hint}>{t(connected ? 'health.settingOn' : 'health.settingOff')}</Text>
+        {failed ? <Text style={styles.error}>{t('health.connectError', { app: healthApp })}</Text> : null}
+      </View>
+      <Switch
+        style={styles.switch}
+        value={connected}
+        onValueChange={change}
+        disabled={busy}
+        trackColor={{ false: colors.cardRaised, true: colors.ringStart }}
+        thumbColor={colors.text}
+        accessibilityLabel={healthApp}
+      />
+    </View>
   );
 }
 
@@ -62,6 +104,15 @@ export default function SettingsScreen() {
         ))}
       </GlassCard>
 
+      {healthApp ? (
+        <>
+          <Text style={styles.section}>{t('settings.sleepData')}</Text>
+          <GlassCard style={styles.list}>
+            <HealthRow />
+          </GlassCard>
+        </>
+      ) : null}
+
       <Text style={styles.section}>{t('settings.notifications')}</Text>
       <GlassCard style={styles.list}>
         <Pressable style={styles.row} onPress={() => Linking.openSettings()} accessibilityRole="button">
@@ -79,6 +130,10 @@ const styles = StyleSheet.create({
   list: { paddingVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: spacing.md },
   rowText: { color: colors.text, fontSize: fontSizes.lead, flexShrink: 1 },
+  rowBox: { flex: 1, gap: 2, paddingVertical: spacing.sm },
+  hint: { color: colors.textMuted, fontSize: fontSizes.small },
+  error: { color: colors.warning, fontSize: fontSizes.small },
+  switch: { alignSelf: 'center' }, // on iPhone a Switch sticks to the top of its row by itself
   rowTextOn: { fontWeight: '600' },
   line: { height: 1, backgroundColor: colors.border },
   logout: { color: colors.warning },
