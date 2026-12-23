@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { isRunningInExpoGo } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -20,6 +21,10 @@ SplashScreen.preventAutoHideAsync();
 
 // The navigators paint nothing, so the glass background shows through every screen
 const transparent = { backgroundColor: 'transparent' };
+
+// In a built iPhone app the screens decide the color of the clock and icons at the top, not StatusBar.
+// In Expo Go it's the other way around, and setting it on the screens shows an error
+const statusBarStyle = isRunningInExpoGo() ? undefined : 'light';
 
 // The navigation theme paints a background behind every screen too; make it see-through
 const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: 'transparent' } };
@@ -78,8 +83,7 @@ function RootNavigator() {
   }
 
   return (
-    // statusBarStyle: in a built iPhone app the screens decide the color, not the StatusBar above
-    <Stack screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle: 'light' }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle }}>
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
       {/* Before the dashboard, once on every phone that has a health app: connect it or not */}
       <Stack.Protected guard={!!user && needsChoice}>
