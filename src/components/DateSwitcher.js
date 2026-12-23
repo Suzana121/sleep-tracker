@@ -12,8 +12,8 @@ export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }
   const canGoForward = date < maxDate;
 
   // In Hebrew "back" is on the right, so the arrows swap sides with the layout
-  const backIcon = isRTL ? 'chevron-forward' : 'chevron-back';
-  const forwardIcon = isRTL ? 'chevron-back' : 'chevron-forward';
+  const backIcon = isRTL() ? 'chevron-forward' : 'chevron-back';
+  const forwardIcon = isRTL() ? 'chevron-back' : 'chevron-forward';
 
   return (
     <View style={styles.row}>

@@ -14,9 +14,10 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Insights:** for each tag, how much more or less you slept, and how the quality changed, compared with nights without it ("Coffee after 4 PM: 42 min less sleep"). A tag needs at least 3 nights with it and 3 without before it gets an insight, and until then the screen shows how many more nights it needs.
 - **Bedtime reminder:** a daily notification you turn on from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
+- **Settings:** the person icon on the dashboard opens your account, the app's language (it changes right away, without a restart), the phone's notification settings and logging out.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
-- **English, Hebrew and Russian:** the app follows the phone's language, with full right-to-left layout in Hebrew and the three Russian plural forms (1 ночь, 2 ночи, 5 ночей).
+- **English, Hebrew and Russian:** the app follows the phone's language, or the one you pick in Settings, with full right-to-left layout in Hebrew and the three Russian plural forms (1 ночь, 2 ночи, 5 ночей).
 - **Private data:** Firestore Security Rules let each user read and write only `users/{their uid}/...`.
 - **Tests:** Jest tests cover the sleep, date, dashboard, insights and reminder math, including nights that cross midnight, month and year changes, and a new user with no nights. They also check that every language has the same texts as English.
 
@@ -68,6 +69,7 @@ Each night is one document under the user's own collection:
 ```
 app/                     # Expo Router: every file is a screen
   _layout.js             # AuthProvider + protected routes
+  settings.js            # Settings
   (auth)/
     welcome.js, login.js, register.js
   (tabs)/
@@ -81,6 +83,7 @@ src/
   theme.js               # colors, font sizes, spacing and radius used by every screen
   fonts.js               # Heebo for Hebrew and English, Roboto for Russian
   context/AuthContext.js # AuthProvider + useAuth()
+  context/LanguageContext.js  # the picked language, saved on the phone + useLanguage()
   services/sleepService.js
   services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone
   screens/               # screen components
