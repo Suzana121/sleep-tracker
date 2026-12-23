@@ -157,6 +157,19 @@ export default {
     notifications: 'התראות',
     phoneSettings: 'לפתיחת ההגדרות של הטלפון',
   },
+  bestTimes: {
+    title: 'מתי ללכת לישון',
+    subtitle: 'שעות שעוזרות להתעורר בין מחזורי שינה',
+    wake: 'אני קמה ב…',
+    now: 'אני הולכת לישון עכשיו',
+    wakeAt: 'אני רוצה לקום בשעה',
+    nowIs: 'השעה עכשיו',
+    goToBedAt: 'כדאי להיכנס למיטה בשעה',
+    setAlarmFor: 'כדאי לכוון שעון לשעה',
+    detail: '{{duration}} שעות שינה · {{count}} מחזורים',
+    recommended: 'מומלץ',
+    note: 'לפי מחזורי שינה של 90 דקות ועוד {{m}} דקות להירדם. אלה ממוצעים, ואצלך זה יכול להיות קצת אחרת.',
+  },
   reminder: {
     onAt: 'כל יום ב-{{time}}', // on the dashboard
     off: 'כבויה',

@@ -9,6 +9,7 @@ import MoonOrb from '../components/MoonOrb';
 import SleepRing, { goalPercent } from '../components/SleepRing';
 import WeekChart from '../components/WeekChart';
 import SleepStages from '../components/SleepStages';
+import LinkCard from '../components/LinkCard';
 import ReminderLink from '../components/ReminderLink';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
@@ -182,6 +183,12 @@ export default function DashboardScreen() {
         <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
       </GlassCard>
 
+      <LinkCard
+        icon="time-outline"
+        title={t('bestTimes.title')}
+        text={t('bestTimes.subtitle')}
+        onPress={() => router.push('/best-times')}
+      />
       <ReminderLink />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

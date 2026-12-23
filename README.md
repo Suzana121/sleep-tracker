@@ -14,6 +14,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
 - **Insights:** for each tag, how much more or less you slept, and how the quality changed, compared with nights without it ("Coffee after 4 PM: 42 min less sleep"). A tag needs at least 3 nights with it and 3 without before it gets an insight, and until then the screen shows how many more nights it needs.
 - **Bedtime reminder:** a daily notification with its own screen, opened from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
+- **When to go to sleep:** pick a wake-up time and get bedtimes that end between 90-minute sleep cycles, or see when to set the alarm if you go to bed right now.
 - **Settings:** the person icon on the dashboard opens your account, the app's language (it changes right away, without a restart), the phone's notification settings and logging out.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
@@ -43,7 +44,7 @@ React Native app  ⇄  Firebase Auth  ⇄  Cloud Firestore + Security Rules
 
 - An `AuthProvider` (React Context) listens to Firebase Auth and exposes the signed-in user through a `useAuth()` hook. The root layout uses Expo Router's `Stack.Protected` to show either the `(auth)` screens or the `(tabs)` screens, so there is no manual redirect code.
 - Screens never talk to Firestore directly. All database access goes through one service file, `src/services/sleepService.js` (`addNight`, `getNights`, `updateNight`, `deleteNight`).
-- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`, `insights.js`, `reminder.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
+- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`, `insights.js`, `reminder.js`, `sleepCycles.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
 - Times are stored as **minutes after midnight** (23:00 = 1380) and only formatted for display.
 - Colors, text sizes, spacing and corner radius live in one file, `src/theme.js`. Screens and components use `colors.primary` or `spacing.md` instead of writing `'#b9a8ff'` or `12` themselves, so a change there shows up everywhere.
 
@@ -71,6 +72,7 @@ app/                     # Expo Router: every file is a screen
   _layout.js             # AuthProvider + protected routes
   settings.js            # Settings
   reminder.js            # Bedtime reminder
+  best-times.js          # When to go to sleep
   (auth)/
     welcome.js, login.js, register.js
   (tabs)/

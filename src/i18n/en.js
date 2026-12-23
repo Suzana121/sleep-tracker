@@ -160,6 +160,19 @@ export default {
     notifications: 'Notifications',
     phoneSettings: "Open the phone's settings",
   },
+  bestTimes: {
+    title: 'When to go to sleep',
+    subtitle: 'Times that let you wake up between sleep cycles',
+    wake: 'I wake up at…',
+    now: "I'm going to bed now",
+    wakeAt: 'I want to wake up at',
+    nowIs: 'The time now',
+    goToBedAt: 'Go to bed at',
+    setAlarmFor: 'Set the alarm for',
+    detail: '{{duration}} hours of sleep · {{count}} cycles',
+    recommended: 'Recommended',
+    note: 'Based on 90-minute sleep cycles and {{m}} minutes to fall asleep. These are averages, and your nights may differ.',
+  },
   reminder: {
     onAt: 'Every day at {{time}}', // on the dashboard
     off: 'Off',
