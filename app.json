@@ -17,7 +17,11 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.suzana121.sleeptracker",
+      "permissions": [
+        "android.permission.health.READ_SLEEP"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -55,6 +59,15 @@
           "NSHealthShareUsageDescription": "Sleep Tracker reads your sleep to fill in your nights for you.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ]

@@ -15,6 +15,7 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Insights:** for each tag, how much more or less you slept, and how the quality changed, compared with nights without it ("Coffee after 4 PM: 42 min less sleep"). A tag needs at least 3 nights with it and 3 without before it gets an insight, and until then the screen shows how many more nights it needs.
 - **Bedtime reminder:** a daily notification with its own screen, opened from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
 - **Sleep from Apple Health (iPhone):** a button on the Log screen fills in the night, including the sleep stages an Apple Watch measured. You check it and save. The app asks once, before the dashboard, whether to connect it, and a switch in Settings changes that at any time. It only reads, and it needs a build of our own (see below), because Expo Go doesn't include HealthKit.
+- **Sleep from Health Connect (Android):** the same button on Android. Samsung Health, and a Galaxy Watch through it, shares its sleep with Health Connect once that is turned on in Samsung Health's settings.
 - **When to go to sleep:** pick a wake-up time and get bedtimes that end between 90-minute sleep cycles, or see when to set the alarm if you go to bed right now.
 - **Settings:** the person icon on the dashboard opens your account, the app's language (it changes right away, without a restart), the health app connection, the phone's notification settings and logging out.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
@@ -92,6 +93,7 @@ src/
   context/HealthContext.js  # use the phone's health app or not, saved on the phone + useHealth()
   services/sleepService.js
   services/healthService.ios.js  # reads sleep from Apple Health
+  services/healthService.android.js  # reads sleep from Health Connect (Samsung Health)
   services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone
   screens/               # screen components
   components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard, ReminderCard
@@ -137,6 +139,12 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
 
    ```bash
    npx expo run:ios --device
+   ```
+
+   or on an Android phone (needs Android Studio):
+
+   ```bash
+   npx expo run:android --device
    ```
 
 6. Run the tests (`npm run test:watch` reruns them on every save):
