@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import MoonOrb from '../components/MoonOrb';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
@@ -11,18 +13,22 @@ export default function WelcomeScreen() {
     <View style={styles.screen}>
       <View style={styles.top}>
         <MoonOrb size={220} />
-        <Text style={styles.title}>{t('welcome.title')}</Text>
-        <Text style={styles.sub}>{t('welcome.subtitle')}</Text>
+        <Appear index={1}>
+          <Text style={styles.title}>{t('welcome.title')}</Text>
+        </Appear>
+        <Appear index={2}>
+          <Text style={styles.sub}>{t('welcome.subtitle')}</Text>
+        </Appear>
       </View>
 
-      <View style={styles.actions}>
-        <Pressable style={styles.button} onPress={() => router.push('/register')}>
+      <Appear index={4} style={styles.actions}>
+        <PressableScale style={styles.button} onPress={() => router.push('/register')}>
           <Text style={styles.buttonText}>{t('welcome.getStarted')}</Text>
-        </Pressable>
-        <Pressable style={styles.secondary} onPress={() => router.push('/login')}>
+        </PressableScale>
+        <PressableScale style={styles.secondary} onPress={() => router.push('/login')}>
           <Text style={styles.secondaryText}>{t('welcome.haveAccount')}</Text>
-        </Pressable>
-      </View>
+        </PressableScale>
+      </Appear>
     </View>
   );
 }

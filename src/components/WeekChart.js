@@ -1,11 +1,31 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Text from './AppText';
+import PressableScale from './PressableScale';
+import { durations, easeOut, transition } from '../motion';
 import { formatDuration } from '../utils/sleepMath';
 import { dayOfWeek } from '../utils/dateMath';
 import { formatNightDate } from '../utils/dates';
 import { SHORT_NIGHT_MIN } from '../utils/stats';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
+
+// One bar. It grows from the bottom, a little after the bar before it.
+// The box around it has the full height from the start, so nothing else in the chart moves
+function Bar({ height, index, style }) {
+  const grown = useSharedValue(0);
+  useEffect(() => {
+    grown.set(withDelay(index * 50, withTiming(height, { duration: durations.grow, easing: easeOut })));
+  }, [grown, height, index]);
+  const animated = useAnimatedStyle(() => ({ height: grown.value }));
+
+  return (
+    <View style={{ height, justifyContent: 'flex-end' }}>
+      <Animated.View style={[styles.bar, transition('backgroundColor'), style, animated]} />
+    </View>
+  );
+}
 
 const CHART_HEIGHT = 120;
 // Bars are scaled against at least 10 hours, so one 6-hour week doesn't look "full"
@@ -27,7 +47,7 @@ export default function WeekChart({ days, selectedDate, onPressDay }) {
           const height = day.minutes ? (day.minutes / scale) * CHART_HEIGHT : 4;
           const selected = day.date === selectedDate;
           return (
-            <Pressable
+            <PressableScale
               key={day.date}
               style={styles.column}
               onPress={() => onPressDay(day)}
@@ -42,10 +62,10 @@ export default function WeekChart({ days, selectedDate, onPressDay }) {
               ) : (
                 <Text style={styles.add}>+</Text> // יום ריק: לחיצה פותחת את הרישום שלו
               )}
-              <View
+              <Bar
+                height={height}
+                index={index}
                 style={[
-                  styles.bar,
-                  { height },
                   day.minutes === null && styles.empty,
                   isShort && styles.short,
                   selected && styles.barSelected,
@@ -54,7 +74,7 @@ export default function WeekChart({ days, selectedDate, onPressDay }) {
               <Text style={[styles.day, index === lastIndex && styles.today, selected && styles.daySelected]}>
                 {t('daysShort')[dayOfWeek(day.date)]}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

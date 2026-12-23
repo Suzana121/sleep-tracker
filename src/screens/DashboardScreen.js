@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import { Ionicons } from '@expo/vector-icons';
 import StatTile from '../components/StatTile';
 import GlassCard from '../components/GlassCard';
@@ -103,14 +105,15 @@ export default function DashboardScreen() {
     <View style={styles.top}>
       <Text style={styles.hello}>{t(greetingKey(new Date().getHours()), { name: userName })}</Text>
       {/* A round glass button that opens the settings */}
-      <Pressable
+      <PressableScale
         onPress={() => router.push('/settings')}
+        to={0.9}
         style={styles.account}
         accessibilityRole="button"
         accessibilityLabel={t('settings.title')}
       >
         <Ionicons name="person-outline" size={20} color={colors.text} />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 
@@ -127,16 +130,16 @@ export default function DashboardScreen() {
     return (
       <View style={styles.screen}>
         {header}
-        <View style={styles.emptyBox}>
+        <Appear style={styles.emptyBox}>
           <MoonOrb size={150} />
           <Text style={styles.emptyTitle}>{t('dashboard.emptyTitle')}</Text>
           <Text style={styles.emptyText}>{error ?? t('dashboard.emptyText')}</Text>
-          <Pressable style={styles.button} onPress={() => (error ? loadNights() : router.push('/log'))}>
+          <PressableScale style={styles.button} onPress={() => (error ? loadNights() : router.push('/log'))}>
             <Text style={styles.buttonText}>
               {error ? t('dashboard.retry') : t('dashboard.logFirst')}
             </Text>
-          </Pressable>
-        </View>
+          </PressableScale>
+        </Appear>
       </View>
     );
   }
@@ -145,53 +148,65 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
+      <Appear style={styles.header}>
       {header}
       <Text style={styles.title}>{isLatest ? t('dashboard.title') : formatNightDate(night.date)}</Text>
+      </Appear>
 
       {/* The big card: a ring toward 8 hours, and how it compares to the night before */}
-      <GlassCard style={styles.hero}>
-        <SleepRing minutes={minutes} />
-        <View style={styles.heroSide}>
-          <Text style={styles.heroLabel}>{t('dashboard.sleepHours')}</Text>
-          <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
-          {changeMinutes !== null ? (
-            <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
-              {changeHint(changeMinutes)}
-            </Text>
-          ) : null}
-        </View>
-      </GlassCard>
+      <Appear index={1}>
+        <GlassCard style={styles.hero}>
+          <SleepRing minutes={minutes} />
+          <View style={styles.heroSide}>
+            <Text style={styles.heroLabel}>{t('dashboard.sleepHours')}</Text>
+            <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
+            {changeMinutes !== null ? (
+              <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
+                {changeHint(changeMinutes)}
+              </Text>
+            ) : null}
+          </View>
+        </GlassCard>
+      </Appear>
 
-      <View style={styles.row}>
+      <Appear index={2} style={styles.row}>
         <StatTile label={t('dashboard.quality')} value={qualityLabel(night.quality)} />
         <StatTile label={t('dashboard.bedTime')} value={formatTime(night.bedMin)} />
         <StatTile label={t('dashboard.wakeTime')} value={formatTime(night.wakeMin)} />
-      </View>
+      </Appear>
 
-      <SleepStages minutes={minutes} measured={night.stages} />
+      <Appear index={3}>
+        <SleepStages minutes={minutes} measured={night.stages} />
+      </Appear>
 
-      <GlassCard style={styles.week}>
-        <View style={styles.weekHeader}>
-          <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
-          <Text style={styles.weekAvg}>
-            {weekAverage === null
-              ? ''
-              : t('dashboard.weekSummary', { average: formatDuration(weekAverage), count: weekNights })}
-          </Text>
-        </View>
-        <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
-        <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
-      </GlassCard>
+      <Appear index={4}>
+        <GlassCard style={styles.week}>
+          <View style={styles.weekHeader}>
+            <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
+            <Text style={styles.weekAvg}>
+              {weekAverage === null
+                ? ''
+                : t('dashboard.weekSummary', { average: formatDuration(weekAverage), count: weekNights })}
+            </Text>
+          </View>
+          <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
+          <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
+        </GlassCard>
+      </Appear>
 
-      <LinkCard
-        icon="time-outline"
-        title={t('bestTimes.title')}
-        text={t('bestTimes.subtitle')}
-        onPress={() => router.push('/best-times')}
-      />
-      <ReminderLink />
+      <Appear index={5}>
+        <LinkCard
+          icon="time-outline"
+          title={t('bestTimes.title')}
+          text={t('bestTimes.subtitle')}
+          onPress={() => router.push('/best-times')}
+        />
+      </Appear>
+      <Appear index={6}>
+        <ReminderLink />
+      </Appear>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
     </ScrollView>
   );
 }
@@ -199,6 +214,7 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  header: { gap: spacing.md },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hello: { color: colors.textMuted, fontSize: fontSizes.lead },
   account: {

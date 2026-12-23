@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import MoonOrb from '../components/MoonOrb';
 import { useHealth } from '../context/HealthContext';
 import { healthApp } from '../services/healthService';
@@ -30,24 +32,28 @@ export default function ConnectHealthScreen() {
     <View style={styles.screen}>
       <View style={styles.top}>
         <MoonOrb size={180} />
-        <Text style={styles.title}>{t('health.connectTitle', { app: healthApp })}</Text>
-        <Text style={styles.sub}>{t('health.connectText', { app: healthApp })}</Text>
+        <Appear index={1}>
+          <Text style={styles.title}>{t('health.connectTitle', { app: healthApp })}</Text>
+        </Appear>
+        <Appear index={2}>
+          <Text style={styles.sub}>{t('health.connectText', { app: healthApp })}</Text>
+        </Appear>
       </View>
 
-      <View style={styles.actions}>
-        {failed ? <Text style={styles.error}>{t('health.connectError', { app: healthApp })}</Text> : null}
-        <Pressable style={styles.button} onPress={() => choose(true)} disabled={busy} accessibilityRole="button">
+      <Appear index={4} style={styles.actions}>
+        {failed ? <Appear><Text style={styles.error}>{t('health.connectError', { app: healthApp })}</Text></Appear> : null}
+        <PressableScale style={styles.button} onPress={() => choose(true)} disabled={busy} accessibilityRole="button">
           {busy ? (
             <ActivityIndicator color={colors.onAccent} />
           ) : (
             <Text style={styles.buttonText}>{t('health.connect', { app: healthApp })}</Text>
           )}
-        </Pressable>
-        <Pressable style={styles.secondary} onPress={() => choose(false)} disabled={busy} accessibilityRole="button">
+        </PressableScale>
+        <PressableScale style={styles.secondary} onPress={() => choose(false)} disabled={busy} accessibilityRole="button">
           <Text style={styles.secondaryText}>{t('health.notNow')}</Text>
-        </Pressable>
+        </PressableScale>
         <Text style={styles.hint}>{t('health.changeLater')}</Text>
-      </View>
+      </Appear>
     </View>
   );
 }

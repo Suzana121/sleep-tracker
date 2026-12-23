@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import MoonOrb from '../components/MoonOrb';
 import { Link } from 'expo-router';
 import AuthField from '../components/AuthField';
@@ -77,16 +79,16 @@ export default function LoginScreen() {
         autoComplete="password"
       />
 
-      <Pressable onPress={handleForgot} disabled={sending} hitSlop={8} style={styles.forgot}>
+      <PressableScale onPress={handleForgot} disabled={sending} hitSlop={8} style={styles.forgot}>
         <Text style={[styles.forgotText, error && styles.forgotStrong]}>
           {sending ? t('auth.sendingReset') : t('auth.forgot')}
         </Text>
-      </Pressable>
+      </PressableScale>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
+      {notice ? <Appear><Text style={styles.notice}>{notice}</Text></Appear> : null}
 
-      <Pressable
+      <PressableScale
         style={[styles.button, loading && styles.disabled]}
         onPress={handleLogin}
         disabled={loading}
@@ -96,7 +98,7 @@ export default function LoginScreen() {
         ) : (
           <Text style={styles.buttonText}>{t('auth.loginButton')}</Text>
         )}
-      </Pressable>
+      </PressableScale>
 
       {/* Link הוא כמו a href, אבל בין מסכים */}
       <Link href="/register" style={styles.link}>

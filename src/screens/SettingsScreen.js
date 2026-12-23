@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
 import GlassCard from '../components/GlassCard';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
@@ -22,7 +23,7 @@ function LanguageRow({ label, selected, onPress }) {
       accessibilityLabel={label}
     >
       <Text style={[styles.rowText, selected && styles.rowTextOn]}>{label}</Text>
-      {selected ? <Ionicons name="checkmark" size={20} color={colors.primary} /> : null}
+      {selected ? <Appear><Ionicons name="checkmark" size={20} color={colors.primary} /></Appear> : null}
     </Pressable>
   );
 }
@@ -82,50 +83,57 @@ export default function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.screen}>
       <ScreenHeader title={t('settings.title')} />
 
-      <Text style={styles.section}>{t('settings.account')}</Text>
-      <GlassCard style={styles.list}>
-        <View style={styles.row}>
-          <Text style={styles.rowText} numberOfLines={1}>{user.email}</Text>
-        </View>
-        <View style={styles.line} />
-        <Pressable style={styles.row} onPress={confirmLogout} accessibilityRole="button">
-          <Text style={[styles.rowText, styles.logout]}>{t('dashboard.logout')}</Text>
-        </Pressable>
-      </GlassCard>
-
-      <Text style={styles.section}>{t('settings.language')}</Text>
-      <GlassCard style={styles.list}>
-        <LanguageRow label={t('settings.sameAsPhone')} selected={choice === null} onPress={() => changeLanguage(null)} />
-        {LANGUAGES.map(({ code, name }) => (
-          <View key={code}>
-            <View style={styles.line} />
-            <LanguageRow label={name} selected={choice === code} onPress={() => changeLanguage(code)} />
+      <Appear index={0} style={styles.group}>
+        <Text style={styles.section}>{t('settings.account')}</Text>
+        <GlassCard style={styles.list}>
+          <View style={styles.row}>
+            <Text style={styles.rowText} numberOfLines={1}>{user.email}</Text>
           </View>
-        ))}
-      </GlassCard>
+          <View style={styles.line} />
+          <Pressable style={styles.row} onPress={confirmLogout} accessibilityRole="button">
+            <Text style={[styles.rowText, styles.logout]}>{t('dashboard.logout')}</Text>
+          </Pressable>
+        </GlassCard>
+      </Appear>
+
+      <Appear index={1} style={styles.group}>
+        <Text style={styles.section}>{t('settings.language')}</Text>
+        <GlassCard style={styles.list}>
+          <LanguageRow label={t('settings.sameAsPhone')} selected={choice === null} onPress={() => changeLanguage(null)} />
+          {LANGUAGES.map(({ code, name }) => (
+            <View key={code}>
+              <View style={styles.line} />
+              <LanguageRow label={name} selected={choice === code} onPress={() => changeLanguage(code)} />
+            </View>
+          ))}
+        </GlassCard>
+      </Appear>
 
       {healthApp ? (
-        <>
-          <Text style={styles.section}>{t('settings.sleepData')}</Text>
-          <GlassCard style={styles.list}>
-            <HealthRow />
-          </GlassCard>
-        </>
+          <Appear index={2} style={styles.group}>
+            <Text style={styles.section}>{t('settings.sleepData')}</Text>
+            <GlassCard style={styles.list}>
+              <HealthRow />
+            </GlassCard>
+          </Appear>
       ) : null}
 
-      <Text style={styles.section}>{t('settings.notifications')}</Text>
-      <GlassCard style={styles.list}>
-        <Pressable style={styles.row} onPress={() => Linking.openSettings()} accessibilityRole="button">
-          <Text style={styles.rowText}>{t('settings.phoneSettings')}</Text>
-          <Ionicons name="open-outline" size={18} color={colors.textMuted} />
-        </Pressable>
-      </GlassCard>
+      <Appear index={3} style={styles.group}>
+        <Text style={styles.section}>{t('settings.notifications')}</Text>
+        <GlassCard style={styles.list}>
+          <Pressable style={styles.row} onPress={() => Linking.openSettings()} accessibilityRole="button">
+            <Text style={styles.rowText}>{t('settings.phoneSettings')}</Text>
+            <Ionicons name="open-outline" size={18} color={colors.textMuted} />
+          </Pressable>
+        </GlassCard>
+      </Appear>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { paddingTop: 72, paddingHorizontal: spacing.xl, paddingBottom: 60, gap: spacing.md },
+  group: { gap: spacing.md },
   section: { color: colors.textMuted, fontSize: fontSizes.body, fontWeight: '500', marginTop: spacing.sm },
   list: { paddingVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: spacing.md },
