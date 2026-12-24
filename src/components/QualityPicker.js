@@ -1,5 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
+import PressableScale from './PressableScale';
+import Animated from 'react-native-reanimated';
+import { transition } from '../motion';
 import { QUALITY_LEVELS, qualityFace, qualityLabel } from '../data/quality';
 import { colors, fontSizes, spacing } from '../theme';
 
@@ -11,16 +14,18 @@ export default function QualityPicker({ value, onChange }) {
         {QUALITY_LEVELS.map((level) => {
           const on = level === value;
           return (
-            <Pressable
+            <PressableScale
               key={level}
               onPress={() => onChange(level)}
               accessibilityRole="radio"
               accessibilityLabel={qualityLabel(level)}
               accessibilityState={{ selected: on }}
-              style={[styles.face, on && styles.faceOn]}
+              to={0.9}
             >
-              <Text style={[styles.emoji, !on && styles.emojiOff]}>{qualityFace(level)}</Text>
-            </Pressable>
+              <Animated.View style={[styles.face, transition('backgroundColor', 'borderColor', 'transform'), on && styles.faceOn]}>
+                <Text style={[styles.emoji, !on && styles.emojiOff]}>{qualityFace(level)}</Text>
+              </Animated.View>
+            </PressableScale>
           );
         })}
       </View>
@@ -39,6 +44,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
+    transform: [{ scale: 1 }],
     alignItems: 'center',
     justifyContent: 'center',
   },

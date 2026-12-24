@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 // ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import SleepClock from '../components/SleepClock';
 import QualityPicker from '../components/QualityPicker';
 import TagChips from '../components/TagChips';
@@ -194,53 +196,69 @@ export default function LogScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.title}>{t('log.title')}</Text>
+      <Appear>
+        <Text style={styles.title}>{t('log.title')}</Text>
+      </Appear>
 
-      <DateSwitcher
-        date={date}
-        maxDate={today}
-        onChange={pickDate}
-        onOpenCalendar={() => setCalendarOpen(true)}
-      />
-      {existing && !saved ? <Text style={styles.note}>{t('log.alreadyLogged')}</Text> : null}
+      <Appear index={1}>
+        <DateSwitcher
+          date={date}
+          maxDate={today}
+          onChange={pickDate}
+          onOpenCalendar={() => setCalendarOpen(true)}
+        />
+      </Appear>
+      {existing && !saved ? <Appear><Text style={styles.note}>{t('log.alreadyLogged')}</Text></Appear> : null}
 
       {healthConnected ? (
-        <Pressable style={styles.import} onPress={importNight} disabled={importing} accessibilityRole="button">
+        <PressableScale style={styles.import} onPress={importNight} disabled={importing} accessibilityRole="button">
           {importing ? (
             <ActivityIndicator color={colors.primary} />
           ) : (
             <Ionicons name="heart-outline" size={18} color={colors.primary} />
           )}
           <Text style={styles.importText}>{t('health.fill', { app: healthApp })}</Text>
-        </Pressable>
+        </PressableScale>
       ) : null}
-      {healthConnected && importNote ? <Text style={styles.note}>{importNote}</Text> : null}
+      {healthConnected && importNote ? <Appear key={importNote}><Text style={styles.note}>{importNote}</Text></Appear> : null}
 
-      <SleepClock bedMin={bedMin} wakeMin={wakeMin} onChange={changeTimes} />
+      <Appear index={2}>
+        <SleepClock bedMin={bedMin} wakeMin={wakeMin} onChange={changeTimes} />
+      </Appear>
 
       {duration < 6 * 60 ? (
-        <Text style={styles.warn}>{t('log.shortWarning')}</Text>
+        <Appear>
+          <Text style={styles.warn}>{t('log.shortWarning')}</Text>
+        </Appear>
       ) : null}
 
-      <Text style={styles.section}>{t('log.howDidYouSleep')}</Text>
-      <QualityPicker value={quality} onChange={changeQuality} />
+      <Appear index={3} style={styles.group}>
+        <Text style={styles.section}>{t('log.howDidYouSleep')}</Text>
+        <QualityPicker value={quality} onChange={changeQuality} />
+      </Appear>
 
-      <Text style={styles.section}>{t('log.yesterday')}</Text>
-      <TagChips selected={tags} onToggle={toggleTag} />
+      <Appear index={4} style={styles.group}>
+        <Text style={styles.section}>{t('log.yesterday')}</Text>
+        <TagChips selected={tags} onToggle={toggleTag} />
+      </Appear>
 
-      <Pressable
-        style={[styles.save, saving && styles.saveDisabled]}
-        onPress={handleSave}
-        disabled={saving || saved || importing}
-      >
-        {saving ? (
-          <ActivityIndicator color={colors.onAccent} />
-        ) : (
-          <Text style={styles.saveText}>{saved ? t('log.saved') : existing ? t('log.update') : t('log.save')}</Text>
-        )}
-      </Pressable>
+      <Appear index={5}>
+        <PressableScale
+          style={[styles.save, saving && styles.saveDisabled]}
+          onPress={handleSave}
+          disabled={saving || saved || importing}
+        >
+          {saving ? (
+            <ActivityIndicator color={colors.onAccent} />
+          ) : (
+            <Appear key={saved ? 'saved' : 'save'}>
+              <Text style={styles.saveText}>{saved ? t('log.saved') : existing ? t('log.update') : t('log.save')}</Text>
+            </Appear>
+          )}
+        </PressableScale>
+      </Appear>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
 
       <CalendarModal
         visible={calendarOpen}
@@ -260,6 +278,7 @@ const styles = StyleSheet.create({
   screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', marginBottom: spacing.sm },
   warn: { color: colors.warning, fontSize: fontSizes.body },
+  group: { gap: spacing.md },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },
   import: {
     flexDirection: 'row',

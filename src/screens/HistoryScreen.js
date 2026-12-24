@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import Animated from 'react-native-reanimated';
+import { enter, leave, reflow } from '../motion';
 import { useFocusEffect } from 'expo-router';
 import SleepCard from '../components/SleepCard';
 import { deleteNight, getNights } from '../services/sleepService';
@@ -10,6 +13,8 @@ import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, TAB_BAR_SPACE } from '../theme';
+
+const FIRST_CARDS = 6; // about one screen
 
 export default function HistoryScreen() {
   const { user } = useAuth();
@@ -80,15 +85,21 @@ export default function HistoryScreen() {
   }
 
   return (
-    <FlatList
+    <Animated.FlatList
+      itemLayoutAnimation={reflow}
       data={nights}
       keyExtractor={(night) => night.id}
-      renderItem={({ item }) => <SleepCard night={item} onLongPress={() => confirmDelete(item)} />}
+      renderItem={({ item, index }) => (
+        // Only the first cards come in one by one; the ones you scroll to are just there
+        <Animated.View entering={index < FIRST_CARDS ? enter(index + 1) : undefined} exiting={leave}>
+          <SleepCard night={item} onLongPress={() => confirmDelete(item)} />
+        </Animated.View>
+      )}
       contentContainerStyle={styles.list}
       refreshing={refreshing}
       onRefresh={handleRefresh}
       ListHeaderComponent={
-        <View style={styles.header}>
+        <Appear style={styles.header}>
           <Text style={styles.title}>{t('history.title')}</Text>
           <Text style={styles.sub}>
             {t('history.summary', {
@@ -103,7 +114,7 @@ export default function HistoryScreen() {
               <Text style={styles.error}>{error} {t('history.retry')}</Text>
             </Pressable>
           ) : null}
-        </View>
+        </Appear>
       }
       ListEmptyComponent={
         error ? null : <Text style={styles.empty}>{t('history.empty')}</Text>

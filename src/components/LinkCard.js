@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
+import PressableScale from './PressableScale';
 import GlassCard from './GlassCard';
 import { isRTL } from '../i18n';
 import { colors, fontSizes, spacing } from '../theme';
@@ -8,7 +9,7 @@ import { colors, fontSizes, spacing } from '../theme';
 // A glass card that opens another screen: an icon, a title, a short line under it and an arrow
 export default function LinkCard({ icon, title, text, onPress }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${text}`}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${text}`}>
       <GlassCard style={styles.card}>
         <Ionicons name={icon} size={22} color={colors.primary} />
         <View style={styles.texts}>
@@ -17,7 +18,7 @@ export default function LinkCard({ icon, title, text, onPress }) {
         </View>
         <Ionicons name={isRTL() ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.textMuted} />
       </GlassCard>
-    </Pressable>
+    </PressableScale>
   );
 }
 

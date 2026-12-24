@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
+import PressableScale from './PressableScale';
+import { transition } from '../motion';
 
 
 import { TAGS, tagLabel } from '../data/tags';
@@ -11,13 +13,13 @@ export default function TagChips({ selected, onToggle }) {
       {TAGS.map((tag) => {
         const isOn = selected.includes(tag.id);
         return (
-          <Pressable
+          <PressableScale
             key={tag.id}
             onPress={() => onToggle(tag.id)}
-            style={[styles.chip, isOn && styles.chipOn]}
+            style={[styles.chip, transition('backgroundColor', 'borderColor'), isOn && styles.chipOn]}
           >
             <Text style={[styles.text, isOn && styles.textOn]}>{tagLabel(tag.id)}</Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

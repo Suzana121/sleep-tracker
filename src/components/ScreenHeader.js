@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
+import PressableScale from './PressableScale';
 import { isRTL, t } from '../i18n';
 import { colors, fontSizes, spacing } from '../theme';
 
@@ -9,14 +10,15 @@ import { colors, fontSizes, spacing } from '../theme';
 export default function ScreenHeader({ title }) {
   return (
     <View style={styles.header}>
-      <Pressable
+      <PressableScale
+        to={0.9}
         style={styles.back}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
       >
         <Ionicons name={isRTL() ? 'chevron-forward' : 'chevron-back'} size={22} color={colors.text} />
-      </Pressable>
+      </PressableScale>
       <Text style={styles.title}>{title}</Text>
     </View>
   );

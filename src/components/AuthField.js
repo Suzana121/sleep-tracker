@@ -1,15 +1,23 @@
+import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import Text from './AppText';
+import Animated from 'react-native-reanimated';
+import { transition } from '../motion';
 import { fontFor } from '../fonts';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
+const AnimatedInput = Animated.createAnimatedComponent(TextInput);
+
 // שדה טקסט עם תווית. את כל השאר (secureTextEntry, keyboardType...) מעבירים הלאה ל-TextInput
 export default function AuthField({ label, value, onChangeText, ...inputProps }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.box}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        style={[styles.input, { fontFamily: fontFor('400') }]} // TextInput isn't AppText, so it gets its font here
+      <AnimatedInput
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[styles.input, transition('borderColor'), focused && styles.focused, { fontFamily: fontFor('400') }]} // TextInput isn't AppText, so it gets its font here
         value={value}
         onChangeText={onChangeText}
         placeholderTextColor={colors.placeholder}
@@ -35,4 +43,5 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.lead,
     textAlign: 'left', // start: left in English, right in Hebrew
   },
+  focused: { borderColor: colors.primary },
 });
