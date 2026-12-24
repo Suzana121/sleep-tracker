@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Linking, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
+import Appear from './Appear';
+import PressableScale from './PressableScale';
 import { loadReminder, turnOffReminder, turnOnReminder } from '../services/reminderService';
 import { addMinutes, formatTime } from '../utils/sleepMath';
 import { REMINDER_STEP } from '../utils/reminder';
@@ -85,7 +87,8 @@ export default function ReminderCard({ suggested, bedtime }) {
       </View>
 
       <View style={styles.timeRow}>
-        <Pressable
+        <PressableScale
+          to={0.9}
           style={styles.step}
           onPress={() => move(-REMINDER_STEP)}
           disabled={busy}
@@ -94,9 +97,10 @@ export default function ReminderCard({ suggested, bedtime }) {
           accessibilityLabel={t('reminder.earlier', { m: REMINDER_STEP })}
         >
           <Ionicons name="remove" size={22} color={colors.text} />
-        </Pressable>
+        </PressableScale>
         <Text style={[styles.time, !enabled && styles.timeOff]}>{formatTime(minutes)}</Text>
-        <Pressable
+        <PressableScale
+          to={0.9}
           style={styles.step}
           onPress={() => move(REMINDER_STEP)}
           disabled={busy}
@@ -105,7 +109,7 @@ export default function ReminderCard({ suggested, bedtime }) {
           accessibilityLabel={t('reminder.later', { m: REMINDER_STEP })}
         >
           <Ionicons name="add" size={22} color={colors.text} />
-        </Pressable>
+        </PressableScale>
       </View>
 
       {bedtime !== null ? (
@@ -113,11 +117,13 @@ export default function ReminderCard({ suggested, bedtime }) {
       ) : null}
 
       {blocked ? (
-        <Pressable onPress={() => Linking.openSettings()}>
-          <Text style={styles.error}>{t('reminder.blocked')}</Text>
-        </Pressable>
+        <Appear>
+          <PressableScale onPress={() => Linking.openSettings()}>
+            <Text style={styles.error}>{t('reminder.blocked')}</Text>
+          </PressableScale>
+        </Appear>
       ) : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
     </View>
   );
 }

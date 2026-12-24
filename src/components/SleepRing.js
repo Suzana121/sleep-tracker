@@ -1,9 +1,14 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
+import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Text from './AppText';
 import { formatDuration } from '../utils/sleepMath';
 import { t } from '../i18n';
+import { durations, easeOut } from '../motion';
 import { colors } from '../theme';
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export const GOAL_MINUTES = 8 * 60;
 
@@ -19,6 +24,14 @@ export default function SleepRing({ minutes, size = 150, stroke = 12 }) {
   const length = 2 * Math.PI * r;
   const percent = goalPercent(minutes);
   const short = minutes < 6 * 60;
+
+  // Fills up from empty at first, and later moves from the last night to the picked one.
+  // One dash as long as the whole circle, pushed back by the part that isn't full
+  const filled = useSharedValue(0);
+  useEffect(() => {
+    filled.set(withTiming(percent / 100, { duration: durations.grow, easing: easeOut }));
+  }, [filled, percent]);
+  const ring = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - filled.value) }));
 
   return (
     <View
@@ -36,7 +49,8 @@ export default function SleepRing({ minutes, size = 150, stroke = 12 }) {
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={colors.cardRaised} strokeWidth={stroke} />
         {percent > 0 ? (
-          <Circle
+          <AnimatedCircle
+            animatedProps={ring}
             cx={size / 2}
             cy={size / 2}
             r={r}
@@ -44,7 +58,7 @@ export default function SleepRing({ minutes, size = 150, stroke = 12 }) {
             stroke="url(#ringStroke)"
             strokeWidth={stroke}
             strokeLinecap="round"
-            strokeDasharray={`${(length * percent) / 100} ${length}`}
+            strokeDasharray={`${length} ${length}`}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
           />
         ) : null}

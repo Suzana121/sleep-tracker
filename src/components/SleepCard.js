@@ -4,8 +4,9 @@ import { formatNightDate } from '../utils/dates';
 import { tagLabel } from '../data/tags';
 import { qualityFace, qualityLabel } from '../data/quality';
 import { t } from '../i18n';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
+import PressableScale from './PressableScale';
 import SleepStages from './SleepStages';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
@@ -14,7 +15,7 @@ export default function SleepCard({ night, onLongPress }) {
   const isShort = duration < 6 * 60;
 
   return (
-    <Pressable style={styles.card} onLongPress={onLongPress}>
+    <PressableScale style={styles.card} onLongPress={onLongPress}>
       <View style={styles.top}>
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
         <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
@@ -37,7 +38,7 @@ export default function SleepCard({ night, onLongPress }) {
           ))}
         </View>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -26,6 +26,10 @@ const transparent = { backgroundColor: 'transparent' };
 // In Expo Go it's the other way around, and setting it on the screens shows an error
 const statusBarStyle = isRunningInExpoGo() ? undefined : 'light';
 
+// Logging in or out swaps the whole app. The screens are see-through, so any transition would show the old
+// one under the new one. Instead the old one just goes, and the new one's content fades in (see Appear)
+const swap = { animation: 'none' };
+
 // The navigation theme paints a background behind every screen too; make it see-through
 const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: 'transparent' } };
 
@@ -87,16 +91,16 @@ function RootNavigator() {
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
       {/* Before the dashboard, once on every phone that has a health app: connect it or not */}
       <Stack.Protected guard={!!user && needsChoice}>
-        <Stack.Screen name="connect-health" />
+        <Stack.Screen name="connect-health" options={swap} />
       </Stack.Protected>
       <Stack.Protected guard={!!user && !needsChoice}>
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(tabs)" options={swap} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="reminder" />
         <Stack.Screen name="best-times" />
       </Stack.Protected>
       <Stack.Protected guard={!user}>
-        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(auth)" options={swap} />
       </Stack.Protected>
     </Stack>
   );

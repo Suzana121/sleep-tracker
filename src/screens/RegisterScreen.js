@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import MoonOrb from '../components/MoonOrb';
 import { Link } from 'expo-router';
 import AuthField from '../components/AuthField';
@@ -66,9 +68,9 @@ export default function RegisterScreen() {
         autoComplete="new-password"
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
 
-      <Pressable
+      <PressableScale
         style={[styles.button, loading && styles.disabled]}
         onPress={handleRegister}
         disabled={loading}
@@ -78,7 +80,7 @@ export default function RegisterScreen() {
         ) : (
           <Text style={styles.buttonText}>{t('auth.registerButton')}</Text>
         )}
-      </Pressable>
+      </PressableScale>
 
       <Link href="/login" style={styles.link}>
         <Text>{t('auth.toLogin')}</Text>

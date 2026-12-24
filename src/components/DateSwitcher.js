@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
+import Appear from './Appear';
+import PressableScale from './PressableScale';
 import { addDays, dayOfWeek } from '../utils/dateMath';
 import { formatNightDate } from '../utils/dates';
 import { isRTL, t } from '../i18n';
@@ -17,28 +19,31 @@ export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }
 
   return (
     <View style={styles.row}>
-      <Pressable
+      <PressableScale
         style={styles.arrow}
         onPress={() => onChange(addDays(date, -1))}
         accessibilityLabel={t('log.previousNight')}
         hitSlop={8}
       >
         <Ionicons name={backIcon} size={22} color={colors.text} />
-      </Pressable>
+      </PressableScale>
 
-      <Pressable style={styles.middle} onPress={onOpenCalendar} accessibilityLabel={t('log.pickDate')}>
-        <Text style={styles.date}>
-          {date === maxDate ? t('log.lastNight') : formatNightDate(date)}
-        </Text>
-        <Text style={styles.between}>
-          {t('log.nightBetween', {
-            from: t('daysFrom')[dayOfWeek(addDays(date, -1))],
-            to: t('daysTo')[dayOfWeek(date)],
-          })}
-        </Text>
-      </Pressable>
+      <PressableScale style={styles.middle} onPress={onOpenCalendar} accessibilityLabel={t('log.pickDate')}>
+        {/* key: another night fades in */}
+        <Appear key={date} style={styles.texts}>
+          <Text style={styles.date}>
+            {date === maxDate ? t('log.lastNight') : formatNightDate(date)}
+          </Text>
+          <Text style={styles.between}>
+            {t('log.nightBetween', {
+              from: t('daysFrom')[dayOfWeek(addDays(date, -1))],
+              to: t('daysTo')[dayOfWeek(date)],
+            })}
+          </Text>
+        </Appear>
+      </PressableScale>
 
-      <Pressable
+      <PressableScale
         style={[styles.arrow, !canGoForward && styles.hidden]}
         onPress={() => onChange(addDays(date, 1))}
         disabled={!canGoForward}
@@ -46,7 +51,7 @@ export default function DateSwitcher({ date, maxDate, onChange, onOpenCalendar }
         hitSlop={8}
       >
         <Ionicons name={forwardIcon} size={22} color={colors.text} />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -70,7 +75,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hidden: { opacity: 0 },
-  middle: { flex: 1, alignItems: 'center', gap: 2 },
+  middle: { flex: 1 },
+  texts: { alignItems: 'center', gap: 2 },
   date: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', textAlign: 'center' },
   between: { color: colors.textMuted, fontSize: fontSizes.small, textAlign: 'center' },
 });

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
+import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
+import { transition } from '../motion';
 import GlassCard from '../components/GlassCard';
 import ScreenHeader from '../components/ScreenHeader';
 import { bedtimesFor, FALL_ASLEEP, wakeTimesFor } from '../utils/sleepCycles';
@@ -19,9 +22,9 @@ function nowMinutes() {
 
 function StepButton({ icon, label, onPress }) {
   return (
-    <Pressable style={styles.step} onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}>
+    <PressableScale to={0.9} style={styles.step} onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}>
       <Ionicons name={icon} size={22} color={colors.text} />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -46,15 +49,15 @@ export default function BestTimesScreen() {
 
       <View style={styles.modes}>
         {['wake', 'now'].map((key) => (
-          <Pressable
+          <PressableScale
             key={key}
-            style={[styles.mode, mode === key && styles.modeOn]}
+            style={[styles.mode, transition('backgroundColor'), mode === key && styles.modeOn]}
             onPress={() => setMode(key)}
             accessibilityRole="radio"
             accessibilityState={{ checked: mode === key }}
           >
             <Text style={[styles.modeText, mode === key && styles.modeTextOn]}>{t(`bestTimes.${key}`)}</Text>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
 
@@ -72,16 +75,19 @@ export default function BestTimesScreen() {
       </GlassCard>
 
       <Text style={styles.section}>{t(mode === 'wake' ? 'bestTimes.goToBedAt' : 'bestTimes.setAlarmFor')}</Text>
-      {options.map((option) => (
-        <GlassCard key={option.cycles} style={styles.option}>
-          <Text style={[styles.optionTime, option.recommended && styles.optionTimeOn]}>{formatTime(option.minutes)}</Text>
-          <View style={styles.optionSide}>
-            <Text style={styles.optionText}>
-              {t('bestTimes.detail', { duration: formatDuration(option.sleep), count: option.cycles })}
-            </Text>
-            {option.recommended ? <Text style={styles.recommended}>{t('bestTimes.recommended')}</Text> : null}
-          </View>
-        </GlassCard>
+      {/* key with the mode: switching it brings in the new list softly. − / + only change the hours */}
+      {options.map((option, i) => (
+        <Appear key={`${mode}-${option.cycles}`} index={i + 1}>
+          <GlassCard style={styles.option}>
+            <Text style={[styles.optionTime, option.recommended && styles.optionTimeOn]}>{formatTime(option.minutes)}</Text>
+            <View style={styles.optionSide}>
+              <Text style={styles.optionText}>
+                {t('bestTimes.detail', { duration: formatDuration(option.sleep), count: option.cycles })}
+              </Text>
+              {option.recommended ? <Text style={styles.recommended}>{t('bestTimes.recommended')}</Text> : null}
+            </View>
+          </GlassCard>
+        </Appear>
       ))}
 
       <Text style={styles.note}>{t('bestTimes.note', { m: FALL_ASLEEP })}</Text>

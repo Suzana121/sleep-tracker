@@ -2,9 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
+import Animated from 'react-native-reanimated';
 import { useAuth } from '../../src/context/AuthContext';
 import { fontFor } from '../../src/fonts';
 import { t } from '../../src/i18n';
+import { transition } from '../../src/motion';
 import { colors, radius } from '../../src/theme';
 
 // The tab bar's background: a real blur of what scrolls under it on iOS.
@@ -15,6 +17,15 @@ function GlassTabBackground() {
     <View style={[StyleSheet.absoluteFill, styles.glass]}>
       <BlurView intensity={40} tint="systemUltraThinMaterialDark" style={StyleSheet.absoluteFill} />
     </View>
+  );
+}
+
+// Outline when it's another tab, filled and slightly bigger when it's the open one
+function TabIcon({ name, color, focused }) {
+  return (
+    <Animated.View style={[transition('transform'), { transform: [{ scale: focused ? 1.12 : 1 }] }]}>
+      <Ionicons name={focused ? name : `${name}-outline`} color={color} size={22} />
+    </Animated.View>
   );
 }
 
@@ -31,6 +42,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: 'fade', // a soft cross-fade between tabs
         sceneStyle: { backgroundColor: 'transparent' }, // the glass background shows through
         // A floating pill above the bottom edge, like the newer iOS tab bars
         tabBarStyle: styles.bar,
@@ -47,28 +59,28 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.dashboard'),
           // פונקציה שמקבלת צבע וגודל מהטאב, ומחזירה אייקון
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'moon' : 'moon-outline'} color={color} size={22} />,
+          tabBarIcon: (props) => <TabIcon name="moon" {...props} />,
         }}
       />
       <Tabs.Screen
         name="log"
         options={{
           title: t('tabs.log'),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} color={color} size={22} />,
+          tabBarIcon: (props) => <TabIcon name="add-circle" {...props} />,
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
           title: t('tabs.history'),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'calendar' : 'calendar-outline'} color={color} size={22} />,
+          tabBarIcon: (props) => <TabIcon name="calendar" {...props} />,
         }}
       />
       <Tabs.Screen
         name="insights"
         options={{
           title: t('tabs.insights'),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'bulb' : 'bulb-outline'} color={color} size={22} />,
+          tabBarIcon: (props) => <TabIcon name="bulb" {...props} />,
         }}
       />
     </Tabs>

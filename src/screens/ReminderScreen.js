@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Appear from '../components/Appear';
 import { ScrollView, StyleSheet } from 'react-native';
 import ReminderCard from '../components/ReminderCard';
 import ScreenHeader from '../components/ScreenHeader';
@@ -29,7 +30,9 @@ export default function ReminderScreen() {
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <ScreenHeader title={t('reminder.title')} />
-      <ReminderCard suggested={suggestedReminder(nights)} bedtime={typicalBedtime(nights)} />
+      <Appear>
+        <ReminderCard suggested={suggestedReminder(nights)} bedtime={typicalBedtime(nights)} />
+      </Appear>
     </ScrollView>
   );
 }

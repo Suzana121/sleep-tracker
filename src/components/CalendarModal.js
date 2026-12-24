@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
+import Appear from './Appear';
 import { monthGrid } from '../utils/dateMath';
 import { direction, isRTL, t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
@@ -57,7 +58,8 @@ export default function CalendarModal({ visible, selected, maxDate, loggedDates,
             </Pressable>
           </View>
 
-          <View style={styles.grid}>
+          {/* key: another month fades in */}
+          <Appear key={`${view.year}-${view.month}`} style={styles.grid}>
             {t('daysShort').map((name) => (
               <Text key={name} style={styles.weekday}>{name}</Text>
             ))}
@@ -83,7 +85,7 @@ export default function CalendarModal({ visible, selected, maxDate, loggedDates,
                 </Pressable>
               );
             })}
-          </View>
+          </Appear>
 
           <Text style={styles.legend}>{t('log.calendarLegend')}</Text>
         </Pressable>
