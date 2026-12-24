@@ -1,5 +1,6 @@
-import { sleepDuration } from './sleepMath';
+import { addMinutes, DAY, sleepDuration } from './sleepMath';
 import { addDays } from './dateMath';
+import { typicalBedtime } from './reminder';
 
 // Pure functions that turn the list of nights into dashboard numbers.
 // `nights` is sorted newest first, like getNights() returns it.
@@ -49,4 +50,34 @@ export function dashboardStats(nights, today, selectedDate = null) {
     weekAverage: averageMinutes(week),
     weekNights: week.filter((d) => d.night).length,
   };
+}
+
+// "Usual" needs at least this many other nights, or it's just a comparison to one random night
+export const MIN_USUAL_NIGHTS = 3;
+
+// How far `minutes` is from `usual` on a 24-hour clock, across midnight too:
+// 00:15 when it's usually 23:45 -> 30 (later), and the other way around -> -30 (earlier)
+function clockDifference(minutes, usual) {
+  return addMinutes(minutes - usual, DAY / 2) - DAY / 2;
+}
+
+// Everything the screen of one night shows, or null if that night isn't in the list
+export function nightDetails(nights, id) {
+  const index = nights.findIndex((n) => n.id === id);
+  if (index === -1) return null;
+  const night = nights[index];
+  // The night before in the list, skipping an old copy of the same date
+  const previous = nights.slice(index + 1).find((n) => n.date !== night.date) ?? null;
+  const others = nights.filter((n) => n.date !== night.date);
+  const minutes = nightDuration(night);
+
+  let usual = null;
+  if (others.length >= MIN_USUAL_NIGHTS) {
+    const average = others.reduce((sum, n) => sum + nightDuration(n), 0) / others.length;
+    usual = {
+      minutesDiff: Math.round(minutes - average),
+      bedDiff: clockDifference(night.bedMin, typicalBedtime(others)),
+    };
+  }
+  return { night, minutes, changeMinutes: previous ? minutes - nightDuration(previous) : null, usual };
 }

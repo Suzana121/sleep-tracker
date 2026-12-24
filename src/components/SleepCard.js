@@ -10,12 +10,12 @@ import PressableScale from './PressableScale';
 import SleepStages from './SleepStages';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
-export default function SleepCard({ night, onLongPress }) {
+export default function SleepCard({ night, onPress, onLongPress }) {
   const duration = sleepDuration(night.bedMin, night.wakeMin);
   const isShort = duration < 6 * 60;
 
   return (
-    <PressableScale style={styles.card} onLongPress={onLongPress}>
+    <PressableScale style={styles.card} onPress={onPress} onLongPress={onLongPress} accessibilityRole="button">
       <View style={styles.top}>
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
         <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
