@@ -31,16 +31,16 @@ function LanguageRow({ label, selected, onPress }) {
 function HealthRow() {
   const { connected, changeConnected } = useHealth();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null); // the key of the error text, or null
 
   async function change(next) {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await changeConnected(next);
     } catch (e) {
       console.log('Health connect error:', e);
-      setFailed(true);
+      setFailed(e.denied ? 'health.denied' : 'health.connectError');
     } finally {
       setBusy(false);
     }
@@ -51,7 +51,7 @@ function HealthRow() {
       <View style={styles.rowBox}>
         <Text style={styles.rowText}>{healthApp}</Text>
         <Text style={styles.hint}>{t(connected ? 'health.settingOn' : 'health.settingOff')}</Text>
-        {failed ? <Text style={styles.error}>{t('health.connectError', { app: healthApp })}</Text> : null}
+        {failed ? <Text style={styles.error}>{t(failed, { app: healthApp })}</Text> : null}
       </View>
       <Switch
         style={styles.switch}

@@ -12,16 +12,16 @@ import { colors, fontSizes, spacing, radius } from '../theme';
 export default function ConnectHealthScreen() {
   const { changeConnected } = useHealth();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null); // the key of the error text, or null
 
   async function choose(next) {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await changeConnected(next);
     } catch (e) {
       console.log('Health connect error:', e);
-      setFailed(true);
+      setFailed(e.denied ? 'health.denied' : 'health.connectError');
       setBusy(false);
     }
   }
@@ -35,7 +35,7 @@ export default function ConnectHealthScreen() {
       </View>
 
       <View style={styles.actions}>
-        {failed ? <Text style={styles.error}>{t('health.connectError', { app: healthApp })}</Text> : null}
+        {failed ? <Text style={styles.error}>{t(failed, { app: healthApp })}</Text> : null}
         <Pressable style={styles.button} onPress={() => choose(true)} disabled={busy} accessibilityRole="button">
           {busy ? (
             <ActivityIndicator color={colors.onAccent} />

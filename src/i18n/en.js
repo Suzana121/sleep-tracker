@@ -131,6 +131,7 @@ export default {
     notNow: 'Not now',
     changeLater: 'You can change this in Settings at any time.',
     connectError: "Couldn't connect to {{app}}. Please try again.",
+    denied: "This app isn't allowed to read your sleep. You can allow it in the phone's settings, under {{app}}.",
     settingOn: 'On. The Log screen has a button that fills in the night.',
     settingOff: 'Off. Nights are filled in by hand only.',
   },

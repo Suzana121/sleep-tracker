@@ -21,14 +21,27 @@ const toSample = (part, stage, source) => ({
   source,
 });
 
-export async function readSleep(from, to) {
-  const { initialize, requestPermission, readRecords } = healthConnect();
+// Shows the permission screen only if it wasn't allowed yet. Returns whether reading sleep is allowed
+async function askPermission() {
+  const { initialize, requestPermission } = healthConnect();
   if (!(await initialize())) throw new Error('Health Connect is not available on this phone');
-  // Shows the permission screen only if it wasn't allowed yet
   const granted = await requestPermission([READ_SLEEP]);
-  if (!granted.some((permission) => permission.recordType === 'SleepSession')) return [];
+  return granted.some(({ accessType, recordType }) => accessType === 'read' && recordType === 'SleepSession');
+}
 
-  const { records } = await readRecords('SleepSession', {
+// Unlike Apple, Android tells the app if you said no. Then this throws, so the switch doesn't turn on.
+// `denied` picks the message: after a refusal Android may never show the permission screen again,
+// so "try again" wouldn't help and it has to be allowed in the phone's settings
+export async function connectHealth() {
+  if (await askPermission()) return;
+  throw Object.assign(new Error('Reading sleep from Health Connect was not allowed'), { denied: true });
+}
+
+export async function readSleep(from, to) {
+  // It can be taken back later in the phone's settings. Then it looks like there is no sleep, like on iPhone
+  if (!(await askPermission())) return [];
+
+  const { records } = await healthConnect().readRecords('SleepSession', {
     timeRangeFilter: { operator: 'between', startTime: from.toISOString(), endTime: to.toISOString() },
   });
   return records.flatMap((night) => {
