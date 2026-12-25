@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import GlassCard from './GlassCard';
-import { formatDuration, sleepStages } from '../utils/sleepMath';
+import { formatDuration } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
@@ -13,10 +13,9 @@ const STAGES = [
 
 // פס אחד מחולק לשינה עמוקה, REM וקלה, ומתחתיו כמה זמן כל אחת.
 // compact: גרסה קטנה לכרטיס בהיסטוריה, בלי הכותרת וההסבר
-// measured: { deep, rem, light } from a watch. Without it the stages are estimated from the length
-export default function SleepStages({ minutes, measured = null, compact = false }) {
-  const stages = measured ?? sleepStages(minutes);
-  if (minutes <= 0) return null;
+// stages: { deep, rem, light } measured by a watch or phone. The caller shows this only when there are any:
+// they can't be known from the length of the night
+export default function SleepStages({ stages, compact = false }) {
   const Wrapper = compact ? View : GlassCard; // on the dashboard it's its own glass card
 
   return (
@@ -37,7 +36,7 @@ export default function SleepStages({ minutes, measured = null, compact = false 
           </View>
         ))}
       </View>
-      {compact ? null : <Text style={styles.note}>{t(measured ? 'stages.measured' : 'stages.estimate')}</Text>}
+      {compact ? null : <Text style={styles.note}>{t('stages.measured')}</Text>}
     </Wrapper>
   );
 }
