@@ -150,16 +150,19 @@ export default function NightScreen() {
         {night.stages ? <StatTile label={t('night.awake')} value={formatDuration(night.stages.awake ?? 0)} /> : null}
       </Appear>
 
-      <Appear index={3}>
-        <SleepStages minutes={minutes} measured={night.stages} />
-      </Appear>
+      {/* Only for a night that was measured: stages can't be known from its length */}
+      {night.stages ? (
+        <Appear index={3}>
+          <SleepStages stages={night.stages} />
+        </Appear>
+      ) : null}
 
       {usual ? (
         <Appear index={4}>
           <GlassCard style={styles.card}>
             <Text style={styles.section}>{t('night.compareTitle')}</Text>
             <CompareRow
-              label={t('night.duration')}
+              label={t('dashboard.timeInBed')}
               text={usualText(usual.minutesDiff, 'night.longer', 'night.shorter')}
             />
             <CompareRow label={t('dashboard.bedTime')} text={usualText(usual.bedDiff, 'night.later', 'night.earlier')} />

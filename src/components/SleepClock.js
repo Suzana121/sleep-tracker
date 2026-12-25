@@ -229,7 +229,7 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
       </GestureDetector>
 
       <Text style={styles.summary}>
-        {t('log.sleepTime')} <Text style={styles.summaryValue}>{durationText(duration)}</Text>
+        {t('log.timeInBed')} <Text style={styles.summaryValue}>{durationText(duration)}</Text>
       </Text>
     </View>
   );

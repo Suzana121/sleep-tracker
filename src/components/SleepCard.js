@@ -22,12 +22,12 @@ export default function SleepCard({ night, onPress, onLongPress }) {
       </View>
 
       <Text style={[styles.duration, isShort && styles.short]}>
-        {formatDuration(duration)} <Text style={styles.unit}>{t('common.hours')}</Text>
+        {formatDuration(duration)} <Text style={styles.unit}>{t('common.hoursInBed')}</Text>
       </Text>
       <Text style={styles.times}>
         {t('history.times', { bed: formatTime(night.bedMin), wake: formatTime(night.wakeMin) })}
       </Text>
-      <SleepStages minutes={duration} measured={night.stages} compact />
+      {night.stages ? <SleepStages stages={night.stages} compact /> : null}
 
       {night.tags.length > 0 ? (
         <View style={styles.tags}>

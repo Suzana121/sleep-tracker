@@ -3,7 +3,6 @@ import {
   formatTime,
   sleepDuration,
   formatDuration,
-  sleepStages,
 } from '../src/utils/sleepMath';
 
 describe('addMinutes', () => {
@@ -51,24 +50,5 @@ describe('formatDuration', () => {
     expect(formatDuration(440)).toBe('7:20');
     expect(formatDuration(485)).toBe('8:05');
     expect(formatDuration(45)).toBe('0:45');
-  });
-});
-
-describe('sleepStages', () => {
-  test('splits an 8-hour night into about 18% deep and 22% REM', () => {
-    expect(sleepStages(480)).toEqual({ deep: 85, rem: 105, light: 290 });
-  });
-
-  test('the three stages always add up to the whole night', () => {
-    for (const minutes of [0, 5, 37, 300, 441, 600]) {
-      const { deep, rem, light } = sleepStages(minutes);
-      expect(deep + rem + light).toBe(minutes);
-    }
-  });
-
-  test('deep and REM are rounded to 5 minutes', () => {
-    const { deep, rem } = sleepStages(441);
-    expect(deep % 5).toBe(0);
-    expect(rem % 5).toBe(0);
   });
 });

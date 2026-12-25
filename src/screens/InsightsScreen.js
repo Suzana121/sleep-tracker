@@ -3,9 +3,12 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, V
 import { useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
+import RegularityCard from '../components/RegularityCard';
 import SleepPatterns from '../components/SleepPatterns';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
+import { sleepRegularity } from '../utils/regularity';
+import { todayString } from '../utils/dates';
 import { tagInsights, MIN_NIGHTS } from '../utils/insights';
 import { formatDifference } from '../utils/changeText';
 import { tagLabel } from '../data/tags';
@@ -13,7 +16,7 @@ import { qualityFace } from '../data/quality';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
-// One tag with enough nights: how much longer or shorter you slept, and the quality on both sides
+// One tag with enough nights: how much longer or shorter you were in bed, and the quality on both sides
 function InsightCard({ insight }) {
   const { minutesDiff, isSmall } = insight;
   let headline = t('insights.same');
@@ -90,6 +93,7 @@ export default function InsightsScreen() {
 
   // Recalculated only when the nights change
   const { ready, waiting } = useMemo(() => tagInsights(nights), [nights]);
+  const regularity = useMemo(() => sleepRegularity(nights, todayString()), [nights]);
 
   if (loading) {
     return (
@@ -117,6 +121,12 @@ export default function InsightsScreen() {
         </Pressable>
       ) : null}
 
+      {!error ? (
+        <Appear index={1}>
+          <RegularityCard regularity={regularity} />
+        </Appear>
+      ) : null}
+
       {nights.length > 0 ? (
         <>
           <SleepPatterns nights={nights} />
@@ -126,14 +136,14 @@ export default function InsightsScreen() {
 
       {/* No insight yet: explain what it takes to get one */}
       {ready.length === 0 && !error ? (
-        <Appear index={1} style={styles.emptyBox}>
+        <Appear index={2} style={styles.emptyBox}>
           <Text style={styles.emptyTitle}>{t('insights.emptyTitle')}</Text>
           <Text style={styles.emptyText}>{t('insights.emptyText', { count: MIN_NIGHTS })}</Text>
         </Appear>
       ) : null}
 
       {ready.map((insight, i) => (
-        <Appear key={insight.tag} index={i + 1}>
+        <Appear key={insight.tag} index={i + 2}>
           <InsightCard insight={insight} />
         </Appear>
       ))}

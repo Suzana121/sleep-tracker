@@ -151,7 +151,7 @@ export default function DashboardScreen() {
         <GlassCard style={styles.hero}>
           <SleepRing minutes={minutes} />
           <View style={styles.heroSide}>
-            <Text style={styles.heroLabel}>{t('dashboard.sleepHours')}</Text>
+            <Text style={styles.heroLabel}>{t('dashboard.timeInBed')}</Text>
             <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
             {changeMinutes !== null ? (
               <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
@@ -168,9 +168,12 @@ export default function DashboardScreen() {
         <StatTile label={t('dashboard.wakeTime')} value={formatTime(night.wakeMin)} />
       </Appear>
 
-      <Appear index={3}>
-        <SleepStages minutes={minutes} measured={night.stages} />
-      </Appear>
+      {/* Only for a night a watch or phone measured */}
+      {night.stages ? (
+        <Appear index={3}>
+          <SleepStages stages={night.stages} />
+        </Appear>
+      ) : null}
 
       <Appear index={4}>
         <GlassCard style={styles.week}>

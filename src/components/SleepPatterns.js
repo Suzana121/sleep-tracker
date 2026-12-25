@@ -6,12 +6,10 @@ import Appear from './Appear';
 import GlassCard from './GlassCard';
 import { formatDifference } from '../utils/changeText';
 import { todayString } from '../utils/dates';
-import { formatDuration, formatTime } from '../utils/sleepMath';
-import { bedtimeRegularity, idealSleep, sleepDebt } from '../utils/sleepPatterns';
+import { formatDuration } from '../utils/sleepMath';
+import { idealSleep, sleepDebt } from '../utils/sleepPatterns';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing } from '../theme';
-
-const LEVEL_COLORS = { regular: colors.success, medium: colors.primary, irregular: colors.warning };
 
 function PatternCard({ icon, title, value, color = colors.text, details }) {
   return (
@@ -26,18 +24,6 @@ function PatternCard({ icon, title, value, color = colors.text, details }) {
       ))}
     </GlassCard>
   );
-}
-
-function regularityCard(result) {
-  if (!result.ready) return { details: [t('patterns.needRecent', { count: result.need })] };
-  return {
-    value: t(`patterns.${result.level}`),
-    color: LEVEL_COLORS[result.level],
-    details: [
-      t('patterns.spread', { duration: formatDifference(result.spread), time: formatTime(result.bedtime) }),
-      t('patterns.regularityNote', { count: result.nights }),
-    ],
-  };
 }
 
 function debtCard(result) {
@@ -55,22 +41,21 @@ function idealCard(result) {
   if (result.othersMinutes !== null) {
     details.push(t('patterns.others', { duration: formatDuration(result.othersMinutes) }));
   }
-  return { value: `${formatDuration(result.minutes)} ${t('common.hours')}`, details };
+  return { value: `${formatDuration(result.minutes)} ${t('common.hoursInBed')}`, details };
 }
 
-// "Your sleep" on the Insights screen: how regular the bedtime is, the week's sleep debt, and the ideal length
+// Two cards on the Insights screen, under RegularityCard: the week's sleep debt and the ideal length
 export default function SleepPatterns({ nights }) {
   const cards = useMemo(() => {
     const today = todayString();
     return [
-      { key: 'regularity', icon: 'repeat-outline', ...regularityCard(bedtimeRegularity(nights, today)) },
       { key: 'debt', icon: 'battery-half-outline', ...debtCard(sleepDebt(nights, today)) },
       { key: 'ideal', icon: 'sparkles-outline', ...idealCard(idealSleep(nights)) },
     ];
   }, [nights]);
 
   return cards.map(({ key, ...card }, i) => (
-    <Appear key={key} index={i + 1}>
+    <Appear key={key} index={i + 2}>
       <PatternCard title={t(`patterns.${key}`)} {...card} />
     </Appear>
   ));
