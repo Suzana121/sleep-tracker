@@ -3,14 +3,12 @@ import { View } from 'react-native';
 import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Text from './AppText';
-import { formatDuration } from '../utils/sleepMath';
+import { formatDuration, GOAL_MINUTES } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { durations, easeOut } from '../motion';
 import { colors } from '../theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
-export const GOAL_MINUTES = 8 * 60;
 
 // How full the ring is: 7:20 of 8 hours -> 92. Never more than 100
 export function goalPercent(minutes) {

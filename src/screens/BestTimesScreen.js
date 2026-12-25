@@ -7,7 +7,7 @@ import PressableScale from '../components/PressableScale';
 import { transition } from '../motion';
 import GlassCard from '../components/GlassCard';
 import ScreenHeader from '../components/ScreenHeader';
-import { bedtimesFor, FALL_ASLEEP, wakeTimesFor } from '../utils/sleepCycles';
+import { bedtimesFor, FALL_ASLEEP, wakeTimesFor } from '../utils/bedtimePlan';
 import { addMinutes, formatDuration, formatTime } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { colors, fontSizes, radius, spacing } from '../theme';
@@ -28,7 +28,7 @@ function StepButton({ icon, label, onPress }) {
   );
 }
 
-// "When should I go to sleep?": pick a wake-up time and get bedtimes that end between sleep cycles,
+// "When should I go to sleep?": pick a wake-up time and get bedtimes for 7 to 9 hours of sleep,
 // or see when to set the alarm if you go to bed right now
 export default function BestTimesScreen() {
   const [mode, setMode] = useState('wake'); // 'wake' = I know when I get up, 'now' = I'm going to bed now
@@ -77,14 +77,14 @@ export default function BestTimesScreen() {
       <Text style={styles.section}>{t(mode === 'wake' ? 'bestTimes.goToBedAt' : 'bestTimes.setAlarmFor')}</Text>
       {/* key with the mode: switching it brings in the new list softly. − / + only change the hours */}
       {options.map((option, i) => (
-        <Appear key={`${mode}-${option.cycles}`} index={i + 1}>
+        <Appear key={`${mode}-${option.sleep}`} index={i + 1}>
           <GlassCard style={styles.option}>
-            <Text style={[styles.optionTime, option.recommended && styles.optionTimeOn]}>{formatTime(option.minutes)}</Text>
+            <Text style={[styles.optionTime, option.isGoal && styles.optionTimeOn]}>{formatTime(option.minutes)}</Text>
             <View style={styles.optionSide}>
               <Text style={styles.optionText}>
-                {t('bestTimes.detail', { duration: formatDuration(option.sleep), count: option.cycles })}
+                {t('bestTimes.detail', { duration: formatDuration(option.sleep) })}
               </Text>
-              {option.recommended ? <Text style={styles.recommended}>{t('bestTimes.recommended')}</Text> : null}
+              {option.isGoal ? <Text style={styles.goal}>{t('bestTimes.goal')}</Text> : null}
             </View>
           </GlassCard>
         </Appear>
@@ -130,6 +130,6 @@ const styles = StyleSheet.create({
   optionTimeOn: { color: colors.text },
   optionSide: { flex: 1, gap: 2 },
   optionText: { color: colors.textMuted, fontSize: fontSizes.body },
-  recommended: { color: colors.success, fontSize: fontSizes.small, fontWeight: '500' },
+  goal: { color: colors.success, fontSize: fontSizes.small, fontWeight: '500' },
   note: { color: colors.textFaint, fontSize: fontSizes.caption, lineHeight: 18 },
 });
