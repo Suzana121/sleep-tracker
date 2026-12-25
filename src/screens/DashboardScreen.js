@@ -8,13 +8,15 @@ import { Ionicons } from '@expo/vector-icons';
 import StatTile from '../components/StatTile';
 import GlassCard from '../components/GlassCard';
 import MoonOrb from '../components/MoonOrb';
-import SleepRing, { goalPercent } from '../components/SleepRing';
+import SleepRing from '../components/SleepRing';
 import WeekChart from '../components/WeekChart';
 import SleepStages from '../components/SleepStages';
 import LinkCard from '../components/LinkCard';
 import ReminderLink from '../components/ReminderLink';
 import { useAuth } from '../context/AuthContext';
+import { useGoal } from '../context/GoalContext';
 import { getNights } from '../services/sleepService';
+import { formatGoal, goalPercent } from '../utils/goal';
 import { formatDuration, formatTime } from '../utils/sleepMath';
 import { qualityLabel } from '../data/quality';
 import { formatNightDate, todayString } from '../utils/dates';
@@ -33,6 +35,7 @@ function greetingKey(hour) {
 
 export default function DashboardScreen() {
   const { user } = useAuth();
+  const { goal } = useGoal();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -146,13 +149,13 @@ export default function DashboardScreen() {
       <Text style={styles.title}>{isLatest ? t('dashboard.title') : formatNightDate(night.date)}</Text>
       </Appear>
 
-      {/* The big card: a ring toward 8 hours, and how it compares to the night before */}
+      {/* The big card: a ring toward your goal, and how it compares to the night before */}
       <Appear index={1}>
         <GlassCard style={styles.hero}>
           <SleepRing minutes={minutes} />
           <View style={styles.heroSide}>
             <Text style={styles.heroLabel}>{t('dashboard.timeInBed')}</Text>
-            <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
+            <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
             {changeMinutes !== null ? (
               <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
                 {changeText(changeMinutes)}

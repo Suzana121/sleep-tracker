@@ -7,16 +7,18 @@ import Appear from '../components/Appear';
 import GlassCard from '../components/GlassCard';
 import PressableScale from '../components/PressableScale';
 import ScreenHeader from '../components/ScreenHeader';
-import SleepRing, { goalPercent } from '../components/SleepRing';
+import SleepRing from '../components/SleepRing';
 import SleepStages from '../components/SleepStages';
 import StatTile from '../components/StatTile';
 import { useAuth } from '../context/AuthContext';
+import { useGoal } from '../context/GoalContext';
 import { deleteNight, getNights } from '../services/sleepService';
 import { qualityFace, qualityLabel } from '../data/quality';
 import { tagLabel } from '../data/tags';
 import { changeText } from '../utils/changeText';
 import { addDays, dayOfWeek } from '../utils/dateMath';
 import { formatNightDate } from '../utils/dates';
+import { formatGoal, goalPercent } from '../utils/goal';
 import { formatDuration, formatTime } from '../utils/sleepMath';
 import { nightDetails } from '../utils/stats';
 import { t } from '../i18n';
@@ -41,6 +43,7 @@ function CompareRow({ label, text }) {
 export default function NightScreen() {
   const { id } = useLocalSearchParams();
   const { user } = useAuth();
+  const { goal } = useGoal();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
@@ -133,7 +136,7 @@ export default function NightScreen() {
           <SleepRing minutes={minutes} />
           <View style={styles.heroSide}>
             <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
-            <Text style={styles.goal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
+            <Text style={styles.goal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
             {changeMinutes !== null ? (
               <Text style={[styles.change, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
                 {changeText(changeMinutes)}
