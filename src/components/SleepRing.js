@@ -3,24 +3,22 @@ import { View } from 'react-native';
 import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Text from './AppText';
-import { formatDuration, GOAL_MINUTES } from '../utils/sleepMath';
+import { useGoal } from '../context/GoalContext';
+import { formatGoal, goalPercent } from '../utils/goal';
+import { formatDuration } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { durations, easeOut } from '../motion';
 import { colors } from '../theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// How full the ring is: 7:20 of 8 hours -> 92. Never more than 100
-export function goalPercent(minutes) {
-  return Math.min(100, Math.round((minutes / GOAL_MINUTES) * 100));
-}
-
-// A ring that fills toward the 8-hour goal, with the hours in the middle.
+// A ring that fills toward your sleep goal, with the hours in the middle.
 // The stroke starts at the top and goes clockwise, violet to pink.
 export default function SleepRing({ minutes, size = 150, stroke = 12 }) {
+  const { goal } = useGoal();
   const r = (size - stroke) / 2;
   const length = 2 * Math.PI * r;
-  const percent = goalPercent(minutes);
+  const percent = goalPercent(minutes, goal);
   const short = minutes < 6 * 60;
 
   // Fills up from empty at first, and later moves from the last night to the picked one.
@@ -36,7 +34,7 @@ export default function SleepRing({ minutes, size = 150, stroke = 12 }) {
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={t('dashboard.ringLabel', { duration: formatDuration(minutes), percent })}
+      accessibilityLabel={t('dashboard.ringLabel', { duration: formatDuration(minutes), percent, goal: formatGoal(goal) })}
     >
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Defs>

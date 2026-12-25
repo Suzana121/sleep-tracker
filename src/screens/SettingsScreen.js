@@ -3,14 +3,18 @@ import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
+import PressableScale from '../components/PressableScale';
 import GlassCard from '../components/GlassCard';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
+import { useGoal } from '../context/GoalContext';
 import { useHealth } from '../context/HealthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { healthApp } from '../services/healthService';
+import { GOAL_STEP, MAX_GOAL, MIN_GOAL } from '../utils/goal';
+import { formatDuration } from '../utils/sleepMath';
 import { LANGUAGES, t } from '../i18n';
-import { colors, fontSizes, spacing } from '../theme';
+import { colors, fontSizes, radius, spacing } from '../theme';
 
 // One language in the list, with a check mark next to the picked one
 function LanguageRow({ label, selected, onPress }) {
@@ -67,6 +71,39 @@ function HealthRow() {
   );
 }
 
+function GoalButton({ icon, label, disabled, onPress }) {
+  return (
+    <PressableScale
+      to={0.9}
+      style={[styles.step, disabled && styles.stepOff]}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      accessibilityLabel={label}
+    >
+      <Ionicons name={icon} size={20} color={colors.text} />
+    </PressableScale>
+  );
+}
+
+// The sleep goal, with − / + to move it. The ring, the planner and Insights all follow it
+function GoalRow() {
+  const { goal, changeGoal } = useGoal();
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowBox}>
+        <Text style={styles.rowText}>{t('settings.goalPerNight')}</Text>
+        <Text style={styles.hint}>{t('settings.goalHint')}</Text>
+      </View>
+      <GoalButton icon="remove" label={t('settings.goalLess', { m: GOAL_STEP })} disabled={goal <= MIN_GOAL} onPress={() => changeGoal(goal - GOAL_STEP)} />
+      <Text style={styles.goal}>{formatDuration(goal)}</Text>
+      <GoalButton icon="add" label={t('settings.goalMore', { m: GOAL_STEP })} disabled={goal >= MAX_GOAL} onPress={() => changeGoal(goal + GOAL_STEP)} />
+    </View>
+  );
+}
+
 // Opened by the person icon on the dashboard
 export default function SettingsScreen() {
   const { user, logout } = useAuth();
@@ -97,6 +134,13 @@ export default function SettingsScreen() {
       </Appear>
 
       <Appear index={1} style={styles.group}>
+        <Text style={styles.section}>{t('settings.goal')}</Text>
+        <GlassCard style={styles.list}>
+          <GoalRow />
+        </GlassCard>
+      </Appear>
+
+      <Appear index={2} style={styles.group}>
         <Text style={styles.section}>{t('settings.language')}</Text>
         <GlassCard style={styles.list}>
           <LanguageRow label={t('settings.sameAsPhone')} selected={choice === null} onPress={() => changeLanguage(null)} />
@@ -110,7 +154,7 @@ export default function SettingsScreen() {
       </Appear>
 
       {healthApp ? (
-          <Appear index={2} style={styles.group}>
+          <Appear index={3} style={styles.group}>
             <Text style={styles.section}>{t('settings.sleepData')}</Text>
             <GlassCard style={styles.list}>
               <HealthRow />
@@ -118,7 +162,7 @@ export default function SettingsScreen() {
           </Appear>
       ) : null}
 
-      <Appear index={3} style={styles.group}>
+      <Appear index={4} style={styles.group}>
         <Text style={styles.section}>{t('settings.notifications')}</Text>
         <GlassCard style={styles.list}>
           <Pressable style={styles.row} onPress={() => Linking.openSettings()} accessibilityRole="button">
@@ -142,6 +186,18 @@ const styles = StyleSheet.create({
   hint: { color: colors.textMuted, fontSize: fontSizes.small },
   error: { color: colors.warning, fontSize: fontSizes.small },
   switch: { alignSelf: 'center' }, // on iPhone a Switch sticks to the top of its row by itself
+  goal: { color: colors.text, fontSize: fontSizes.heading, fontVariant: ['tabular-nums'], minWidth: 48, textAlign: 'center' },
+  step: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.pill,
+    backgroundColor: colors.cardRaised,
+    borderColor: colors.border,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepOff: { opacity: 0.35 },
   rowTextOn: { fontWeight: '600' },
   line: { height: 1, backgroundColor: colors.border },
   logout: { color: colors.warning },

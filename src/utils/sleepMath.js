@@ -2,8 +2,6 @@
 export const DAY = 24 * 60;
 // הצעד של כל שינוי שעה באפליקציה: גרירה בשעון וקוראי מסך
 export const TIME_STEP = 5;
-// The goal the ring fills toward and the planner marks: 8 hours
-export const GOAL_MINUTES = 8 * 60;
 
 // מוסיף או מוריד דקות, ותמיד נשאר בטווח של יממה אחת (0 עד 1439)
 export function addMinutes(minutes, delta) {

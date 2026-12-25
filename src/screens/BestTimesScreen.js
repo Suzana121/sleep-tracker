@@ -7,7 +7,9 @@ import PressableScale from '../components/PressableScale';
 import { transition } from '../motion';
 import GlassCard from '../components/GlassCard';
 import ScreenHeader from '../components/ScreenHeader';
+import { useGoal } from '../context/GoalContext';
 import { bedtimesFor, FALL_ASLEEP, wakeTimesFor } from '../utils/bedtimePlan';
+import { formatGoal } from '../utils/goal';
 import { addMinutes, formatDuration, formatTime } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { colors, fontSizes, radius, spacing } from '../theme';
@@ -28,9 +30,10 @@ function StepButton({ icon, label, onPress }) {
   );
 }
 
-// "When should I go to sleep?": pick a wake-up time and get bedtimes for 7 to 9 hours of sleep,
+// "When should I go to sleep?": pick a wake-up time and get bedtimes for 7 to 9 hours of sleep and for your goal,
 // or see when to set the alarm if you go to bed right now
 export default function BestTimesScreen() {
+  const { goal } = useGoal();
   const [mode, setMode] = useState('wake'); // 'wake' = I know when I get up, 'now' = I'm going to bed now
   const [wakeMin, setWakeMin] = useState(DEFAULT_WAKE);
   const [now, setNow] = useState(nowMinutes);
@@ -41,7 +44,7 @@ export default function BestTimesScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  const options = mode === 'wake' ? bedtimesFor(wakeMin) : wakeTimesFor(now);
+  const options = mode === 'wake' ? bedtimesFor(wakeMin, goal) : wakeTimesFor(now, goal);
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -84,7 +87,7 @@ export default function BestTimesScreen() {
               <Text style={styles.optionText}>
                 {t('bestTimes.detail', { duration: formatDuration(option.sleep) })}
               </Text>
-              {option.isGoal ? <Text style={styles.goal}>{t('bestTimes.goal')}</Text> : null}
+              {option.isGoal ? <Text style={styles.goal}>{t('bestTimes.goal', { goal: formatGoal(goal) })}</Text> : null}
             </View>
           </GlassCard>
         </Appear>

@@ -1,7 +1,7 @@
-import { GOAL_MINUTES } from './sleepMath';
-import { lastSevenDays, nightDuration } from './stats';
+import { SMALL_DIFFERENCE } from './insights';
+import { averageMinutes, lastSevenDays, nightDuration } from './stats';
 
-// Pure functions for the sleep debt and ideal sleep cards on the Insights screen (regularity.js has the regularity one).
+// Pure functions for the weekly average and ideal sleep cards on the Insights screen (regularity.js has the regularity one).
 // Each one returns { ready: true, ... }, or { ready: false, need } = how many more nights it takes.
 
 export const MIN_NIGHTS = 3; // fewer than this and one odd night decides everything
@@ -15,13 +15,21 @@ function onePerDate(nights) {
   return nights.filter(({ date }) => !seen.has(date) && seen.add(date));
 }
 
-// How much sleep is missing in the last 7 days, against 8 hours a night. A long night pays back a short one.
+// The average night of the last 7 days next to the goal. diff < 0 = below it.
+// Not a "sleep debt": how much sleep one person is missing can't be worked out from bedtimes.
 // Days that weren't logged are left out: we don't know how long they were
-export function sleepDebt(nights, today) {
-  const logged = lastSevenDays(nights, today).filter((d) => d.night);
-  if (logged.length === 0) return { ready: false, need: 1 };
-  const missing = logged.reduce((sum, d) => sum + GOAL_MINUTES - d.minutes, 0);
-  return { ready: true, debt: Math.max(0, missing), nights: logged.length };
+export function weekVsGoal(nights, today, goal) {
+  const week = lastSevenDays(nights, today);
+  const minutes = averageMinutes(week);
+  if (minutes === null) return { ready: false, need: 1 };
+  const diff = minutes - goal;
+  return {
+    ready: true,
+    minutes,
+    diff,
+    isClose: Math.abs(diff) < SMALL_DIFFERENCE,
+    nights: week.filter((d) => d.night).length,
+  };
 }
 
 // How long you sleep on the nights you wake up rested, next to all the other nights (null if there are too few)

@@ -6,6 +6,7 @@ import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { GoalProvider } from '../src/context/GoalContext';
 import { HealthProvider, useHealth } from '../src/context/HealthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import GlassBackground from '../src/components/GlassBackground';
@@ -38,7 +39,9 @@ export default function RootLayout() {
   return (
     <LanguageProvider>
       <HealthProvider>
-        <App />
+        <GoalProvider>
+          <App />
+        </GoalProvider>
       </HealthProvider>
     </LanguageProvider>
   );
