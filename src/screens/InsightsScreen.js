@@ -4,24 +4,17 @@ import { useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
 import RegularityCard from '../components/RegularityCard';
+import SleepPatterns from '../components/SleepPatterns';
 import { useAuth } from '../context/AuthContext';
 import { getNights } from '../services/sleepService';
 import { sleepRegularity } from '../utils/regularity';
 import { todayString } from '../utils/dates';
 import { tagInsights, MIN_NIGHTS } from '../utils/insights';
+import { formatDifference } from '../utils/changeText';
 import { tagLabel } from '../data/tags';
 import { qualityFace } from '../data/quality';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
-
-// 42 -> '42 min', 80 -> '1 h 20 min', 120 -> '2 h'
-function formatDifference(minutes) {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return t('insights.min', { m });
-  if (m === 0) return t('insights.h', { h });
-  return t('insights.hMin', { h, m });
-}
 
 // One tag with enough nights: how much longer or shorter you were in bed, and the quality on both sides
 function InsightCard({ insight }) {
@@ -134,6 +127,13 @@ export default function InsightsScreen() {
         </Appear>
       ) : null}
 
+      {nights.length > 0 ? (
+        <>
+          <SleepPatterns nights={nights} />
+          <Text style={[styles.section, styles.tagsTitle]}>{t('patterns.tagsTitle')}</Text>
+        </>
+      ) : null}
+
       {/* No insight yet: explain what it takes to get one */}
       {ready.length === 0 && !error ? (
         <Appear index={2} style={styles.emptyBox}>
@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
 
   waiting: { marginTop: spacing.md, gap: spacing.sm },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
+  tagsTitle: { marginTop: spacing.md },
   waitingRow: {
     backgroundColor: colors.card,
     borderRadius: radius.card,

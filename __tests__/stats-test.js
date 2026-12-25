@@ -1,4 +1,4 @@
-import { lastSevenDays, averageMinutes, dashboardStats } from '../src/utils/stats';
+import { lastSevenDays, averageMinutes, dashboardStats, nightDetails } from '../src/utils/stats';
 
 // A night from bedtime to wake time, written like the app stores it
 const night = (date, bedMin, wakeMin) => ({ id: date, date, bedMin, wakeMin });
@@ -82,5 +82,41 @@ describe('dashboardStats', () => {
     expect(stats.changeMinutes).toBeNull();
     expect(stats.weekAverage).toBeNull();
     expect(stats.weekNights).toBe(0);
+  });
+});
+
+describe('nightDetails', () => {
+  const entry = (date, bedMin, wakeMin) => ({ id: date, date, bedMin, wakeMin });
+  const nights = [
+    entry('2026-12-20', 15, 6 * 60 + 15), // 00:15 -> 06:15, 6 hours
+    entry('2026-12-19', 23 * 60 + 45, 7 * 60 + 45), // 8 hours
+    entry('2026-12-18', 23 * 60 + 45, 7 * 60 + 45),
+    entry('2026-12-17', 23 * 60 + 45, 7 * 60 + 45),
+  ];
+
+  test('compares a night to the one before and to the usual, across midnight', () => {
+    expect(nightDetails(nights, '2026-12-20')).toEqual({
+      night: nights[0],
+      minutes: 360,
+      changeMinutes: -120,
+      usual: { minutesDiff: -120, bedDiff: 30 },
+    });
+  });
+
+  test('going to bed before midnight is earlier than a usual bedtime after it', () => {
+    const late = [entry('2026-12-20', 23 * 60 + 45, 420), ...nights.slice(1).map((n) => ({ ...n, bedMin: 15 }))];
+    expect(nightDetails(late, '2026-12-20').usual.bedDiff).toBe(-30);
+  });
+
+  test('the oldest night has no night before it', () => {
+    expect(nightDetails(nights, '2026-12-17').changeMinutes).toBeNull();
+  });
+
+  test('has no "usual" with too few other nights', () => {
+    expect(nightDetails(nights.slice(0, 3), '2026-12-20').usual).toBeNull();
+  });
+
+  test('is null for a night that is not in the list', () => {
+    expect(nightDetails(nights, '2026-01-01')).toBeNull();
   });
 });

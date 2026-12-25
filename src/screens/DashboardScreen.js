@@ -19,7 +19,8 @@ import { formatDuration, formatTime } from '../utils/sleepMath';
 import { qualityLabel } from '../data/quality';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
-import { t } from '../i18n';
+import { changeText } from '../utils/changeText';
+import { isRTL, t } from '../i18n';
 import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
 
 // 'Good morning' / 'Good afternoon' / ... by the phone's clock
@@ -28,14 +29,6 @@ function greetingKey(hour) {
   if (hour >= 12 && hour < 17) return 'dashboard.greetingAfternoon';
   if (hour >= 17 && hour < 22) return 'dashboard.greetingEvening';
   return 'dashboard.greetingNight';
-}
-
-// +20 -> '+20 min vs. the night before'
-function changeHint(minutes) {
-  if (minutes === null) return '';
-  if (minutes === 0) return t('dashboard.sameAsBefore');
-  const key = minutes > 0 ? 'dashboard.moreThanBefore' : 'dashboard.lessThanBefore';
-  return t(key, { duration: formatDuration(Math.abs(minutes)) });
 }
 
 export default function DashboardScreen() {
@@ -162,7 +155,7 @@ export default function DashboardScreen() {
             <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes) })}</Text>
             {changeMinutes !== null ? (
               <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
-                {changeHint(changeMinutes)}
+                {changeText(changeMinutes)}
               </Text>
             ) : null}
           </View>
@@ -194,6 +187,10 @@ export default function DashboardScreen() {
           </View>
           <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
           <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
+          <PressableScale style={styles.allHistory} onPress={() => router.navigate('/history')} accessibilityRole="button">
+            <Text style={styles.allHistoryText}>{t('dashboard.allHistory')}</Text>
+            <Ionicons name={isRTL() ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.primary} />
+          </PressableScale>
         </GlassCard>
       </Appear>
 
@@ -242,6 +239,16 @@ const styles = StyleSheet.create({
   section: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   weekAvg: { color: colors.textMuted, fontSize: fontSizes.body },
   weekHint: { color: colors.textFaint, fontSize: fontSizes.caption },
+  allHistory: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.cardRaised,
+  },
+  allHistoryText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
   error: { color: colors.warning, fontSize: fontSizes.body },
   emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 80 },
   emptyTitle: { color: colors.text, fontSize: 24, fontWeight: '700', textAlign: 'center' },

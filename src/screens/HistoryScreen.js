@@ -4,7 +4,7 @@ import Text from '../components/AppText';
 import Appear from '../components/Appear';
 import Animated from 'react-native-reanimated';
 import { enter, leave, reflow } from '../motion';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import SleepCard from '../components/SleepCard';
 import { deleteNight, getNights } from '../services/sleepService';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
@@ -92,7 +92,11 @@ export default function HistoryScreen() {
       renderItem={({ item, index }) => (
         // Only the first cards come in one by one; the ones you scroll to are just there
         <Animated.View entering={index < FIRST_CARDS ? enter(index + 1) : undefined} exiting={leave}>
-          <SleepCard night={item} onLongPress={() => confirmDelete(item)} />
+          <SleepCard
+            night={item}
+            onPress={() => router.push({ pathname: '/night/[id]', params: { id: item.id } })}
+            onLongPress={() => confirmDelete(item)}
+          />
         </Animated.View>
       )}
       contentContainerStyle={styles.list}
@@ -108,7 +112,7 @@ export default function HistoryScreen() {
               quality: qualityAverage,
             })}
           </Text>
-          <Text style={styles.hint}>{t('history.deleteHint')}</Text>
+          <Text style={styles.hint}>{t('history.hint')}</Text>
           {error ? (
             <Pressable onPress={handleRefresh}>
               <Text style={styles.error}>{error} {t('history.retry')}</Text>

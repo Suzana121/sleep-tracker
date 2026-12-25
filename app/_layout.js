@@ -98,6 +98,7 @@ function RootNavigator() {
         <Stack.Screen name="settings" />
         <Stack.Screen name="reminder" />
         <Stack.Screen name="best-times" />
+        <Stack.Screen name="night/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="(auth)" options={swap} />
