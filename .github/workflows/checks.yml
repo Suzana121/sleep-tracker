@@ -31,5 +31,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       # Runs even if lint failed, so one push shows every problem
-      - run: npm test
+      # Fails if a test fails, or if coverage drops below the minimum in package.json
+      - run: npm test -- --coverage
         if: ${{ !cancelled() }}
