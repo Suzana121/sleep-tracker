@@ -43,4 +43,10 @@ export const t = (key, options) => i18n.t(key, options);
 // Functions and not constants, because the language can change while the app is open.
 export const isRTL = () => i18n.locale === 'he';
 export const direction = () => (isRTL() ? 'rtl' : 'ltr');
+
+// Keeps a number with a sign in front in its own order inside a Hebrew sentence: '−1:45'.
+// Without it the sign has no direction of its own, follows the Hebrew, and jumps to the right of the number.
+// The two characters are invisible: "start a left-to-right piece" and "end it"
+export const keepLeftToRight = (text) => (isRTL() ? `\u2066${text}\u2069` : text);
+
 export default i18n;

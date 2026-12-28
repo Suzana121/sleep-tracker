@@ -68,8 +68,7 @@ export default {
     quality: 'Качество',
     bedTime: 'Отбой',
     wakeTime: 'Подъём',
-    moreThanBefore: '+{{duration}} к предыдущей ночи',
-    lessThanBefore: '−{{duration}} к предыдущей ночи',
+    changeFromBefore: '{{change}} к предыдущей ночи', // '+0:20' or '−1:45'
     sameAsBefore: 'Как и в предыдущую ночь',
     lastSevenDays: 'Последние 7 дней',
     weekSummary: 'В среднем {{average}} ч в постели · записано {{count}} из 7 ночей',

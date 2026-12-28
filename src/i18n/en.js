@@ -70,8 +70,7 @@ export default {
     quality: 'Quality',
     bedTime: 'Bedtime',
     wakeTime: 'Wake time',
-    moreThanBefore: '+{{duration}} vs. the night before',
-    lessThanBefore: '−{{duration}} vs. the night before',
+    changeFromBefore: '{{change}} vs. the night before', // '+0:20' or '−1:45'
     sameAsBefore: 'Same as the night before',
     lastSevenDays: 'Last 7 days',
     weekSummary: 'Average {{average}} hours in bed · {{count}} of 7 nights logged',

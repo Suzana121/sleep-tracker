@@ -67,8 +67,7 @@ export default {
     quality: 'איכות',
     bedTime: 'שעת שינה',
     wakeTime: 'שעת קימה',
-    moreThanBefore: '+{{duration}} מהלילה הקודם',
-    lessThanBefore: '−{{duration}} מהלילה הקודם',
+    changeFromBefore: '{{change}} מהלילה הקודם', // '+0:20' or '−1:45'
     sameAsBefore: 'כמו הלילה הקודם',
     lastSevenDays: '7 הימים האחרונים',
     weekSummary: 'ממוצע {{average}} שעות במיטה · {{count}} מתוך 7 לילות',
