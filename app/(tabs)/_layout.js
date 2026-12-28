@@ -1,22 +1,32 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
+import TabBarFade from '../../src/components/TabBarFade';
 import { useAuth } from '../../src/context/AuthContext';
+import { useTabBarLayout } from '../../src/hooks/useTabBarLayout';
 import { fontFor } from '../../src/fonts';
 import { t } from '../../src/i18n';
 import { transition } from '../../src/motion';
+import { TAB_BAR_FADE, TAB_BAR_HEIGHT } from '../../src/utils/tabBar';
 import { colors, radius } from '../../src/theme';
+
+const SIDE = 18; // between the bar and the sides of the screen
+const BORDER = 1; // things inside the bar are placed from the inner side of its border
 
 // The tab bar's background: a real blur of what scrolls under it on iOS.
 // On Android expo-blur shows a see-through color instead unless it gets a blur target,
-// so colors.tabBar under it keeps the bar readable there too
-function GlassTabBackground() {
+// so the bar is almost solid there. Otherwise the text of the cards behind it mixes with the tab names.
+// Behind it, the fade is as wide as the screen and goes down to its bottom edge
+function GlassTabBackground({ bottom }) {
   return (
-    <View style={[StyleSheet.absoluteFill, styles.glass]}>
-      <BlurView intensity={40} tint="systemUltraThinMaterialDark" style={StyleSheet.absoluteFill} />
-    </View>
+    <>
+      <TabBarFade style={{ top: -TAB_BAR_FADE, bottom: -bottom - BORDER, left: -SIDE - BORDER, right: -SIDE - BORDER }} />
+      <View style={[StyleSheet.absoluteFill, styles.glass]}>
+        <BlurView intensity={40} tint="systemUltraThinMaterialDark" style={StyleSheet.absoluteFill} />
+      </View>
+    </>
   );
 }
 
@@ -31,6 +41,7 @@ function TabIcon({ name, color, focused }) {
 
 export default function TabsLayout() {
   const { user } = useAuth();
+  const { bottom } = useTabBarLayout();
 
   // רגע אחרי התנתקות user כבר null, אבל הטאבים עוד לא הוסרו.
   // בלי השורה הזו המסכים היו מנסים לקרוא user.uid ונופלים
@@ -45,8 +56,8 @@ export default function TabsLayout() {
         animation: 'fade', // a soft cross-fade between tabs
         sceneStyle: { backgroundColor: 'transparent' }, // the glass background shows through
         // A floating pill above the bottom edge, like the newer iOS tab bars
-        tabBarStyle: styles.bar,
-        tabBarBackground: () => <GlassTabBackground />,
+        tabBarStyle: [styles.bar, { bottom }],
+        tabBarBackground: () => <GlassTabBackground bottom={bottom} />,
         tabBarItemStyle: styles.item,
         tabBarLabelStyle: { fontFamily: fontFor('500'), fontSize: 11 },
         tabBarActiveTintColor: colors.highlight,
@@ -90,19 +101,18 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    marginHorizontal: 18,
-    bottom: 26,
-    height: 64,
+    marginHorizontal: SIDE,
+    height: TAB_BAR_HEIGHT,
     paddingBottom: 0,
     paddingHorizontal: 6,
     borderRadius: radius.pill,
-    borderTopWidth: 1,
-    borderWidth: 1,
+    borderTopWidth: BORDER,
+    borderWidth: BORDER,
     borderColor: colors.border,
     borderTopColor: colors.border,
     backgroundColor: 'transparent',
     elevation: 0,
   },
-  glass: { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.tabBar },
+  glass: { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: Platform.OS === 'android' ? colors.tabBarNoBlur : colors.tabBar },
   item: { height: 52, marginTop: 5, borderRadius: radius.pill, overflow: 'hidden' },
 });

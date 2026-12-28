@@ -14,6 +14,7 @@ import SleepStages from '../components/SleepStages';
 import LinkCard from '../components/LinkCard';
 import ReminderLink from '../components/ReminderLink';
 import { useAuth } from '../context/AuthContext';
+import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { useGoal } from '../context/GoalContext';
 import { getNights } from '../services/sleepService';
 import { formatGoal, goalPercent } from '../utils/goal';
@@ -23,7 +24,7 @@ import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { changeText } from '../utils/changeText';
 import { isRTL, t } from '../i18n';
-import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 // 'Good morning' / 'Good afternoon' / ... by the phone's clock
 function greetingKey(hour) {
@@ -36,6 +37,7 @@ function greetingKey(hour) {
 export default function DashboardScreen() {
   const { user } = useAuth();
   const { goal } = useGoal();
+  const { space } = useTabBarLayout();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -124,7 +126,7 @@ export default function DashboardScreen() {
   // No nights yet: invite her to log the first one
   if (!stats.night) {
     return (
-      <View style={styles.screen}>
+      <View style={[styles.screen, { paddingBottom: space }]}>
         {header}
         <Appear style={styles.emptyBox}>
           <MoonOrb size={150} />
@@ -143,7 +145,7 @@ export default function DashboardScreen() {
   const { night, isLatest, minutes, changeMinutes, week, weekAverage, weekNights } = stats;
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView contentContainerStyle={[styles.screen, { paddingBottom: space }]}>
       <Appear style={styles.header}>
       {header}
       <Text style={styles.title}>{isLatest ? t('dashboard.title') : formatNightDate(night.date)}</Text>
@@ -157,7 +159,7 @@ export default function DashboardScreen() {
             <Text style={styles.heroLabel}>{t('dashboard.timeInBed')}</Text>
             <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
             {changeMinutes !== null ? (
-              <Text style={[styles.heroChange, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
+              <Text style={styles.heroChange}>
                 {changeText(changeMinutes)}
               </Text>
             ) : null}
@@ -216,7 +218,7 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   header: { gap: spacing.md },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hello: { color: colors.textMuted, fontSize: fontSizes.lead },
@@ -235,7 +237,8 @@ const styles = StyleSheet.create({
   heroSide: { flex: 1, gap: 6 },
   heroLabel: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   heroGoal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
-  heroChange: { fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
+  // The same color for more and for less: it's information, not a grade
+  heroChange: { color: colors.textMuted, fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
   row: { flexDirection: 'row', gap: 10 },
   week: { gap: spacing.md },
   weekHeader: { gap: 2 },

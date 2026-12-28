@@ -138,7 +138,7 @@ export default function NightScreen() {
             <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
             <Text style={styles.goal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
             {changeMinutes !== null ? (
-              <Text style={[styles.change, { color: changeMinutes < 0 ? colors.warning : colors.success }]}>
+              <Text style={styles.change}>
                 {changeText(changeMinutes)}
               </Text>
             ) : null}
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   heroSide: { flex: 1, gap: 6 },
   quality: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   goal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
-  change: { fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
+  change: { color: colors.textMuted, fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
   row: { flexDirection: 'row', gap: 10 },
   card: { gap: spacing.md },
   section: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },

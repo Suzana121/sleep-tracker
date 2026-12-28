@@ -6,6 +6,7 @@ import Appear from '../components/Appear';
 import RegularityCard from '../components/RegularityCard';
 import SleepPatterns from '../components/SleepPatterns';
 import { useAuth } from '../context/AuthContext';
+import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { getNights } from '../services/sleepService';
 import { sleepRegularity } from '../utils/regularity';
 import { todayString } from '../utils/dates';
@@ -14,23 +15,21 @@ import { formatDifference } from '../utils/changeText';
 import { tagLabel } from '../data/tags';
 import { qualityFace } from '../data/quality';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 // One tag with enough nights: how much longer or shorter you were in bed, and the quality on both sides
 function InsightCard({ insight }) {
   const { minutesDiff, isSmall } = insight;
   let headline = t('insights.same');
-  let color = colors.textMuted;
   if (!isSmall) {
     const key = minutesDiff > 0 ? 'insights.longer' : 'insights.shorter';
     headline = t(key, { duration: formatDifference(Math.abs(minutesDiff)) });
-    color = minutesDiff > 0 ? colors.success : colors.warning;
   }
 
   return (
     <View style={styles.card}>
       <Text style={styles.tag}>{tagLabel(insight.tag)}</Text>
-      <Text style={[styles.headline, { color }]}>{headline}</Text>
+      <Text style={styles.headline}>{headline}</Text>
       <Text style={styles.compared}>{t('insights.compared')}</Text>
       <Text style={styles.detail}>
         {t('insights.quality', {
@@ -60,6 +59,7 @@ function WaitingRow({ item }) {
 
 export default function InsightsScreen() {
   const { user } = useAuth();
+  const { space } = useTabBarLayout();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -105,7 +105,7 @@ export default function InsightsScreen() {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.screen}
+      contentContainerStyle={[styles.screen, { paddingBottom: space }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
     >
       <Appear style={styles.header}>
@@ -164,7 +164,7 @@ export default function InsightsScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   header: { gap: spacing.md },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700' },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, marginBottom: spacing.sm },
@@ -175,9 +175,9 @@ const styles = StyleSheet.create({
   emptyText: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, lineHeight: 22 },
 
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: spacing.xs },
-  tag: { color: colors.highlight, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  headline: { fontSize: 26, fontWeight: '300' },
-  compared: { color: colors.textMuted, fontSize: fontSizes.body },
+  tag: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+  headline: { color: colors.text, fontSize: fontSizes.value, fontWeight: '500' },
+  compared: { color: colors.textMuted, fontSize: fontSizes.small },
   detail: { color: colors.textFaint, fontSize: fontSizes.small, marginTop: spacing.xs },
   note: { color: colors.textFaint, fontSize: fontSizes.caption },
 

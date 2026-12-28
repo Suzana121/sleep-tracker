@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { isRunningInExpoGo } from 'expo';
+import { NavigationBar } from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -71,6 +72,8 @@ function App() {
         </LocaleProvider>
       </GestureHandlerRootView>
       <StatusBar style="light" />
+      {/* Light back / home / recents buttons on Android. Without it the phone puts a white strip behind them */}
+      <NavigationBar style="light" />
     </AuthProvider>
   );
 }

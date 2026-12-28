@@ -18,9 +18,10 @@ import { getNights, saveNight } from '../services/sleepService';
 import { healthApp, readSleep } from '../services/healthService';
 import { healthNight, searchRange } from '../utils/healthNight';
 import { useAuth } from '../context/AuthContext';
+import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { useHealth } from '../context/HealthContext';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing, radius, TAB_BAR_SPACE } from '../theme';
+import { colors, fontSizes, spacing, radius } from '../theme';
 
 const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [], stages: null };
 
@@ -35,6 +36,7 @@ function indexByDate(nights) {
 
 export default function LogScreen() {
   const { user } = useAuth(); // המשתמשת המחוברת
+  const { space } = useTabBarLayout();
   const { connected: healthConnected } = useHealth(); // picked before the dashboard, or in Settings
   const today = todayString();
   const [date, setDate] = useState(today); // הלילה שמסתיים בתאריך הזה
@@ -195,7 +197,7 @@ export default function LogScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView contentContainerStyle={[styles.screen, { paddingBottom: space }]}>
       <Appear>
         <Text style={styles.title}>{t('log.title')}</Text>
       </Appear>
@@ -275,7 +277,7 @@ export default function LogScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   note: { color: colors.textMuted, fontSize: fontSizes.small },
-  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  screen: { paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', marginBottom: spacing.sm },
   warn: { color: colors.warning, fontSize: fontSizes.body },
   group: { gap: spacing.md },

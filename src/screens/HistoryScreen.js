@@ -11,13 +11,15 @@ import { formatDuration, sleepDuration } from '../utils/sleepMath';
 import { qualityFace } from '../data/quality';
 import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
+import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { t } from '../i18n';
-import { colors, fontSizes, spacing, TAB_BAR_SPACE } from '../theme';
+import { colors, fontSizes, spacing } from '../theme';
 
 const FIRST_CARDS = 6; // about one screen
 
 export default function HistoryScreen() {
   const { user } = useAuth();
+  const { space } = useTabBarLayout();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true); // טעינה ראשונה
   const [refreshing, setRefreshing] = useState(false); // משיכה למטה לרענון
@@ -99,7 +101,7 @@ export default function HistoryScreen() {
           />
         </Animated.View>
       )}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: space }]}
       refreshing={refreshing}
       onRefresh={handleRefresh}
       ListHeaderComponent={
@@ -129,7 +131,7 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { paddingTop: 80, paddingHorizontal: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.md },
+  list: { paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   header: { marginBottom: spacing.sm, gap: spacing.xs },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700' },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge },
