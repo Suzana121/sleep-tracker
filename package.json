@@ -51,6 +51,18 @@
     "jest-expo": "~58.0.17"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "collectCoverageFrom": [
+      "app/**/*.js",
+      "src/**/*.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 24,
+        "branches": 17,
+        "functions": 26,
+        "lines": 21
+      }
+    }
   }
 }

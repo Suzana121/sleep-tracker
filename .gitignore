@@ -30,8 +30,13 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# env files with keys (.env.example has only the names, so it is committed)
+.env
+.env.*
+!.env.example
+
+# test coverage report
+coverage/
 
 # typescript
 *.tsbuildinfo
