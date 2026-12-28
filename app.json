@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "sleep-tracker",
+    "name": "Nosomnia",
     "scheme": "sleeptracker",
     "slug": "sleep-tracker",
     "version": "1.0.0",
@@ -13,9 +13,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.suzana121.sleeptracker",
@@ -59,11 +58,18 @@
         }
       ],
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#000000"
+        }
+      ],
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Sleep Tracker reads your sleep to fill in your nights for you.",
+          "NSHealthShareUsageDescription": "Nosomnia reads your sleep to fill in your nights for you.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }

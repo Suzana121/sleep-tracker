@@ -1,4 +1,4 @@
-# Sleep Tracker 🌙
+# Nosomnia 🌙
 
 A mobile app for logging your sleep each night: when you went to bed, when you woke up, how well you slept, and what you did the day before (coffee, screens, sport, alcohol, a heavy meal). Over time it shows trends and averages.
 
