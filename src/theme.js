@@ -42,6 +42,16 @@ export const colors = {
   warning: '#ff9a8a', // errors, nights under 6 hours
   success: '#7ff0c4', // good news, a sent reset email
 
+  // Icons: one color for each tag, and the sun for waking up
+  tagCoffee: '#ffb39a',
+  tagScreens: '#a9c4ff',
+  tagSport: '#7ff0c4',
+  tagAlcohol: '#f7a8c8',
+  tagHeavyMeal: '#f6dfa8',
+  sun: '#f6dfa8',
+  highlightCard: 'rgba(124, 92, 255, 0.24)', // the one card that stands out on Insights
+  highlightBorder: 'rgba(169, 152, 255, 0.5)',
+
   // Sleep stages (REM uses primary)
   deepSleep: '#6b55ff',
   lightSleep: 'rgba(201, 184, 255, 0.45)',
@@ -65,7 +75,6 @@ export const fontSizes = {
   bodyLarge: 15,
   lead: 16, // the welcome text, the greeting
   heading: 17, // section titles and main buttons
-  value: 20, // the main line of an Insights card
   title: 32, // the title at the top of a screen
 };
 

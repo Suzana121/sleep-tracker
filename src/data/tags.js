@@ -1,13 +1,17 @@
 import { t } from '../i18n';
+import { colors } from '../theme';
 
-// The single list of tags. The labels live in the translation files (src/i18n)
+// The single list of tags. The labels live in the translation files (src/i18n).
+// The icon (from Ionicons) and its color tell the tags apart on the Insights screen
 export const TAGS = [
-  { id: 'coffee' },
-  { id: 'screens' },
-  { id: 'sport' },
-  { id: 'alcohol' },
-  { id: 'heavyMeal' },
+  { id: 'coffee', icon: 'cafe-outline', color: colors.tagCoffee },
+  { id: 'screens', icon: 'phone-portrait-outline', color: colors.tagScreens },
+  { id: 'sport', icon: 'barbell-outline', color: colors.tagSport },
+  { id: 'alcohol', icon: 'wine-outline', color: colors.tagAlcohol },
+  { id: 'heavyMeal', icon: 'restaurant-outline', color: colors.tagHeavyMeal },
 ];
+
+export const findTag = (id) => TAGS.find((tag) => tag.id === id);
 
 // 'sport' -> 'Exercise' / 'ספורט'
 export function tagLabel(id) {

@@ -13,14 +13,13 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 - **Sleep stages:** a night filled in from the phone's health app shows the deep, REM and light sleep that was measured, on the dashboard and in history. Nights logged by hand don't show stages, because they can't be known from the night's length.
 - **Time in bed:** the hours run from bedtime to wake time, so the app calls them time in bed and not sleep.
 - **Cloud storage:** nights are saved in Cloud Firestore, so they're still there after the app restarts.
-- **Insights:** for each tag, how much longer or shorter you were in bed, and how the quality changed, compared with nights without it ("Coffee after 4 PM: 42 min shorter in bed"). A tag needs at least 3 nights with it and 3 without before it gets an insight, and until then the screen shows how many more nights it needs.
-- **Sleep regularity:** the Insights screen shows your average bedtime and wake time over the last 14 days, and how far you usually land from them (the standard deviation). It needs at least 7 nights, and describes the times without grading them.
+- **Insights:** one main finding at the top ("After exercise you wake up more rested"), your usual times on the nights you woke up rested next to your other nights, and for each tag, how you woke up with it and without it. A tag shows up once it has at least 3 nights with it and 3 without.
+- **Sleep regularity:** tap its line on the Insights screen to see your average bedtime and wake time over the last 14 days and how far you usually land from them (the standard deviation). It needs at least 7 nights, and describes the times without grading them.
 - **Bedtime reminder:** a daily notification with its own screen, opened from the dashboard. It suggests a time half an hour before your usual bedtime, and − / + move it in 15-minute steps. The setting is saved on the phone, and it works in Expo Go, since it's a local notification and not a push notification.
 - **Sleep from Apple Health (iPhone):** a button on the Log screen fills in the night, including the sleep stages an Apple Watch measured. You check it and save. The app asks once, before the dashboard, whether to connect it, and a switch in Settings changes that at any time. It only reads, and it needs a build of our own (see below), because Expo Go doesn't include HealthKit.
 - **Sleep from Health Connect (Android):** the same button, connect screen and switch on Android. Samsung Health, and a Galaxy Watch through it, shares its sleep with Health Connect once that is turned on in Samsung Health's settings.
 - **When to go to sleep:** pick a wake-up time and get bedtimes for 7, 8 or 9 hours of sleep and for your own goal (plus 15 minutes to fall asleep), or see when to set the alarm if you go to bed right now.
-- **Your sleep goal:** 8 hours a night until you pick another one in Settings, from 7 to 10 hours in 15-minute steps. The dashboard ring, the bedtime planner and the Insights screen follow it. It's saved on the phone.
-- **This week and your goal:** the Insights screen shows your average time in bed over the last 7 days and how far it is from your goal, without calling it a debt.
+- **Your sleep goal:** 8 hours a night until you pick another one in Settings, from 7 to 10 hours in 15-minute steps. The dashboard ring and the bedtime planner follow it. It's saved on the phone.
 - **Settings:** the person icon on the dashboard opens your account, your sleep goal, the app's language (it changes right away, without a restart), the health app connection, the phone's notification settings and logging out.
 - **Tab navigation** with Expo Router: Dashboard, Log, History, Insights.
 - **Accounts:** email and password sign-up and login with Firebase Auth. The session survives app restarts (AsyncStorage persistence), and logged-out users only see the welcome, login and sign-up screens. Forgot your password? The login screen sends a Firebase reset email.
@@ -50,7 +49,7 @@ React Native app  ⇄  Firebase Auth  ⇄  Cloud Firestore + Security Rules
 
 - An `AuthProvider` (React Context) listens to Firebase Auth and exposes the signed-in user through a `useAuth()` hook. The root layout uses Expo Router's `Stack.Protected` to show either the `(auth)` screens or the `(tabs)` screens, so there is no manual redirect code.
 - Screens never talk to Firestore directly. All database access goes through one service file, `src/services/sleepService.js` (`addNight`, `getNights`, `updateNight`, `deleteNight`).
-- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`, `insights.js`, `reminder.js`, `bedtimePlan.js`, `regularity.js`, `goal.js`, `sleepPatterns.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
+- Time and stats math is kept in plain functions (`src/utils/sleepMath.js`, `dateMath.js`, `stats.js`, `insights.js`, `reminder.js`, `bedtimePlan.js`, `regularity.js`, `goal.js`), separate from React, so it's easy to test. The dashboard derives everything from the list of nights with `useMemo`; the weekly chart is built from plain Views, with no chart library.
 - Times are stored as **minutes after midnight** (23:00 = 1380) and only formatted for display.
 - Colors, text sizes, spacing and corner radius live in one file, `src/theme.js`. Screens and components use `colors.primary` or `spacing.md` instead of writing `'#b9a8ff'` or `12` themselves, so a change there shows up everywhere.
 
@@ -101,8 +100,8 @@ src/
   services/healthService.android.js  # reads sleep from Health Connect (Samsung Health)
   services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone
   screens/               # screen components
-  components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard, RegularityCard, ReminderCard
-  utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, regularity.js, goal.js, sleepPatterns.js, bedtimePlan.js, reminder.js, dates.js, authErrors.js, tabBar.js
+  components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard, TagInsightCard, GoodNightsCard, RegularityCard, ReminderCard
+  utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, regularity.js, goal.js, bedtimePlan.js, reminder.js, dates.js, authErrors.js, tabBar.js
   hooks/useTabBarLayout.js  # where the tab bar floats on this phone, and the room the tab screens leave for it
   i18n/                  # en.js (base language), he.js, ru.js, plural.js (Russian plurals), setup
   data/tags.js           # the single list of tags

@@ -1,84 +1,86 @@
-import { tagInsights, MIN_NIGHTS } from '../src/utils/insights';
+import { goodNights, tagInsights } from '../src/utils/insights';
 
-// A night that lasted `hours`, with a quality and tags. Bedtime is always 23:00
+// A night from bedMin that lasted `hours`, with a quality and tags
 let day = 1;
-const night = (hours, quality, tags = []) => ({
+const night = (quality, tags = [], bedMin = 23 * 60, hours = 8) => ({
   date: `2026-11-${String(day++).padStart(2, '0')}`,
-  bedMin: 23 * 60,
-  wakeMin: (23 * 60 + hours * 60) % (24 * 60),
+  bedMin,
+  wakeMin: (bedMin + hours * 60) % (24 * 60),
   quality,
   tags,
 });
-
-const find = (list, tag) => list.find((i) => i.tag === tag);
+beforeEach(() => {
+  day = 1;
+});
 
 describe('tagInsights', () => {
-  test('compares nights with a tag to nights without it', () => {
-    const nights = [
-      night(6, 2, ['coffee']),
-      night(6.5, 3, ['coffee']),
-      night(5.5, 2, ['coffee']),
-      night(8, 4),
-      night(7.5, 4),
-      night(8.5, 5),
-    ];
-    const coffee = find(tagInsights(nights).ready, 'coffee');
-    expect(coffee.nightsWith).toBe(3);
-    expect(coffee.nightsWithout).toBe(3);
-    expect(coffee.minutesDiff).toBe(-120); // 6:00 vs 8:00 on average
-    expect(coffee.isSmall).toBe(false);
+  test('compares how you woke up with a tag and without it', () => {
+    const nights = [2, 3, 2].map((q) => night(q, ['coffee'])).concat([4, 4, 5].map((q) => night(q)));
+    const [coffee, ...rest] = tagInsights(nights);
+    expect(rest).toEqual([]);
+    expect(coffee).toMatchObject({ tag: 'coffee', result: 'worse' });
     expect(coffee.qualityWith).toBeCloseTo(7 / 3);
     expect(coffee.qualityWithout).toBeCloseTo(13 / 3);
   });
 
-  test(`needs at least ${MIN_NIGHTS} nights on each side`, () => {
-    const nights = [night(6, 3, ['sport']), night(6, 3, ['sport']), night(8, 4), night(8, 4), night(8, 4)];
-    const { ready, waiting } = tagInsights(nights);
-    expect(find(ready, 'sport')).toBeUndefined();
-    expect(find(waiting, 'sport')).toMatchObject({ needWith: 1, needWithout: 0 });
+  test('longer in bed but more tired is worse, not better', () => {
+    const nights = [1, 2, 2].map((q) => night(q, ['alcohol'], 1380, 10)).concat([4, 4, 4].map((q) => night(q, [], 1380, 7)));
+    expect(tagInsights(nights)[0].result).toBe('worse');
   });
 
-  test('a tag on almost every night needs more nights without it', () => {
-    const nights = [1, 2, 3, 4].map(() => night(7, 3, ['screens'])).concat(night(8, 4));
-    expect(find(tagInsights(nights).waiting, 'screens')).toMatchObject({ needWith: 0, needWithout: 2 });
+  test('leaves out a tag without 3 nights on each side', () => {
+    const few = [4, 4].map((q) => night(q, ['sport'])).concat([3, 3, 3].map((q) => night(q)));
+    const almostAlways = [4, 4, 4].map((q) => night(q, ['screens'])).concat([3, 3].map((q) => night(q)));
+    expect(tagInsights(few)).toEqual([]);
+    expect(tagInsights(almostAlways)).toEqual([]);
   });
 
-  test('marks a difference under 10 minutes as small', () => {
-    const nights = [
-      night(7, 3, ['alcohol']),
-      night(7, 3, ['alcohol']),
-      night(7.25, 3, ['alcohol']),
-      night(7, 3),
-      night(7, 3),
-      night(7, 3),
-    ];
-    const alcohol = find(tagInsights(nights).ready, 'alcohol');
-    expect(alcohol.minutesDiff).toBe(5);
-    expect(alcohol.isSmall).toBe(true);
+  test('less than half a level is about the same', () => {
+    const nights = [4, 3, 3].map((q) => night(q, ['sport'])).concat([3, 3, 3].map((q) => night(q)));
+    expect(tagInsights(nights)[0].result).toBe('same');
   });
 
   test('puts the biggest difference first', () => {
     const nights = [
-      night(8, 4, ['sport']),
-      night(8, 4, ['sport', 'coffee']),
-      night(5, 2, ['coffee']),
-      night(5, 2, ['coffee']),
-      night(7, 3, ['sport']),
-      night(7, 3),
+      night(5, ['sport']),
+      night(5, ['sport']),
+      night(4, ['sport', 'coffee']),
+      night(3, ['coffee']),
+      night(3, ['coffee']),
+      night(3),
+      night(3),
     ];
-    const tags = tagInsights(nights).ready.map((i) => i.tag);
-    expect(tags).toEqual(['sport', 'coffee']); // sport: +120 min, coffee: -80 min
+    expect(tagInsights(nights).map((i) => i.tag)).toEqual(['sport', 'coffee']);
   });
 
-  test('works for a new user with no nights', () => {
-    const { ready, waiting } = tagInsights([]);
-    expect(ready).toEqual([]);
-    expect(waiting).toHaveLength(5);
-    expect(waiting[0]).toMatchObject({ needWith: MIN_NIGHTS, needWithout: MIN_NIGHTS });
+  test('a second copy of the same date does not count', () => {
+    const copy = night(4, ['sport']);
+    const nights = [copy, copy, copy, night(3), night(3), night(3)];
+    expect(tagInsights(nights)).toEqual([]);
   });
 
-  test('handles old nights saved without tags', () => {
+  test('works with no nights, and with old nights saved without tags', () => {
+    expect(tagInsights([])).toEqual([]);
     const old = { date: '2026-10-01', bedMin: 1380, wakeMin: 420, quality: 3 };
-    expect(() => tagInsights([old])).not.toThrow();
+    expect(tagInsights([old])).toEqual([]);
+  });
+});
+
+describe('goodNights', () => {
+  // 23:30, 00:00 and 00:30
+  const good = () => [1410, 0, 30].map((bed) => night(4, [], bed));
+
+  test('averages the times of the good nights, across midnight too', () => {
+    expect(goodNights(good())).toEqual({ ready: true, good: { bed: 0, wake: 480, minutes: 480 }, others: null });
+  });
+
+  test('puts the other nights next to them when there are enough', () => {
+    const others = [1, 2, 3].map((q) => night(q, [], 60, 6));
+    expect(goodNights([...good(), ...others]).others).toEqual({ bed: 60, wake: 420, minutes: 360 });
+  });
+
+  test('says how many good nights are missing', () => {
+    expect(goodNights([night(5), night(3), night(2)])).toEqual({ ready: false, count: 1, total: 3, need: 2 });
+    expect(goodNights([])).toEqual({ ready: false, count: 0, total: 0, need: 3 });
   });
 });
