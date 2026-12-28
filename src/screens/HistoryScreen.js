@@ -96,7 +96,7 @@ export default function HistoryScreen() {
         <Animated.View entering={index < FIRST_CARDS ? enter(index + 1) : undefined} exiting={leave}>
           <SleepCard
             night={item}
-            onPress={() => router.push({ pathname: '/night/[id]', params: { id: item.id } })}
+            onPress={() => router.push({ pathname: '/night/[id]', params: { id: item.id, date: item.date } })}
             onLongPress={() => confirmDelete(item)}
           />
         </Animated.View>

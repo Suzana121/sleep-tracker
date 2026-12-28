@@ -53,7 +53,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        animation: 'fade', // a soft cross-fade between tabs
+        animation: 'none', // the tabs are see-through, so a cross-fade would show both at once
         sceneStyle: { backgroundColor: 'transparent' }, // the glass background shows through
         // A floating pill above the bottom edge, like the newer iOS tab bars
         tabBarStyle: [styles.bar, { bottom }],
