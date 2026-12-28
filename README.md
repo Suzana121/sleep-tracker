@@ -7,8 +7,8 @@ Built with **React Native + Expo** and **Firebase**, as a hands-on project for l
 ## Features
 
 **Working now**
-- **Dashboard:** last night's hours (with the change from the night before), quality, bedtime and wake time, plus a 7-day bar chart and weekly average. Tap a day in the chart to see that night above, or tap an empty day to log it. Short nights are highlighted, and a new user gets an empty state that leads to logging the first night.
-- **Log a night:** a round 24-hour clock: drag the bed end to bedtime and the alarm end to wake time (they stop at each other), or drag the whole arc to shift the night, in 5-minute steps, plus a quality rating from 😫 to 😄 and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
+- **Dashboard:** last night's hours (with the change from the night before), quality, bedtime and wake time, plus a 7-day bar chart and weekly average. Tap a day in the chart to see that night above, or tap an empty day to log it. Tap the big card to edit that night. If last night isn't logged yet, the top of the screen asks about it. Short nights are highlighted, and a new user gets an empty state that leads to logging the first night.
+- **Log a night:** from its own tab, or as a sheet that opens over the dashboard or a saved night and closes when you save. It has a round 24-hour clock: drag the bed end to bedtime and the alarm end to wake time (they stop at each other), or drag the whole arc to shift the night, in 5-minute steps, plus a quality rating from 😫 to 😄 and tags. Sleep duration is calculated live, including nights that cross midnight, with a warning under 6 hours.
 - **History:** a list of every night, newest first, with the average duration and average quality. Pull down to refresh, long-press to delete.
 - **Sleep stages:** a night filled in from the phone's health app shows the deep, REM and light sleep that was measured, on the dashboard and in history. Nights logged by hand don't show stages, because they can't be known from the night's length.
 - **Time in bed:** the hours run from bedtime to wake time, so the app calls them time in bed and not sleep.
@@ -87,6 +87,7 @@ app/                     # Expo Router: every file is a screen
     log.js               # Log a night
     history.js           # History
     insights.js          # Insights
+  log-night.js           # Log a night, as a sheet over the dashboard or a night
 src/
   firebase.js            # Firebase app, Firestore and Auth (config from .env.local)
   theme.js               # colors, font sizes, spacing and radius used by every screen

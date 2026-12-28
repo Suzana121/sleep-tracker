@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 // ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
@@ -34,7 +34,18 @@ function indexByDate(nights) {
   return byDate;
 }
 
-export default function LogScreen() {
+// Whether two saved copies of a night have the same details
+const FIELDS = ['bedMin', 'wakeMin', 'quality', 'tags', 'stages'];
+const details = (night) => night && JSON.stringify(FIELDS.map((field) => night[field] ?? null));
+
+// Opened from a link there is no screen under the sheet, so it goes to the dashboard
+function closeSheet() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
+
+// The "Log" tab, and with `sheet`, a sheet that opens over the dashboard or a night and closes after saving
+export default function LogScreen({ sheet = false }) {
   const { user } = useAuth(); // המשתמשת המחוברת
   const { space } = useTabBarLayout();
   const { connected: healthConnected } = useHealth(); // picked before the dashboard, or in Settings
@@ -59,12 +70,21 @@ export default function LogScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
-  // הדשבורד יכול לשלוח לכאן תאריך (לחיצה על יום ריק בגרף): /log?date=2026-12-20&at=...
+  // החלונית נפתחת על תאריך מסוים: /log-night?date=2026-12-20
   const params = useLocalSearchParams();
   const [handledRequest, setHandledRequest] = useState(null);
 
+  const mounted = useRef(true); // false once this screen is closed
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   // ref ולא state: זוכר אם כבר מילאנו את הטופס, בלי לגרום לרינדור נוסף
   const hasLoaded = useRef(false);
+  const known = useRef({}); // the saved nights as this screen last saw them, by date
 
   // ערכים נגזרים
   const duration = sleepDuration(bedMin, wakeMin);
@@ -96,7 +116,13 @@ export default function LogScreen() {
           if (!hasLoaded.current) {
             hasLoaded.current = true;
             fillForm(byDate[todayString()]);
+          } else {
+            // The night on the screen was saved somewhere else (the tab stays open under the sheet):
+            // show the new details, or saving here would bring the old ones back
+            const night = byDate[shownDate.current];
+            if (night && details(night) !== details(known.current[shownDate.current])) fillForm(night);
           }
+          known.current = byDate;
         })
         .catch((e) => {
           console.log('Load error:', e);
@@ -170,7 +196,10 @@ export default function LogScreen() {
     try {
       await saveNight(user.uid, night);
       setNightsByDate((current) => ({ ...current, [date]: { id: date, ...night } }));
+      known.current = { ...known.current, [date]: night };
       setSaved(true);
+      // If she already closed the sheet while it was saving, closing again would close the screen under it
+      if (sheet && mounted.current) closeSheet();
     } catch (e) {
       console.log('Save error:', e);
       setError(t('log.saveError'));
@@ -179,12 +208,11 @@ export default function LogScreen() {
     }
   }
 
-  // בקשה חדשה מהדשבורד: עוברים לתאריך שלה, אחרי שהלילות נטענו.
+  // התאריך שביקשו: עוברים אליו פעם אחת, אחרי שהלילות נטענו.
   // משנים state תוך כדי רינדור (ולא ב-useEffect), כמו שריאקט ממליצה לשינוי שנובע מ-props
-  const request = `${params.date}@${params.at}`;
   const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? '') && params.date <= today ? params.date : null;
-  if (!loading && requestedDate && request !== handledRequest) {
-    setHandledRequest(request);
+  if (!loading && requestedDate && requestedDate !== handledRequest) {
+    setHandledRequest(requestedDate);
     pickDate(requestedDate);
   }
 
@@ -197,9 +225,14 @@ export default function LogScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.screen, { paddingBottom: space }]}>
-      <Appear>
+    <ScrollView contentContainerStyle={[styles.screen, sheet ? styles.sheet : { paddingBottom: space }]}>
+      <Appear style={styles.header}>
         <Text style={styles.title}>{t('log.title')}</Text>
+        {sheet ? (
+          <PressableScale to={0.9} style={styles.close} onPress={closeSheet} accessibilityRole="button" accessibilityLabel={t('common.cancel')}>
+            <Ionicons name="close" size={22} color={colors.text} />
+          </PressableScale>
+        ) : null}
       </Appear>
 
       <Appear index={1}>
@@ -278,7 +311,20 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   note: { color: colors.textMuted, fontSize: fontSizes.small },
   screen: { paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', marginBottom: spacing.sm },
+  // On iPhone the sheet starts under the clock and icons; on Android it covers the whole screen
+  sheet: { paddingTop: Platform.OS === 'ios' ? spacing.xxl : 60, paddingBottom: 48 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.sm },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', flexShrink: 1 },
+  close: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   warn: { color: colors.warning, fontSize: fontSizes.body },
   group: { gap: spacing.md },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },

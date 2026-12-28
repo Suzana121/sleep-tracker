@@ -3,7 +3,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '../theme';
 
 // The night sky behind every screen: near black, with three soft colored glows.
-// Drawn once in the root layout; the navigators above it are transparent.
+// Drawn in the root layout, and again in every stack screen (see GlassScreen)
 // (A radial gradient isn't a style in React Native, so it's an SVG that fills the screen.)
 function Glow({ id, color, cx, cy, r, opacity }) {
   return (

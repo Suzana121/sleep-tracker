@@ -41,7 +41,7 @@ function CompareRow({ label, text }) {
 
 // Everything about one night. Opens from a card in the history: /night/2026-12-21
 export default function NightScreen() {
-  const { id } = useLocalSearchParams();
+  const params = useLocalSearchParams();
   const { user } = useAuth();
   const { goal } = useGoal();
   const [nights, setNights] = useState([]);
@@ -68,12 +68,13 @@ export default function NightScreen() {
     }, [loadNights])
   );
 
+  // Editing an old night with a random id saves it again under its date, so then it's found by the date
+  const id = nights.some((n) => n.id === params.id) ? params.id : (params.date ?? params.id);
   const details = useMemo(() => nightDetails(nights, id), [nights, id]);
 
-  // dismissTo and not navigate: back to the tabs that are already open under this screen.
-  // `at` makes every tap a new request, like on the dashboard
+  // Opens over this screen, and saving comes back here
   function editNight() {
-    router.dismissTo({ pathname: '/log', params: { date: details.night.date, at: String(Date.now()) } });
+    router.push({ pathname: '/log-night', params: { date: details.night.date } });
   }
 
   function confirmDelete() {

@@ -11,6 +11,7 @@ import { GoalProvider } from '../src/context/GoalContext';
 import { HealthProvider, useHealth } from '../src/context/HealthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import GlassBackground from '../src/components/GlassBackground';
+import { glassScreenLayout } from '../src/components/GlassScreen';
 import { setupNotifications } from '../src/services/reminderService';
 import { direction } from '../src/i18n';
 import { colors } from '../src/theme';
@@ -21,16 +22,19 @@ setupNotifications();
 // Keep the splash screen up until the language and its font are loaded, so text never jumps font
 SplashScreen.preventAutoHideAsync();
 
-// The navigators paint nothing, so the glass background shows through every screen
+// The navigators paint nothing. Each stack screen brings its own glass background (see GlassScreen)
 const transparent = { backgroundColor: 'transparent' };
 
 // In a built iPhone app the screens decide the color of the clock and icons at the top, not StatusBar.
 // In Expo Go it's the other way around, and setting it on the screens shows an error
 const statusBarStyle = isRunningInExpoGo() ? undefined : 'light';
 
-// Logging in or out swaps the whole app. The screens are see-through, so any transition would show the old
-// one under the new one. Instead the old one just goes, and the new one's content fades in (see Appear)
+// Logging in or out swaps the whole app: the old screen just goes, and the new one's content fades in (see Appear)
 const swap = { animation: 'none' };
+
+// Logging a night from the dashboard slides up over it. Swiping down doesn't close it, because that would
+// fight with dragging the clock's handles (and lose what she picked). It has a close button instead
+const sheet = { presentation: 'modal', gestureEnabled: false };
 
 // The navigation theme paints a background behind every screen too; make it see-through
 const glassTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: 'transparent' } };
@@ -93,7 +97,7 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle }}>
+    <Stack screenLayout={glassScreenLayout} screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle }}>
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
       {/* Before the dashboard, once on every phone that has a health app: connect it or not */}
       <Stack.Protected guard={!!user && needsChoice}>
@@ -101,6 +105,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={!!user && !needsChoice}>
         <Stack.Screen name="(tabs)" options={swap} />
+        <Stack.Screen name="log-night" options={sheet} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="reminder" />
         <Stack.Screen name="best-times" />

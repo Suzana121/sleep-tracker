@@ -26,6 +26,8 @@ import { changeText } from '../utils/changeText';
 import { isRTL, t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
+const ASK_FROM_HOUR = 4; // from here on, "last night" is the night that just ended
+
 // 'Good morning' / 'Good afternoon' / ... by the phone's clock
 function greetingKey(hour) {
   if (hour >= 5 && hour < 12) return 'dashboard.greetingMorning';
@@ -78,7 +80,7 @@ export default function DashboardScreen() {
     };
   }, [user.uid]);
 
-  // Reload every time the tab opens, so a night saved in "Log" shows up here
+  // Reload every time the tab opens, and when the log sheet closes, so a night saved there shows up here
   useFocusEffect(
     useCallback(() => {
       loadNights();
@@ -92,11 +94,20 @@ export default function DashboardScreen() {
     [nights, selectedDate]
   );
 
-  // יום עם לילה: מציגים אותו למעלה. יום ריק: עוברים לרישום של אותו לילה
-  // (at: כדי שלחיצה שנייה על אותו יום תעבוד גם אם בינתיים החלפת תאריך ברישום)
+  // Opens over the dashboard, and saving comes back here
+  function openLog(date) {
+    router.push({ pathname: '/log-night', params: { date } });
+  }
+
+  // יום עם לילה: מציגים אותו למעלה. יום ריק: פותחים את הרישום של אותו לילה, ואחרי השמירה הוא יוצג למעלה
   function pressDay(day) {
-    if (day.night) setSelectedDate(day.date);
-    else router.navigate({ pathname: '/log', params: { date: day.date, at: String(Date.now()) } });
+    setSelectedDate(day.date);
+    if (!day.night) openLog(day.date);
+  }
+
+  function logLastNight() {
+    setSelectedDate(null); // so the new night is the one on the screen after saving
+    openLog(todayString());
   }
 
   const header = (
@@ -142,29 +153,47 @@ export default function DashboardScreen() {
     );
   }
 
-  const { night, isLatest, minutes, changeMinutes, week, weekAverage, weekNights } = stats;
+  const today = todayString();
+  // Last night isn't logged yet: ask about it at the top. Not right after midnight, before she went to sleep
+  const askAboutLastNight = new Date().getHours() >= ASK_FROM_HOUR && !nights.some((n) => n.date === today);
+  const { night, minutes, changeMinutes, week, weekAverage, weekNights } = stats;
 
   return (
     <ScrollView contentContainerStyle={[styles.screen, { paddingBottom: space }]}>
       <Appear style={styles.header}>
       {header}
-      <Text style={styles.title}>{isLatest ? t('dashboard.title') : formatNightDate(night.date)}</Text>
+      {askAboutLastNight ? (
+        <GlassCard style={styles.ask}>
+          <Text style={styles.askTitle}>{t('log.howDidYouSleep')}</Text>
+          <PressableScale style={styles.askButton} onPress={logLastNight} accessibilityRole="button">
+            <Text style={styles.buttonText}>{t('log.title')}</Text>
+          </PressableScale>
+        </GlassCard>
+      ) : null}
+      <Text style={styles.title}>{night.date === today ? t('dashboard.title') : formatNightDate(night.date)}</Text>
       </Appear>
 
-      {/* The big card: a ring toward your goal, and how it compares to the night before */}
+      {/* The big card: a ring toward your goal, and how it compares to the night before. A tap edits the night */}
       <Appear index={1}>
-        <GlassCard style={styles.hero}>
-          <SleepRing minutes={minutes} />
-          <View style={styles.heroSide}>
-            <Text style={styles.heroLabel}>{t('dashboard.timeInBed')}</Text>
-            <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
-            {changeMinutes !== null ? (
-              <Text style={styles.heroChange}>
-                {changeText(changeMinutes)}
-              </Text>
-            ) : null}
-          </View>
-        </GlassCard>
+        <PressableScale
+          onPress={() => openLog(night.date)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('night.edit')}, ${t('dashboard.ringLabel', { duration: formatDuration(minutes), percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}`}
+        >
+          <GlassCard style={styles.hero}>
+            <SleepRing minutes={minutes} />
+            <View style={styles.heroSide}>
+              <Text style={styles.heroLabel}>{t('dashboard.timeInBed')}</Text>
+              <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
+              {changeMinutes !== null ? (
+                <Text style={styles.heroChange}>
+                  {changeText(changeMinutes)}
+                </Text>
+              ) : null}
+            </View>
+            <Ionicons name="create-outline" size={20} color={colors.primary} style={styles.heroEdit} />
+          </GlassCard>
+        </PressableScale>
       </Appear>
 
       <Appear index={2} style={styles.row}>
@@ -234,6 +263,16 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', letterSpacing: -0.4, marginTop: -spacing.sm },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderRadius: radius.large },
+  heroEdit: { position: 'absolute', top: spacing.lg, end: spacing.lg }, // in the corner, so it takes no room from the text
+  ask: { marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  askTitle: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', flexShrink: 1 },
+  askButton: {
+    backgroundColor: colors.accent,
+    borderRadius: radius.pill,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+  },
   heroSide: { flex: 1, gap: 6 },
   heroLabel: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   heroGoal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
