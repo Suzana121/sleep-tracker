@@ -10,20 +10,27 @@ export const REGULARITY_MIN_NIGHTS = 7; // fewer nights than this say too little
 const STEADY = 30;
 const FAIRLY_STEADY = 60;
 
-const round5 = (minutes) => Math.round(minutes / 5) * 5;
+export const round5 = (minutes) => Math.round(minutes / 5) * 5;
 const angle = (minutes) => (minutes / DAY) * 2 * Math.PI;
 
-// The average time and the standard deviation around it, in minutes.
 // The times sit on a circle, like on a clock, so 23:30 and 00:30 average to 00:00 and not to noon,
 // and it works for someone who sleeps during the day too
-function spread(times) {
+function circleAverage(times) {
   const sin = times.reduce((sum, m) => sum + Math.sin(angle(m)), 0);
   const cos = times.reduce((sum, m) => sum + Math.cos(angle(m)), 0);
-  const average = (Math.atan2(sin, cos) / (2 * Math.PI)) * DAY;
+  return (Math.atan2(sin, cos) / (2 * Math.PI)) * DAY;
+}
+
+// The average time of day, rounded to 5 minutes: [1410, 30] -> 0
+export const averageTime = (times) => addMinutes(round5(circleAverage(times)), 0);
+
+// The average time and the standard deviation around it, in minutes
+function spread(times) {
+  const average = circleAverage(times);
   // the short way around the clock from the average: between -12 and +12 hours
   const distances = times.map((m) => addMinutes(m - average, DAY / 2) - DAY / 2);
   const variance = distances.reduce((sum, d) => sum + d * d, 0) / (times.length - 1);
-  return { average: addMinutes(round5(average), 0), deviation: Math.sqrt(variance) };
+  return { average: averageTime(times), deviation: Math.sqrt(variance) };
 }
 
 function levelFor(deviation) {
