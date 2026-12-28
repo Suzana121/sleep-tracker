@@ -1,12 +1,12 @@
-import { t } from '../i18n';
+import { keepLeftToRight, t } from '../i18n';
 import { formatDuration } from './sleepMath';
 
 // The difference from the night before, in words: 20 -> '+0:20 vs. the night before'
 export function changeText(minutes) {
   if (minutes === null) return '';
   if (minutes === 0) return t('dashboard.sameAsBefore');
-  const key = minutes > 0 ? 'dashboard.moreThanBefore' : 'dashboard.lessThanBefore';
-  return t(key, { duration: formatDuration(Math.abs(minutes)) });
+  const sign = minutes > 0 ? '+' : '−';
+  return t('dashboard.changeFromBefore', { change: keepLeftToRight(sign + formatDuration(Math.abs(minutes))) });
 }
 
 // 42 -> '42 min', 80 -> '1 h 20 min', 120 -> '2 h'
