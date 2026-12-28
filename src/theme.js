@@ -19,6 +19,7 @@ export const colors = {
   border: 'rgba(255, 255, 255, 0.14)', // the thin outline of every glass card
   sheet: '#17142b', // solid, for things that float over the screen (the calendar)
   tabBar: 'rgba(30, 26, 52, 0.55)', // under the tab bar's blur
+  tabBarNoBlur: 'rgba(24, 21, 43, 0.95)', // the same on Android, where nothing blurs the cards behind it
   overlay: 'rgba(4, 3, 10, 0.72)', // dims the screen behind a modal
 
   // Text, from brightest to faintest
@@ -38,8 +39,8 @@ export const colors = {
   ringEnd: '#ff7ad9', // ...to pink
 
   // Meaning
-  warning: '#ff9a8a', // errors, nights under 6 hours, less sleep
-  success: '#7ff0c4', // good news, more sleep, a sent reset email
+  warning: '#ff9a8a', // errors, nights under 6 hours
+  success: '#7ff0c4', // good news, a sent reset email
 
   // Sleep stages (REM uses primary)
   deepSleep: '#6b55ff',
@@ -64,6 +65,7 @@ export const fontSizes = {
   bodyLarge: 15,
   lead: 16, // the welcome text, the greeting
   heading: 17, // section titles and main buttons
+  value: 20, // the main line of an Insights card
   title: 32, // the title at the top of a screen
 };
 
@@ -76,10 +78,6 @@ export const spacing = {
   xl: 20,
   xxl: 24,
 };
-
-// How much room the floating tab bar takes at the bottom (64 high, 26 from the edge, plus air).
-// Tab screens use it as their bottom padding, so the last card isn't hidden under the bar
-export const TAB_BAR_SPACE = 110;
 
 export const radius = {
   small: 6, // chart bars and the sleep-stage bar

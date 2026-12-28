@@ -46,8 +46,8 @@ export default function RegularityCard({ regularity }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: spacing.sm },
-  title: { color: colors.highlight, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  level: { color: colors.text, fontSize: 26, fontWeight: '300' },
+  title: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+  level: { color: colors.text, fontSize: fontSizes.value, fontWeight: '500' },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.md },
   label: { color: colors.textMuted, fontSize: fontSizes.body },
   value: { color: colors.text, fontSize: fontSizes.body, fontVariant: ['tabular-nums'] },

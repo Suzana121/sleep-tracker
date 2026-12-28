@@ -1,17 +1,19 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
 import { useAuth } from '../../src/context/AuthContext';
+import { useTabBarLayout } from '../../src/hooks/useTabBarLayout';
 import { fontFor } from '../../src/fonts';
 import { t } from '../../src/i18n';
 import { transition } from '../../src/motion';
+import { TAB_BAR_HEIGHT } from '../../src/utils/tabBar';
 import { colors, radius } from '../../src/theme';
 
 // The tab bar's background: a real blur of what scrolls under it on iOS.
 // On Android expo-blur shows a see-through color instead unless it gets a blur target,
-// so colors.tabBar under it keeps the bar readable there too
+// so the bar is almost solid there. Otherwise the text of the cards behind it mixes with the tab names
 function GlassTabBackground() {
   return (
     <View style={[StyleSheet.absoluteFill, styles.glass]}>
@@ -31,6 +33,7 @@ function TabIcon({ name, color, focused }) {
 
 export default function TabsLayout() {
   const { user } = useAuth();
+  const { bottom } = useTabBarLayout();
 
   // רגע אחרי התנתקות user כבר null, אבל הטאבים עוד לא הוסרו.
   // בלי השורה הזו המסכים היו מנסים לקרוא user.uid ונופלים
@@ -45,7 +48,7 @@ export default function TabsLayout() {
         animation: 'fade', // a soft cross-fade between tabs
         sceneStyle: { backgroundColor: 'transparent' }, // the glass background shows through
         // A floating pill above the bottom edge, like the newer iOS tab bars
-        tabBarStyle: styles.bar,
+        tabBarStyle: [styles.bar, { bottom }],
         tabBarBackground: () => <GlassTabBackground />,
         tabBarItemStyle: styles.item,
         tabBarLabelStyle: { fontFamily: fontFor('500'), fontSize: 11 },
@@ -91,8 +94,7 @@ const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
     marginHorizontal: 18,
-    bottom: 26,
-    height: 64,
+    height: TAB_BAR_HEIGHT,
     paddingBottom: 0,
     paddingHorizontal: 6,
     borderRadius: radius.pill,
@@ -103,6 +105,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     elevation: 0,
   },
-  glass: { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.tabBar },
+  glass: { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: Platform.OS === 'android' ? colors.tabBarNoBlur : colors.tabBar },
   item: { height: 52, marginTop: 5, borderRadius: radius.pill, overflow: 'hidden' },
 });

@@ -72,7 +72,7 @@ export default function SleepPatterns({ nights }) {
 const styles = StyleSheet.create({
   card: { gap: spacing.xs },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: { color: colors.highlight, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  value: { color: colors.text, fontSize: 26, fontWeight: '300' },
-  detail: { color: colors.textMuted, fontSize: fontSizes.body, lineHeight: 20 },
+  title: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+  value: { color: colors.text, fontSize: fontSizes.value, fontWeight: '500' },
+  detail: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 19 },
 });

@@ -102,7 +102,8 @@ src/
   services/reminderService.js  # schedules the bedtime notification, saves the setting on the phone
   screens/               # screen components
   components/            # AppText (direction-aware text), SleepClock, SleepStages, WeekChart, StatTile, QualityPicker, TagChips, SleepCard, RegularityCard, ReminderCard
-  utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, regularity.js, goal.js, sleepPatterns.js, bedtimePlan.js, reminder.js, dates.js, authErrors.js
+  utils/                 # sleepMath.js, dateMath.js, stats.js, insights.js, regularity.js, goal.js, sleepPatterns.js, bedtimePlan.js, reminder.js, dates.js, authErrors.js, tabBar.js
+  hooks/useTabBarLayout.js  # where the tab bar floats on this phone, and the room the tab screens leave for it
   i18n/                  # en.js (base language), he.js, ru.js, plural.js (Russian plurals), setup
   data/tags.js           # the single list of tags
 __tests__/               # Jest tests for the math in src/utils and the translations (outside app/, so they aren't routes)
