@@ -20,6 +20,7 @@ export const colors = {
   sheet: '#17142b', // solid, for things that float over the screen (the calendar)
   tabBar: 'rgba(30, 26, 52, 0.55)', // under the tab bar's blur
   tabBarNoBlur: 'rgba(24, 21, 43, 0.95)', // the same on Android, where nothing blurs the cards behind it
+  fade: '#000000', // the cards sink into it behind the tab bar
   overlay: 'rgba(4, 3, 10, 0.72)', // dims the screen behind a modal
 
   // Text, from brightest to faintest
