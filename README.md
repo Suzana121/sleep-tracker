@@ -159,6 +159,8 @@ You need [Node.js](https://nodejs.org) (LTS), a Firebase project, and the **Expo
    npm test
    ```
 
+   GitHub also runs lint and the tests on every pull request and every change to `main` (`.github/workflows/checks.yml`).
+
 ## Roadmap
 
 | Block | Topic | Status |
