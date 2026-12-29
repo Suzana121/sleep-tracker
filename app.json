@@ -18,6 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.suzana121.sleeptracker",
+      "allowBackup": false,
       "permissions": [
         "android.permission.health.READ_SLEEP"
       ]
