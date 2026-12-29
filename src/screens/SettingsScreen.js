@@ -17,6 +17,7 @@ import { healthApp } from '../services/healthService';
 import { GOAL_STEP, MAX_GOAL, MIN_GOAL } from '../utils/goal';
 import { cleanName, MAX_NAME } from '../utils/signUp';
 import { fontFor } from '../fonts';
+import { inputAlign } from '../utils/inputAlign';
 import { formatDuration } from '../utils/sleepMath';
 import { LANGUAGES, t } from '../i18n';
 import { colors, fontSizes, radius, spacing } from '../theme';
@@ -63,9 +64,8 @@ function NameRow() {
   return (
     <View>
       <View style={styles.row}>
-        <Text style={styles.rowText}>{t('settings.name')}</Text>
         <TextInput
-          style={[styles.nameInput, { fontFamily: fontFor('400') }]} // TextInput isn't AppText, so it gets its font here
+          style={[styles.nameInput, { fontFamily: fontFor('400'), textAlign: inputAlign() }]} // TextInput isn't AppText, so it gets its font here
           value={text}
           onChangeText={setText}
           onSubmitEditing={save}
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   list: { paddingVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: spacing.md },
   rowText: { color: colors.text, fontSize: fontSizes.lead, flexShrink: 1 },
-  nameInput: { flex: 1, minHeight: 48, paddingVertical: 0, color: colors.text, fontSize: fontSizes.lead, textAlign: 'left' },
+  nameInput: { flex: 1, minHeight: 48, padding: 0, color: colors.text, fontSize: fontSizes.lead },
   nameError: { paddingBottom: spacing.sm },
   save: { borderRadius: radius.pill, backgroundColor: colors.accent, paddingHorizontal: 14, paddingVertical: 6 },
   saveText: { color: colors.onAccent, fontSize: fontSizes.body, fontWeight: '600' },

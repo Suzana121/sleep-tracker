@@ -28,6 +28,7 @@ export function LanguageProvider({ children }) {
       await applyLanguage(valid);
       setChoice(valid);
       setCurrent(currentLanguage());
+      refreshReminder().catch((e) => console.log('Reminder refresh error:', e)); // needs the language for its text
     }
     start();
   }, []);

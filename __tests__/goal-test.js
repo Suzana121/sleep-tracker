@@ -6,8 +6,8 @@ test('a saved goal is read back, and anything missing or broken is 8 hours', () 
   expect(parseGoal('abc')).toBe(DEFAULT_GOAL);
 });
 
-test('the goal stays between 7 and 10 hours', () => {
-  expect([clampGoal(405), clampGoal(450), clampGoal(615)]).toEqual([420, 450, 600]);
+test('the goal stays between 6 and 10 hours', () => {
+  expect([clampGoal(345), clampGoal(375), clampGoal(615)]).toEqual([360, 375, 600]);
 });
 
 test('whole hours are written without minutes', () => {

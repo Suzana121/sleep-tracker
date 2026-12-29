@@ -277,7 +277,6 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 20, fontWeight: '700' }, // under the greeting, which is the big one
   hero: { alignItems: 'center', gap: spacing.md, borderRadius: radius.large },
   heroEdit: { position: 'absolute', top: spacing.lg, end: spacing.lg }, // in the corner, so it takes no room from the text
-  // The same colors as the card that stands out on Insights
   ask: {
     marginBottom: spacing.sm,
     flexDirection: 'row',

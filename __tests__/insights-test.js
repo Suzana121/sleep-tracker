@@ -71,7 +71,7 @@ describe('goodNights', () => {
   const good = () => [1410, 0, 30].map((bed) => night(4, [], bed));
 
   test('averages the times of the good nights, across midnight too', () => {
-    expect(goodNights(good())).toEqual({ ready: true, good: { bed: 0, wake: 480, minutes: 480 }, others: null });
+    expect(goodNights(good())).toEqual({ ready: true, count: 3, total: 3, good: { bed: 0, wake: 480, minutes: 480 }, others: null });
   });
 
   test('puts the other nights next to them when there are enough', () => {

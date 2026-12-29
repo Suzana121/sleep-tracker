@@ -54,7 +54,7 @@ export const colors = {
   tagWindDown: '#c9b8ff',
   tagUnwell: '#8fdcec',
   sun: '#f6dfa8',
-  highlightCard: 'rgba(124, 92, 255, 0.24)', // the one card that stands out on Insights
+  highlightCard: 'rgba(124, 92, 255, 0.24)', // the card on the dashboard that asks about last night
   highlightBorder: 'rgba(169, 152, 255, 0.5)',
 
   // The battery that shows how rested you woke up, from exhausted (coral) through the app's lavender to wide awake (mint)

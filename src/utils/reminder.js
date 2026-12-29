@@ -4,6 +4,8 @@ import { DAY, addMinutes } from './sleepMath';
 
 // The reminder goes off this long before your usual bedtime
 export const REMINDER_LEAD = 30;
+// Like an alarm clock, a first notification says that the reminder is about to come
+export const HEADS_UP = 5;
 // When there are no nights yet: 22:30, half an hour before 23:00
 export const DEFAULT_REMINDER = 22 * 60 + 30;
 // The − and + buttons move the reminder by this much

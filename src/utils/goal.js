@@ -4,9 +4,8 @@ import { formatDuration } from './sleepMath';
 
 export const DEFAULT_GOAL = 8 * 60;
 export const GOAL_STEP = 15;
-// The recommended range over all ages from 14 up. A shorter goal isn't offered:
-// sleeping less on purpose is a treatment that needs guidance
-export const MIN_GOAL = 7 * 60;
+// Most adults need 7 to 9 hours, and Settings says so next to the goal. 6 is there for people who sleep less
+export const MIN_GOAL = 6 * 60;
 export const MAX_GOAL = 10 * 60;
 
 export function clampGoal(minutes) {
