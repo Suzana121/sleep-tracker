@@ -6,13 +6,16 @@ import PressableScale from '../components/PressableScale';
 import MoonOrb from '../components/MoonOrb';
 import { Link } from 'expo-router';
 import AuthField from '../components/AuthField';
+import PasswordRules from '../components/PasswordRules';
 import { useAuth } from '../context/AuthContext';
 import { authErrorMessage } from '../utils/authErrors';
+import { cleanName, isStrongPassword, isValidEmail, MAX_NAME } from '../utils/signUp';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -21,15 +24,20 @@ export default function RegisterScreen() {
 
   async function handleRegister() {
     // בדיקה בצד הלקוח, לפני שפונים לשרת
-    if (password !== confirm) {
-      setError(t('auth.mismatch'));
+    let problem = null;
+    if (!cleanName(name)) problem = 'auth.nameMissing';
+    else if (!isValidEmail(email)) problem = 'auth.errors.auth/invalid-email';
+    else if (!isStrongPassword(password)) problem = 'auth.errors.auth/weak-password';
+    else if (password !== confirm) problem = 'auth.mismatch';
+    if (problem) {
+      setError(t(problem));
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      // אחרי הרשמה מוצלחת Firebase גם מחבר אוטומטית, וה-layout מעביר לטאבים
-      await register(email, password);
+      // אחרי הרשמה מוצלחת Firebase גם מחבר אוטומטית, וה-layout מעביר למסך של אימות המייל
+      await register(name, email, password);
     } catch (e) {
       console.log('Register error:', e.code);
       setError(authErrorMessage(e));
@@ -46,6 +54,14 @@ export default function RegisterScreen() {
       <Text style={styles.sub}>{t('auth.registerSubtitle')}</Text>
 
       <AuthField
+        label={t('auth.name')}
+        value={name}
+        onChangeText={setName}
+        autoComplete="given-name"
+        autoCapitalize="words"
+        maxLength={MAX_NAME}
+      />
+      <AuthField
         label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
@@ -54,12 +70,13 @@ export default function RegisterScreen() {
         placeholder="you@example.com"
       />
       <AuthField
-        label={t('auth.passwordHint')}
+        label={t('auth.password')}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         autoComplete="new-password"
       />
+      <PasswordRules password={password} />
       <AuthField
         label={t('auth.confirmPassword')}
         value={confirm}

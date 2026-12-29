@@ -87,7 +87,7 @@ export const fontSizes = {
   small: 13, // tile labels, notes
   body: 14,
   bodyLarge: 15,
-  lead: 16, // the welcome text, the greeting
+  lead: 16, // the welcome text, card titles
   heading: 17, // section titles and main buttons
   title: 32, // the title at the top of a screen
 };

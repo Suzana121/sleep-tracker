@@ -21,12 +21,15 @@ const toSample = (part, stage, source) => ({
   source,
 });
 
+const canReadSleep = (granted) =>
+  granted.some(({ accessType, recordType }) => accessType === 'read' && recordType === 'SleepSession');
+const notAllowed = () => Object.assign(new Error('Reading sleep from Health Connect was not allowed'), { denied: true });
+
 // Shows the permission screen only if it wasn't allowed yet. Returns whether reading sleep is allowed
 async function askPermission() {
   const { initialize, requestPermission } = healthConnect();
   if (!(await initialize())) throw new Error('Health Connect is not available on this phone');
-  const granted = await requestPermission([READ_SLEEP]);
-  return granted.some(({ accessType, recordType }) => accessType === 'read' && recordType === 'SleepSession');
+  return canReadSleep(await requestPermission([READ_SLEEP]));
 }
 
 // Unlike Apple, Android tells the app if you said no. Then this throws, so the switch doesn't turn on.
@@ -34,15 +37,18 @@ async function askPermission() {
 // so "try again" wouldn't help and it has to be allowed in the phone's settings
 export async function connectHealth() {
   if (await askPermission()) return;
-  throw Object.assign(new Error('Reading sleep from Health Connect was not allowed'), { denied: true });
+  throw notAllowed();
 }
 
 export async function readSleep(from, to) {
   // The permission can be taken back later in the phone's settings. Then this throws with `denied`,
-  // so the message says that and not "no sleep found"
-  await connectHealth();
+  // so the message says that and not "no sleep found". It only checks and never asks:
+  // the Log screen reads by itself, and a permission screen must not pop up there
+  const { initialize, getGrantedPermissions, readRecords } = healthConnect();
+  if (!(await initialize())) throw new Error('Health Connect is not available on this phone');
+  if (!canReadSleep(await getGrantedPermissions())) throw notAllowed();
 
-  const { records } = await healthConnect().readRecords('SleepSession', {
+  const { records } = await readRecords('SleepSession', {
     timeRangeFilter: { operator: 'between', startTime: from.toISOString(), endTime: to.toISOString() },
   });
   return records.flatMap((night) => {

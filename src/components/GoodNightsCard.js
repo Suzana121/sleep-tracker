@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
 import GlassCard from './GlassCard';
+import IconCircle from './IconCircle';
 import { formatDuration, formatTime } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing } from '../theme';
@@ -17,7 +18,10 @@ export default function GoodNightsCard({ result }) {
   const { ready, good, others, count, total, need } = result;
   return (
     <GlassCard style={styles.card}>
-      <Text style={styles.title}>{t('insights.goodTitle')}</Text>
+      <View style={styles.top}>
+        <IconCircle icon="star-outline" color={colors.sun} />
+        <Text style={styles.title}>{t('insights.goodTitle')}</Text>
+      </View>
       {ready ? (
         <View style={styles.row}>
           {COLUMNS.map(({ key, icon, color, label, format }) => (
@@ -40,7 +44,8 @@ export default function GoodNightsCard({ result }) {
 
 const styles = StyleSheet.create({
   card: { paddingVertical: 14, gap: spacing.md },
-  title: { color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  title: { flex: 1, color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
   row: { flexDirection: 'row', gap: spacing.sm },
   column: { flex: 1, alignItems: 'center' },
   value: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '500', fontVariant: ['tabular-nums'], marginTop: spacing.xs },

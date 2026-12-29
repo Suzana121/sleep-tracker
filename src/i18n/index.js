@@ -4,6 +4,7 @@ import en from './en';
 import he from './he';
 import ru from './ru';
 import { russianPlural } from './plural';
+import { noOrphan } from '../utils/noOrphan';
 
 const i18n = new I18n({ en, he, ru });
 
@@ -35,7 +36,11 @@ i18n.enableFallback = true;
 // Russian has its own plural forms. Hebrew and English use the default ones ('one' and 'other')
 i18n.pluralization.register('ru', (_i18n, count) => [russianPlural(count)]);
 
-export const t = (key, options) => i18n.t(key, options);
+// Lists (the days, the months) come back as they are
+export function t(key, options) {
+  const text = i18n.t(key, options);
+  return typeof text === 'string' ? noOrphan(text) : text;
+}
 
 // The layout direction comes from the app's language, not from the phone's RTL setting
 // (Expo Go can keep the layout left-to-right even on a Hebrew phone).

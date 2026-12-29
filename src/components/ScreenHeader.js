@@ -19,7 +19,7 @@ export default function ScreenHeader({ title }) {
       >
         <Ionicons name={isRTL() ? 'chevron-forward' : 'chevron-back'} size={22} color={colors.text} />
       </PressableScale>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
     </View>
   );
 }
@@ -36,5 +36,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', flexShrink: 1 },
+  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', flex: 1 },
 });

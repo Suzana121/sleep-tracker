@@ -7,6 +7,7 @@ import PressableScale from '../components/PressableScale';
 import { Ionicons } from '@expo/vector-icons';
 import StatTile from '../components/StatTile';
 import GlassCard from '../components/GlassCard';
+import IconCircle from '../components/IconCircle';
 import InfoTip from '../components/InfoTip';
 import MoonOrb from '../components/MoonOrb';
 import SleepRing from '../components/SleepRing';
@@ -38,15 +39,13 @@ function greetingKey(hour) {
 }
 
 export default function DashboardScreen() {
-  const { user } = useAuth();
+  const { user, name } = useAuth();
   const { goal } = useGoal();
   const { space } = useTabBarLayout();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null); // היום שנבחר בגרף. null = הלילה האחרון
-
-  const userName = user.email.split('@')[0];
 
   async function loadNights() {
     setError(null);
@@ -111,20 +110,29 @@ export default function DashboardScreen() {
     openLog(todayString());
   }
 
+  // The whole row opens the settings: a round picture with her first letter, the greeting and a gear
   const header = (
-    <View style={styles.top}>
-      <Text style={styles.hello}>{t(greetingKey(new Date().getHours()), { name: userName })}</Text>
-      {/* A round glass button that opens the settings */}
-      <PressableScale
-        onPress={() => router.push('/settings')}
-        to={0.9}
-        style={styles.account}
-        accessibilityRole="button"
-        accessibilityLabel={t('settings.title')}
-      >
-        <Ionicons name="person-outline" size={20} color={colors.text} />
-      </PressableScale>
-    </View>
+    <PressableScale
+      style={styles.top}
+      onPress={() => router.push('/settings')}
+      to={0.98}
+      accessibilityRole="button"
+      accessibilityLabel={`${t(greetingKey(new Date().getHours()))} ${name}, ${t('settings.title')}`}
+    >
+      <View style={styles.avatar}>
+        {name ? (
+          <Text style={styles.initial} maxFontSizeMultiplier={1.2}>{Array.from(name)[0].toUpperCase()}</Text>
+        ) : (
+          <Ionicons name="person" size={22} color={colors.onPrimary} />
+        )}
+      </View>
+      {/* The name on its own line, so it's big and never cut. Without a name the greeting takes its place */}
+      <View style={styles.hello}>
+        <Text style={name ? styles.greeting : styles.name}>{t(greetingKey(new Date().getHours()))}{name ? ',' : ''}</Text>
+        {name ? <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>{name}</Text> : null}
+      </View>
+      <Ionicons name="settings-outline" size={22} color={colors.textMuted} />
+    </PressableScale>
   );
 
   if (loading) {
@@ -164,12 +172,18 @@ export default function DashboardScreen() {
       <Appear style={styles.header}>
       {header}
       {askAboutLastNight ? (
-        <GlassCard style={styles.ask}>
-          <Text style={styles.askTitle}>{t('log.howDidYouSleep')}</Text>
-          <PressableScale style={styles.askButton} onPress={logLastNight} accessibilityRole="button">
-            <Text style={styles.buttonText}>{t('log.title')}</Text>
-          </PressableScale>
-        </GlassCard>
+        <PressableScale onPress={logLastNight} accessibilityRole="button" accessibilityLabel={`${t('log.howDidYouSleep')} ${t('log.title')}`}>
+          <GlassCard style={styles.ask}>
+            <IconCircle icon="moon-outline" color={colors.primary} />
+            <View style={styles.askTexts}>
+              <Text style={styles.askTitle}>{t('log.howDidYouSleep')}</Text>
+              <Text style={styles.askText}>{t('dashboard.askText')}</Text>
+            </View>
+            <View style={styles.askPlus}>
+              <Ionicons name="add" size={24} color={colors.onAccent} />
+            </View>
+          </GlassCard>
+        </PressableScale>
       ) : null}
       <Text style={styles.title}>{night.date === today ? t('dashboard.title') : formatNightDate(night.date)}</Text>
       </Appear>
@@ -254,30 +268,28 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   screen: { flexGrow: 1, paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   header: { gap: spacing.md },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  hello: { color: colors.textMuted, fontSize: fontSizes.lead },
-  account: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', letterSpacing: -0.4, marginTop: -spacing.sm },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
+  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  initial: { color: colors.onPrimary, fontSize: 24, fontWeight: '700', textAlign: 'center' },
+  hello: { flex: 1 },
+  greeting: { color: colors.textMuted, fontSize: fontSizes.lead, lineHeight: 20 },
+  name: { color: colors.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.4 },
+  title: { color: colors.text, fontSize: 20, fontWeight: '700' }, // under the greeting, which is the big one
   hero: { alignItems: 'center', gap: spacing.md, borderRadius: radius.large },
   heroEdit: { position: 'absolute', top: spacing.lg, end: spacing.lg }, // in the corner, so it takes no room from the text
-  ask: { marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  askTitle: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', flexShrink: 1 },
-  askButton: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.pill,
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
+  // The same colors as the card that stands out on Insights
+  ask: {
+    marginBottom: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.highlightCard,
+    borderColor: colors.highlightBorder,
   },
+  askTexts: { flex: 1, gap: 2 },
+  askTitle: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700' },
+  askText: { color: colors.textMuted, fontSize: fontSizes.small },
+  askPlus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   heroTexts: { alignItems: 'center', gap: spacing.xs },
   heroLabel: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', textAlign: 'center' },
   heroGoal: { color: colors.textMuted, fontSize: fontSizes.body, fontWeight: '500', lineHeight: 20, textAlign: 'center' },

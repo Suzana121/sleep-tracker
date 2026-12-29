@@ -58,6 +58,8 @@ export default function LogScreen({ sheet = false }) {
   const [stages, setStages] = useState(DEFAULTS.stages); // measured by a watch, or null
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState(null);
+  const [timesPicked, setTimesPicked] = useState(false); // she moved the clock, so the health app must not change it
+  const [visits, setVisits] = useState(0); // goes up every time the nights load, to look for new sleep again
   // The night on the screen now, for an import that finishes after she moved to another one
   const shownDate = useRef(date);
   useEffect(() => {
@@ -98,6 +100,7 @@ export default function LogScreen({ sheet = false }) {
     setTags(source.tags);
     setStages(source.stages ?? null);
     setImportNote(null);
+    setTimesPicked(false);
     setSaved(false);
   }
 
@@ -111,6 +114,7 @@ export default function LogScreen({ sheet = false }) {
           const byDate = indexByDate(nights);
           setNightsByDate(byDate);
           setLoadFailed(false);
+          setVisits((count) => count + 1);
           // Fill the form only if the night on the screen isn't the one this screen knows: on the first load,
           // or when it was saved somewhere else (the tab stays open under the sheet). Otherwise saving here
           // would bring the old details back. By the date on the screen and not by today: after a failed load
@@ -153,33 +157,44 @@ export default function LogScreen({ sheet = false }) {
     setWakeMin(wake);
     setStages(null); // measured for the old times, so they don't fit anymore
     setImportNote(null);
+    setTimesPicked(true);
     setSaved(false);
   }
 
-  // Fills the clock from the phone's health app. Nothing is saved until she taps "Save"
-  async function importNight() {
-    setImporting(true);
-    setImportNote(null);
-    try {
-      const { from, to } = searchRange(date);
-      const found = healthNight(await readSleep(from, to), date);
-      if (shownDate.current !== date) return;
-      if (found) {
-        setBedMin(found.bedMin);
-        setWakeMin(found.wakeMin);
-        setStages(found.stages);
-        setSaved(false);
+  // Fills the clock from the phone's health app by itself, for a night that isn't logged yet.
+  // Nothing is saved until she taps "Save". Any change here (another date, moving the clock) cancels it
+  const shouldFill = healthConnected && !loading && !loadFailed && !existing && !timesPicked;
+  useEffect(() => {
+    if (!shouldFill) return;
+    let active = true;
+    async function fill() {
+      setImporting(true);
+      try {
+        const { from, to } = searchRange(date);
+        const found = healthNight(await readSleep(from, to), date);
+        if (!active) return;
+        if (found) {
+          setBedMin(found.bedMin);
+          setWakeMin(found.wakeMin);
+          setStages(found.stages);
+          setSaved(false);
+        }
+        // Apple doesn't tell the app if reading isn't allowed, so on iPhone the message mentions that too
+        const notFound = Platform.OS === 'ios' ? ['health.notFound', 'health.checkAccess'] : ['health.notFound'];
+        setImportNote((found ? ['health.found'] : notFound).map((key) => t(key, { app: healthApp })).join(' '));
+      } catch (e) {
+        console.log('Health import error:', e);
+        if (active) setImportNote(t(e.denied ? 'health.denied' : 'health.error', { app: healthApp }));
+      } finally {
+        if (active) setImporting(false);
       }
-      // Apple doesn't tell the app if reading isn't allowed, so on iPhone the message mentions that too
-      const notFound = Platform.OS === 'ios' ? ['health.notFound', 'health.checkAccess'] : ['health.notFound'];
-      setImportNote((found ? ['health.found'] : notFound).map((key) => t(key, { app: healthApp })).join(' '));
-    } catch (e) {
-      console.log('Health import error:', e);
-      if (shownDate.current === date) setImportNote(t(e.denied ? 'health.denied' : 'health.error', { app: healthApp }));
-    } finally {
-      setImporting(false);
     }
-  }
+    fill();
+    return () => {
+      active = false;
+      setImporting(false);
+    };
+  }, [shouldFill, date, visits]);
 
   function changeQuality(next) {
     setQuality(next);
@@ -195,6 +210,7 @@ export default function LogScreen({ sheet = false }) {
       await saveNight(user.uid, night);
       setNightsByDate((current) => ({ ...current, [date]: { id: date, ...night } }));
       known.current = { ...known.current, [date]: night };
+      if (shownDate.current === date) setImportNote(null); // it asks to check and save
       if (shownDate.current === date) setSaved(true); // not if she moved to another night while it was saving
       // If she already closed the sheet while it was saving, closing again would close the screen under it
       if (sheet && mounted.current) closeSheet();
@@ -242,17 +258,13 @@ export default function LogScreen({ sheet = false }) {
         />
       </Appear>
 
-      {healthConnected ? (
-        <PressableScale style={styles.import} onPress={importNight} disabled={importing} accessibilityRole="button">
-          {importing ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : (
-            <Ionicons name="heart-outline" size={18} color={colors.primary} />
-          )}
-          <Text style={styles.importText}>{t('health.fill', { app: healthApp })}</Text>
-        </PressableScale>
+      {importing ? (
+        <View style={styles.import}>
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={styles.note}>{t('health.looking', { app: healthApp })}</Text>
+        </View>
       ) : null}
-      {healthConnected && importNote ? <Appear key={importNote}><Text style={styles.note}>{importNote}</Text></Appear> : null}
+      {!importing && healthConnected && importNote ? <Appear key={importNote}><Text style={styles.note}>{importNote}</Text></Appear> : null}
 
       <Appear index={2}>
         <SleepClock bedMin={bedMin} wakeMin={wakeMin} logged={existing ? true : loadFailed ? null : false} onChange={changeTimes} />
@@ -306,7 +318,7 @@ export default function LogScreen({ sheet = false }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  note: { color: colors.textMuted, fontSize: fontSizes.small },
+  note: { color: colors.textMuted, fontSize: fontSizes.small, flexShrink: 1 },
   screen: { paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   // On iPhone the sheet starts under the clock and icons; on Android it covers the whole screen
   sheet: { paddingTop: Platform.OS === 'ios' ? spacing.xxl : 60, paddingBottom: 48 },
@@ -325,18 +337,7 @@ const styles = StyleSheet.create({
   warn: { color: colors.warning, fontSize: fontSizes.body },
   group: { gap: spacing.md },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },
-  import: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  importText: { color: colors.primary, fontSize: fontSizes.bodyLarge, fontWeight: '500' },
+  import: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   save: {
     marginTop: spacing.xl,
     backgroundColor: colors.accent,

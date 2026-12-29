@@ -60,7 +60,7 @@ describe('the app in Russian', () => {
   });
 
   test('t() picks the right plural form', () => {
-    const nights = (count) => t('insights.subtitle', { count });
+    const nights = (count) => t('insights.subtitle', { count }).replaceAll('\u00a0', ' '); // see noOrphan
     expect(nights(0)).toContain('0 ночей');
     expect(nights(1)).toContain('1 ночь');
     expect(nights(3)).toContain('3 ночи');

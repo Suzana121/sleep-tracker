@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
+import ConfirmModal from '../components/ConfirmModal';
 import GlassCard from '../components/GlassCard';
 import PressableScale from '../components/PressableScale';
 import ScreenHeader from '../components/ScreenHeader';
@@ -46,6 +47,7 @@ export default function NightScreen() {
   const { goal } = useGoal();
   const [nights, setNights] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [asking, setAsking] = useState(false); // "Delete this night?" is open
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -77,14 +79,8 @@ export default function NightScreen() {
     router.push({ pathname: '/log-night', params: { date: details.night.date } });
   }
 
-  function confirmDelete() {
-    Alert.alert(t('history.deleteConfirm'), formatNightDate(details.night.date), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.delete'), style: 'destructive', onPress: removeNight },
-    ]);
-  }
-
   async function removeNight() {
+    setAsking(false);
     setDeleting(true);
     setError(null);
     try {
@@ -194,7 +190,7 @@ export default function NightScreen() {
           <Ionicons name="create-outline" size={18} color={colors.primary} />
           <Text style={styles.actionText}>{t('night.edit')}</Text>
         </PressableScale>
-        <PressableScale style={styles.action} onPress={confirmDelete} disabled={deleting} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
+        <PressableScale style={styles.action} onPress={() => setAsking(true)} disabled={deleting} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
           {deleting ? (
             <ActivityIndicator color={colors.warning} />
           ) : (
@@ -205,6 +201,16 @@ export default function NightScreen() {
       </Appear>
 
       {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
+
+      <ConfirmModal
+        visible={asking}
+        icon="trash-outline"
+        title={t('history.deleteConfirm')}
+        text={formatNightDate(night.date)}
+        confirmLabel={t('common.delete')}
+        onConfirm={removeNight}
+        onClose={() => setAsking(false)}
+      />
     </ScrollView>
   );
 }
@@ -242,7 +248,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     minHeight: 48,
-    maxHeight: 48,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,

@@ -11,12 +11,13 @@ test('in Hebrew the sign and the number are kept together, left to right', () =>
 });
 
 test('English and Russian get no invisible characters', () => {
+  const shown = (minutes) => changeText(minutes).replaceAll('\u00a0', ' '); // see noOrphan
   setLanguage('en');
-  expect(changeText(-105)).toBe('−1:45 vs. the night before');
-  expect(changeText(25)).toBe('+0:25 vs. the night before');
+  expect(shown(-105)).toBe('−1:45 vs. the night before');
+  expect(shown(25)).toBe('+0:25 vs. the night before');
   setLanguage('ru');
-  expect(changeText(-105)).toBe('−1:45 к предыдущей ночи');
-  expect(changeText(25)).toBe('+0:25 к предыдущей ночи');
+  expect(shown(-105)).toBe('−1:45 к предыдущей ночи');
+  expect(shown(25)).toBe('+0:25 к предыдущей ночи');
 });
 
 test.each(['he', 'en', 'ru'])('no change has no sign, and no night before has no text (%s)', (language) => {
