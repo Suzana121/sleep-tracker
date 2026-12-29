@@ -2,7 +2,7 @@ const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 
 
 export default {
   tabs: { dashboard: 'דשבורד', log: 'רישום', history: 'היסטוריה', insights: 'תובנות' },
-  common: { back: 'חזרה', cancel: 'ביטול', delete: 'מחיקה', hoursInBed: 'שעות במיטה' },
+  common: { back: 'חזרה', cancel: 'ביטול', delete: 'מחיקה', info: 'הסבר', hoursInBed: 'שעות במיטה' },
   days,
   daysFrom: days,
   daysTo: days,
@@ -111,7 +111,6 @@ export default {
     pickDate: 'בחירת תאריך',
     lastNight: 'הלילה האחרון',
     nightBetween: 'הלילה שבין {{from}} ל{{to}}',
-    alreadyLogged: 'כבר רשמת את הלילה הזה. אפשר לשנות ולעדכן.',
     update: 'עדכון הלילה',
     loadError: 'לא הצלחנו לטעון את הלילות הקודמים. אפשר עדיין לשמור.',
     calendarLegend: '• = לילה שכבר נרשם',
@@ -134,7 +133,6 @@ export default {
   history: {
     title: 'היסטוריה',
     summary: '{{count}} לילות · ממוצע {{average}} שעות במיטה · איכות ממוצעת {{quality}}',
-    hint: 'לחיצה על לילה פותחת את הפירוט שלו, ולחיצה ארוכה מוחקת אותו',
     loadError: 'לא הצלחנו לטעון את הלילות.',
     deleteError: 'המחיקה נכשלה. נסי שוב.',
     retry: 'לחצי לנסות שוב.',

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import GlassCard from './GlassCard';
+import InfoTip from './InfoTip';
 import { formatDuration } from '../utils/sleepMath';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
@@ -20,7 +21,12 @@ export default function SleepStages({ stages, compact = false }) {
 
   return (
     <Wrapper style={compact ? styles.wrapCompact : styles.wrap}>
-      {compact ? null : <Text style={styles.title}>{t('stages.title')}</Text>}
+      {compact ? null : (
+        <View style={styles.top}>
+          <Text style={styles.title}>{t('stages.title')}</Text>
+          <InfoTip text={t('stages.measured')} />
+        </View>
+      )}
       <View style={[styles.bar, compact && styles.barCompact]}>
         {STAGES.map(({ key, color }) =>
           stages[key] > 0 ? <View key={key} style={{ flex: stages[key], backgroundColor: color }} /> : null
@@ -36,7 +42,6 @@ export default function SleepStages({ stages, compact = false }) {
           </View>
         ))}
       </View>
-      {compact ? null : <Text style={styles.note}>{t('stages.measured')}</Text>}
     </Wrapper>
   );
 }
@@ -44,6 +49,7 @@ export default function SleepStages({ stages, compact = false }) {
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
   wrapCompact: { gap: 6, marginTop: spacing.xs },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   bar: { flexDirection: 'row', height: 10, borderRadius: radius.pill, overflow: 'hidden', gap: 3 },
   barCompact: { height: 6, borderRadius: 3 },
@@ -52,5 +58,4 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   label: { color: colors.textMuted, fontSize: fontSizes.small },
   value: { color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  note: { color: colors.textFaint, fontSize: fontSizes.caption },
 });

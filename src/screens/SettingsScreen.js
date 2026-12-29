@@ -5,6 +5,7 @@ import Text from '../components/AppText';
 import Appear from '../components/Appear';
 import PressableScale from '../components/PressableScale';
 import GlassCard from '../components/GlassCard';
+import InfoTip from '../components/InfoTip';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
 import { useGoal } from '../context/GoalContext';
@@ -93,9 +94,9 @@ function GoalRow() {
   const { goal, changeGoal } = useGoal();
   return (
     <View style={styles.row}>
-      <View style={styles.rowBox}>
+      <View style={styles.goalTitle}>
         <Text style={styles.rowText}>{t('settings.goalPerNight')}</Text>
-        <Text style={styles.hint}>{t('settings.goalHint')}</Text>
+        <InfoTip text={t('settings.goalHint')} />
       </View>
       <GoalButton icon="remove" label={t('settings.goalLess', { m: GOAL_STEP })} disabled={goal <= MIN_GOAL} onPress={() => changeGoal(goal - GOAL_STEP)} />
       <Text style={styles.goal}>{formatDuration(goal)}</Text>
@@ -183,6 +184,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: spacing.md },
   rowText: { color: colors.text, fontSize: fontSizes.lead, flexShrink: 1 },
   rowBox: { flex: 1, gap: 2, paddingVertical: spacing.sm },
+  goalTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: { color: colors.textMuted, fontSize: fontSizes.small },
   error: { color: colors.warning, fontSize: fontSizes.small },
   switch: { alignSelf: 'center' }, // on iPhone a Switch sticks to the top of its row by itself
