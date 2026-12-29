@@ -7,6 +7,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth } from '../firebase';
+import { deleteAccount as deleteAccountOf } from '../services/accountService';
 
 // 1. יוצרים "ערוץ" ריק. הערך שלו ייקבע ב-Provider
 const AuthContext = createContext(null);
@@ -45,7 +46,12 @@ export function AuthProvider({ children }) {
     return signOut(auth);
   }
 
-  const value = { user, initializing, login, register, resetPassword, logout };
+  // Deletes the nights and the account. Then onAuthStateChanged logs out, like the others
+  function deleteAccount(password) {
+    return deleteAccountOf(auth.currentUser, password);
+  }
+
+  const value = { user, initializing, login, register, resetPassword, logout, deleteAccount };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

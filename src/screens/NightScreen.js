@@ -8,12 +8,12 @@ import GlassCard from '../components/GlassCard';
 import PressableScale from '../components/PressableScale';
 import ScreenHeader from '../components/ScreenHeader';
 import SleepRing from '../components/SleepRing';
+import QualityBattery from '../components/QualityBattery';
 import SleepStages from '../components/SleepStages';
 import StatTile from '../components/StatTile';
 import { useAuth } from '../context/AuthContext';
 import { useGoal } from '../context/GoalContext';
 import { deleteNight, getNights } from '../services/sleepService';
-import { qualityFace, qualityLabel } from '../data/quality';
 import { tagLabel } from '../data/tags';
 import { changeText } from '../utils/changeText';
 import { addDays, dayOfWeek } from '../utils/dateMath';
@@ -136,7 +136,7 @@ export default function NightScreen() {
         <GlassCard style={styles.hero}>
           <SleepRing minutes={minutes} />
           <View style={styles.heroSide}>
-            <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
+            <QualityBattery value={night.quality} large />
             <Text style={styles.goal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
             {changeMinutes !== null ? (
               <Text style={styles.change}>
@@ -216,7 +216,6 @@ const styles = StyleSheet.create({
   message: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, textAlign: 'center', marginTop: 40 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderRadius: radius.large },
   heroSide: { flex: 1, gap: 6 },
-  quality: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   goal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
   change: { color: colors.textMuted, fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
   row: { flexDirection: 'row', gap: 10 },

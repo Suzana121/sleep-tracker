@@ -49,9 +49,20 @@ export const colors = {
   tagSport: '#7ff0c4',
   tagAlcohol: '#f7a8c8',
   tagHeavyMeal: '#f6dfa8',
+  tagStress: '#ff9f9f',
+  tagNap: '#ffd08a',
+  tagWindDown: '#c9b8ff',
+  tagUnwell: '#8fdcec',
   sun: '#f6dfa8',
   highlightCard: 'rgba(124, 92, 255, 0.24)', // the one card that stands out on Insights
   highlightBorder: 'rgba(169, 152, 255, 0.5)',
+
+  // The battery that shows how rested you woke up, from exhausted (coral) through the app's lavender to wide awake (mint)
+  quality1: '#ff9a8a',
+  quality2: '#f7a8c8',
+  quality3: '#c9b8ff',
+  quality4: '#a9c4ff',
+  quality5: '#7ff0c4',
 
   // Sleep stages (REM uses primary)
   deepSleep: '#6b55ff',

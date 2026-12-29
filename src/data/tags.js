@@ -9,6 +9,10 @@ export const TAGS = [
   { id: 'sport', icon: 'barbell-outline', color: colors.tagSport },
   { id: 'alcohol', icon: 'wine-outline', color: colors.tagAlcohol },
   { id: 'heavyMeal', icon: 'restaurant-outline', color: colors.tagHeavyMeal },
+  { id: 'stress', icon: 'flash-outline', color: colors.tagStress },
+  { id: 'nap', icon: 'partly-sunny-outline', color: colors.tagNap },
+  { id: 'windDown', icon: 'book-outline', color: colors.tagWindDown },
+  { id: 'unwell', icon: 'medkit-outline', color: colors.tagUnwell },
 ];
 
 export const findTag = (id) => TAGS.find((tag) => tag.id === id);

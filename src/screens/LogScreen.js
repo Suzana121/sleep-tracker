@@ -179,8 +179,8 @@ export default function LogScreen({ sheet = false }) {
     }
   }
 
-  function changeQuality(level) {
-    setQuality(level);
+  function changeQuality(next) {
+    setQuality(next);
     setSaved(false);
   }
 
@@ -264,7 +264,7 @@ export default function LogScreen({ sheet = false }) {
 
       <Appear index={3} style={styles.group}>
         <Text style={styles.section}>{t('log.howDidYouSleep')}</Text>
-        <QualityPicker value={quality} onChange={changeQuality} />
+        <QualityPicker value={quality} onChange={changeQuality} label={t('log.howDidYouSleep')} />
       </Appear>
 
       <Appear index={4} style={styles.group}>
