@@ -45,5 +45,8 @@ coverage/
 /ios
 /android
 
+# copies of the project that Claude Code works in. EAS Build reads this file to know what not to upload
+.claude/worktrees/
+
 # Screenshots for the website (not part of the app)
 screenshots/
