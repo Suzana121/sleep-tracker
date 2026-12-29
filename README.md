@@ -70,6 +70,19 @@ You need:
 
 Expo Go can't read Apple Health or Health Connect. For that, install a full build on a connected phone with `npx expo run:ios --device` (needs a Mac with Xcode) or `npx expo run:android --device` (needs Android Studio, and Android 8 or newer).
 
+### Share a test version for Android
+
+[EAS Build](https://docs.expo.dev/build/introduction/) builds an APK in the cloud and gives a link that installs it on any phone with Android 8 or newer. It needs a free Expo account. In a fork, first delete `owner` and `extra.eas.projectId` from `app.json` if they are there.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init                                          # once: links the project and saves its ID in app.json
+npx eas-cli@latest env:push preview --path .env.local            # once: copies the Firebase values to EAS
+npx eas-cli@latest build --platform android --profile preview
+```
+
+`.env.local` itself is not uploaded with the code, so after changing a value run `env:push` again and make a new build.
+
 ## Tests
 
 ```bash
