@@ -95,7 +95,6 @@ export default {
     light: 'Light',
     measured: 'Measured by your watch or phone',
   },
-  quality: { 1: 'Exhausted', 2: 'Tired', 3: 'Okay', 4: 'Rested', 5: 'Wide awake' },
   log: {
     title: 'Log a night',
     bedTime: 'Went to bed',

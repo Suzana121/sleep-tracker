@@ -14,7 +14,7 @@ import StatTile from '../components/StatTile';
 import { useAuth } from '../context/AuthContext';
 import { useGoal } from '../context/GoalContext';
 import { deleteNight, getNights } from '../services/sleepService';
-import { qualityLabel } from '../data/quality';
+import { qualityPercent } from '../utils/quality';
 import { tagLabel } from '../data/tags';
 import { changeText } from '../utils/changeText';
 import { addDays, dayOfWeek } from '../utils/dateMath';
@@ -139,7 +139,7 @@ export default function NightScreen() {
           <View style={styles.heroSide}>
             <View style={styles.rating}>
               <QualityBattery value={night.quality} />
-              <Text style={styles.quality}>{qualityLabel(night.quality)}</Text>
+              <Text style={styles.quality}>{qualityPercent(night.quality)}%</Text>
             </View>
             <Text style={styles.goal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
             {changeMinutes !== null ? (
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderRadius: radius.large },
   heroSide: { flex: 1, gap: 6 },
   rating: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  quality: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500', flexShrink: 1 }, // wraps on a narrow phone
+  quality: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   goal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
   change: { color: colors.textMuted, fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
   row: { flexDirection: 'row', gap: 10 },

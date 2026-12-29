@@ -7,8 +7,8 @@ import { nightDuration } from './stats';
 
 // A comparison needs at least this many nights on each side, or one odd night decides everything
 export const MIN_NIGHTS = 3;
-const GOOD_QUALITY = 4; // 'Rested' or 'Wide awake'
-// Quality goes from 1 to 5. A difference smaller than half a level is shown as "about the same"
+const GOOD_QUALITY = 4; // a battery of 80% or more
+// Quality goes up to 5. A difference smaller than half a point (10%) is shown as "about the same"
 const SMALL_DIFFERENCE = 0.5;
 
 const average = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;

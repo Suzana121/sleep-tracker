@@ -6,7 +6,7 @@ import { colors, fontSizes, spacing } from '../theme';
 // A small glass tile: a label on top and a thin number under it.
 // הקומפוננטה מקבלת אובייקט props, ואנחנו "מפרקים" אותו ישר בסוגריים (destructuring)
 // ל-unit ול-accent יש ערכי ברירת מחדל, למקרה שההורה לא מעביר אותם
-export default function StatTile({ label, value, unit = '', accent = colors.text, hint = '' }) {
+export default function StatTile({ label, value, unit = '', accent = colors.text, hint = '', children }) {
   return (
     <GlassCard style={styles.tile}>
       <Text style={styles.label}>{label}</Text>
@@ -16,6 +16,7 @@ export default function StatTile({ label, value, unit = '', accent = colors.text
         {unit ? <Text style={styles.unit}> {unit}</Text> : null}
       </Text>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {children}
     </GlassCard>
   );
 }

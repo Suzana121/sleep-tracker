@@ -2,7 +2,7 @@
 import { formatDuration, formatTime, sleepDuration } from '../utils/sleepMath';
 import { formatNightDate } from '../utils/dates';
 import { tagLabel } from '../data/tags';
-import { qualityLabel } from '../data/quality';
+import { qualityPercent } from '../utils/quality';
 import { t } from '../i18n';
 import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
@@ -21,7 +21,7 @@ export default function SleepCard({ night, onPress, onLongPress }) {
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
         <View style={styles.rating}>
           <QualityBattery value={night.quality} />
-          <Text style={styles.quality}>{qualityLabel(night.quality)}</Text>
+          <Text style={styles.quality}>{qualityPercent(night.quality)}%</Text>
         </View>
       </View>
 
