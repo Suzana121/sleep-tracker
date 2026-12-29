@@ -79,3 +79,9 @@ export async function turnOffReminder(minutes) {
   await Notifications.cancelScheduledNotificationAsync(NOTIFICATION_ID);
   await saveReminder({ enabled: false, minutes });
 }
+
+// Turn it off and forget the time too, when the account is deleted
+export async function clearReminder() {
+  await Notifications.cancelScheduledNotificationAsync(NOTIFICATION_ID);
+  await AsyncStorage.removeItem(STORAGE_KEY);
+}

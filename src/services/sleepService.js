@@ -3,12 +3,14 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  getDocsFromServer,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
@@ -55,4 +57,17 @@ export async function updateNight(uid, nightId, changes) {
 // Delete
 export async function deleteNight(uid, nightId) {
   await deleteDoc(nightDoc(uid, nightId));
+}
+
+const BATCH_SIZE = 500;
+
+// Delete every night, when the account is deleted. FromServer: without a connection, getDocs would
+// answer with an empty list, and it would look as if there was nothing to delete
+export async function deleteAllNights(uid) {
+  const { docs } = await getDocsFromServer(nightsCollection(uid));
+  for (let i = 0; i < docs.length; i += BATCH_SIZE) {
+    const batch = writeBatch(db);
+    docs.slice(i, i + BATCH_SIZE).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
 }

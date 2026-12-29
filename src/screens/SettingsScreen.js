@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
@@ -129,6 +130,10 @@ export default function SettingsScreen() {
           <View style={styles.line} />
           <Pressable style={styles.row} onPress={confirmLogout} accessibilityRole="button">
             <Text style={[styles.rowText, styles.logout]}>{t('dashboard.logout')}</Text>
+          </Pressable>
+          <View style={styles.line} />
+          <Pressable style={styles.row} onPress={() => router.push('/delete-account')} accessibilityRole="button">
+            <Text style={[styles.rowText, styles.logout]}>{t('deleteAccount.title')}</Text>
           </Pressable>
         </GlassCard>
       </Appear>
