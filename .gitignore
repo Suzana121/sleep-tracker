@@ -48,5 +48,8 @@ coverage/
 # copies of the project that Claude Code works in. EAS Build reads this file to know what not to upload
 .claude/worktrees/
 
+# research notes, only on this computer and not part of the app
+research_notes/
+
 # Screenshots for the website (not part of the app)
 screenshots/
