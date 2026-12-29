@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
 import Animated from 'react-native-reanimated';
@@ -7,9 +7,8 @@ import { enter, leave, reflow } from '../motion';
 import { router, useFocusEffect } from 'expo-router';
 import QualityBattery from '../components/QualityBattery';
 import SleepCard from '../components/SleepCard';
-import { deleteNight, getNights } from '../services/sleepService';
+import { getNights } from '../services/sleepService';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
-import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
 import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { t } from '../i18n';
@@ -53,24 +52,6 @@ export default function HistoryScreen() {
     setRefreshing(false);
   }
 
-  function confirmDelete(night) {
-    Alert.alert(t('history.deleteConfirm'), formatNightDate(night.date), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.delete'), style: 'destructive', onPress: () => removeNight(night.id) },
-    ]);
-  }
-
-  async function removeNight(nightId) {
-    try {
-      await deleteNight(user.uid, nightId);
-      // מעדכנים את הרשימה במקום, בלי לטעון הכל מחדש מהשרת
-      setNights((current) => current.filter((n) => n.id !== nightId));
-    } catch (e) {
-      console.log('Delete error:', e);
-      setError(t('history.deleteError'));
-    }
-  }
-
   // ערכים נגזרים
   const total = nights.reduce((sum, n) => sum + sleepDuration(n.bedMin, n.wakeMin), 0);
   const average = nights.length > 0 ? Math.round(total / nights.length) : 0;
@@ -95,7 +76,6 @@ export default function HistoryScreen() {
           <SleepCard
             night={item}
             onPress={() => router.push({ pathname: '/night/[id]', params: { id: item.id, date: item.date } })}
-            onLongPress={() => confirmDelete(item)}
           />
         </Animated.View>
       )}
@@ -117,7 +97,6 @@ export default function HistoryScreen() {
               <QualityBattery value={qualityTotal / nights.length} />
             </View>
           ) : null}
-          <Text style={styles.hint}>{t('history.hint')}</Text>
           {error ? (
             <Pressable onPress={handleRefresh}>
               <Text style={styles.error}>{error} {t('history.retry')}</Text>
@@ -139,7 +118,6 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700' },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge },
   average: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  hint: { color: colors.textFaint, fontSize: fontSizes.small },
   error: { color: colors.warning, fontSize: fontSizes.body, marginTop: 6 },
   empty: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, textAlign: 'center', marginTop: 40 },
 });

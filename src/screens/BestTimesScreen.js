@@ -6,6 +6,7 @@ import Appear from '../components/Appear';
 import PressableScale from '../components/PressableScale';
 import { transition } from '../motion';
 import GlassCard from '../components/GlassCard';
+import InfoTip from '../components/InfoTip';
 import ScreenHeader from '../components/ScreenHeader';
 import { useGoal } from '../context/GoalContext';
 import { bedtimesFor, FALL_ASLEEP, wakeTimesFor } from '../utils/bedtimePlan';
@@ -77,7 +78,10 @@ export default function BestTimesScreen() {
         </View>
       </GlassCard>
 
-      <Text style={styles.section}>{t(mode === 'wake' ? 'bestTimes.goToBedAt' : 'bestTimes.setAlarmFor')}</Text>
+      <View style={styles.sectionRow}>
+        <Text style={styles.section}>{t(mode === 'wake' ? 'bestTimes.goToBedAt' : 'bestTimes.setAlarmFor')}</Text>
+        <InfoTip text={t('bestTimes.note', { m: FALL_ASLEEP })} />
+      </View>
       {/* key with the mode: switching it brings in the new list softly. − / + only change the hours */}
       {options.map((option, i) => (
         <Appear key={`${mode}-${option.sleep}`} index={i + 1}>
@@ -92,8 +96,6 @@ export default function BestTimesScreen() {
           </GlassCard>
         </Appear>
       ))}
-
-      <Text style={styles.note}>{t('bestTimes.note', { m: FALL_ASLEEP })}</Text>
     </ScrollView>
   );
 }
@@ -127,12 +129,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.sm },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', flexShrink: 1 },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   optionTime: { color: colors.textMuted, fontSize: 32, fontWeight: '300', fontVariant: ['tabular-nums'] },
   optionTimeOn: { color: colors.text },
   optionSide: { flex: 1, gap: 2 },
   optionText: { color: colors.textMuted, fontSize: fontSizes.body },
   goal: { color: colors.success, fontSize: fontSizes.small, fontWeight: '500' },
-  note: { color: colors.textFaint, fontSize: fontSizes.caption, lineHeight: 18 },
 });

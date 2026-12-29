@@ -10,12 +10,12 @@ import QualityBattery from './QualityBattery';
 import SleepStages from './SleepStages';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
-export default function SleepCard({ night, onPress, onLongPress }) {
+export default function SleepCard({ night, onPress }) {
   const duration = sleepDuration(night.bedMin, night.wakeMin);
   const isShort = duration < 6 * 60;
 
   return (
-    <PressableScale style={styles.card} onPress={onPress} onLongPress={onLongPress} accessibilityRole="button">
+    <PressableScale style={styles.card} onPress={onPress} accessibilityRole="button">
       <View style={styles.top}>
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
         <QualityBattery value={night.quality} />

@@ -7,6 +7,7 @@ import PressableScale from '../components/PressableScale';
 import { Ionicons } from '@expo/vector-icons';
 import StatTile from '../components/StatTile';
 import GlassCard from '../components/GlassCard';
+import InfoTip from '../components/InfoTip';
 import MoonOrb from '../components/MoonOrb';
 import SleepRing from '../components/SleepRing';
 import WeekChart from '../components/WeekChart';
@@ -173,7 +174,7 @@ export default function DashboardScreen() {
       <Text style={styles.title}>{night.date === today ? t('dashboard.title') : formatNightDate(night.date)}</Text>
       </Appear>
 
-      {/* The big card: a ring toward your goal, and how it compares to the night before. A tap edits the night */}
+      {/* The big card: a ring toward your goal, and under it how it compares to the night before. A tap edits the night */}
       <Appear index={1}>
         <PressableScale
           onPress={() => openLog(night.date)}
@@ -182,7 +183,7 @@ export default function DashboardScreen() {
         >
           <GlassCard style={styles.hero}>
             <SleepRing minutes={minutes} />
-            <View style={styles.heroSide}>
+            <View style={styles.heroTexts}>
               <Text style={styles.heroLabel}>{t('dashboard.timeInBed')}</Text>
               <Text style={styles.heroGoal}>{t('dashboard.ofGoal', { percent: goalPercent(minutes, goal), goal: formatGoal(goal) })}</Text>
               {changeMinutes !== null ? (
@@ -214,7 +215,10 @@ export default function DashboardScreen() {
       <Appear index={4}>
         <GlassCard style={styles.week}>
           <View style={styles.weekHeader}>
-            <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
+            <View style={styles.weekTitle}>
+              <Text style={styles.section}>{t('dashboard.lastSevenDays')}</Text>
+              <InfoTip text={t('dashboard.weekHint')} />
+            </View>
             <Text style={styles.weekAvg}>
               {weekAverage === null
                 ? ''
@@ -222,7 +226,6 @@ export default function DashboardScreen() {
             </Text>
           </View>
           <WeekChart days={week} selectedDate={night.date} onPressDay={pressDay} />
-          <Text style={styles.weekHint}>{t('dashboard.weekHint')}</Text>
           <PressableScale style={styles.allHistory} onPress={() => router.navigate('/history')} accessibilityRole="button">
             <Text style={styles.allHistoryText}>{t('dashboard.allHistory')}</Text>
             <Ionicons name={isRTL() ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.primary} />
@@ -264,7 +267,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', letterSpacing: -0.4, marginTop: -spacing.sm },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderRadius: radius.large },
+  hero: { alignItems: 'center', gap: spacing.md, borderRadius: radius.large },
   heroEdit: { position: 'absolute', top: spacing.lg, end: spacing.lg }, // in the corner, so it takes no room from the text
   ask: { marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   askTitle: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', flexShrink: 1 },
@@ -275,17 +278,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
   },
-  heroSide: { flex: 1, gap: 6 },
-  heroLabel: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
-  heroGoal: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 18 },
+  heroTexts: { alignItems: 'center', gap: spacing.xs },
+  heroLabel: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', textAlign: 'center' },
+  heroGoal: { color: colors.textMuted, fontSize: fontSizes.body, fontWeight: '500', lineHeight: 20, textAlign: 'center' },
   // The same color for more and for less: it's information, not a grade
-  heroChange: { color: colors.textMuted, fontSize: fontSizes.small, fontWeight: '500', lineHeight: 18 },
+  heroChange: { color: colors.textMuted, fontSize: fontSizes.body, fontWeight: '500', lineHeight: 20, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 10 },
   week: { gap: spacing.md },
   weekHeader: { gap: 2 },
+  weekTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   section: { color: colors.text, fontSize: fontSizes.lead, fontWeight: '500' },
   weekAvg: { color: colors.textMuted, fontSize: fontSizes.body },
-  weekHint: { color: colors.textFaint, fontSize: fontSizes.caption },
   allHistory: {
     flexDirection: 'row',
     alignItems: 'center',

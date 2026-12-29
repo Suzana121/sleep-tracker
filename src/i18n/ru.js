@@ -2,7 +2,7 @@
 // Where a number comes before a noun there are three forms: 1 ночь, 2 ночи, 5 ночей (see plural.js)
 export default {
   tabs: { dashboard: 'Главная', log: 'Запись', history: 'История', insights: 'Выводы' },
-  common: { back: 'Назад', cancel: 'Отмена', delete: 'Удалить', hoursInBed: 'ч в постели' },
+  common: { back: 'Назад', cancel: 'Отмена', delete: 'Удалить', info: 'Пояснение', hoursInBed: 'ч в постели' },
   days: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
   // "Ночь со вторника на среду": the day changes its ending, and "с" becomes "со" before some days
   daysFrom: ['с воскресенья', 'с понедельника', 'со вторника', 'со среды', 'с четверга', 'с пятницы', 'с субботы'],
@@ -115,7 +115,6 @@ export default {
     pickDate: 'Выбрать дату',
     lastNight: 'Прошлая ночь',
     nightBetween: 'Ночь {{from}} на {{to}}',
-    alreadyLogged: 'Эта ночь уже записана. Можно изменить её и обновить.',
     update: 'Обновить ночь',
     loadError: 'Не удалось загрузить прошлые ночи. Сохранить всё равно можно.',
     calendarLegend: '• = ночь уже записана',
@@ -143,7 +142,6 @@ export default {
       many: '{{count}} ночей · в среднем {{average}} ч в постели',
     },
     averageQuality: 'Среднее качество',
-    hint: 'Нажми на ночь, чтобы увидеть подробности. Удерживай, чтобы удалить',
     loadError: 'Не удалось загрузить ночи.',
     deleteError: 'Не удалось удалить. Попробуй ещё раз.',
     retry: 'Нажми, чтобы попробовать снова.',

@@ -6,6 +6,7 @@ import Appear from '../components/Appear';
 import GlassCard from '../components/GlassCard';
 import GoodNightsCard from '../components/GoodNightsCard';
 import IconCircle from '../components/IconCircle';
+import InfoTip from '../components/InfoTip';
 import RegularityCard from '../components/RegularityCard';
 import TagInsightCard from '../components/TagInsightCard';
 import { useAuth } from '../context/AuthContext';
@@ -116,7 +117,12 @@ export default function InsightsScreen() {
               <GoodNightsCard result={good} />
             </Appear>
           ) : null}
-          {insights.length > 0 ? <Text style={styles.section}>{t('insights.tagsTitle')}</Text> : null}
+          {insights.length > 0 ? (
+            <View style={styles.sectionRow}>
+              <Text style={styles.section}>{t('insights.tagsTitle')}</Text>
+              <InfoTip text={t('insights.note')} />
+            </View>
+          ) : null}
           {insights.map((insight, i) => (
             <Appear key={insight.tag} index={i + 3}>
               <TagInsightCard insight={insight} />
@@ -125,7 +131,6 @@ export default function InsightsScreen() {
           <Appear index={insights.length + 3}>
             <RegularityCard regularity={regularity} />
           </Appear>
-          {insights.length > 0 ? <Text style={styles.note}>{t('insights.note')}</Text> : null}
         </>
       )}
     </ScrollView>
@@ -145,6 +150,6 @@ const styles = StyleSheet.create({
   topTitle: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '500' },
   topText: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 19 },
 
-  section: { color: colors.textMuted, fontSize: fontSizes.small, marginTop: spacing.xs },
-  note: { color: colors.textFaint, fontSize: fontSizes.caption },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
+  section: { color: colors.textMuted, fontSize: fontSizes.small },
 });

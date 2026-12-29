@@ -3,7 +3,7 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 export default {
   tabs: { dashboard: 'Dashboard', log: 'Log', history: 'History', insights: 'Insights' },
-  common: { back: 'Back', cancel: 'Cancel', delete: 'Delete', hoursInBed: 'hours in bed' },
+  common: { back: 'Back', cancel: 'Cancel', delete: 'Delete', info: 'Explanation', hoursInBed: 'hours in bed' },
   days,
   // The day names inside log.nightBetween. The same here, but Russian changes their endings
   daysFrom: days,
@@ -117,7 +117,6 @@ export default {
     pickDate: 'Pick a date',
     lastNight: 'Last night',
     nightBetween: 'The night of {{from}} to {{to}}',
-    alreadyLogged: 'You already logged this night. Change anything and update it.',
     update: 'Update night',
     loadError: "Couldn't load your past nights. You can still save.",
     calendarLegend: '• = night already logged',
@@ -141,7 +140,6 @@ export default {
     title: 'History',
     summary: '{{count}} nights · avg {{average}} hours in bed',
     averageQuality: 'Average quality',
-    hint: 'Tap a night for its details, long-press to delete it',
     loadError: "Couldn't load your nights.",
     deleteError: 'Delete failed. Please try again.',
     retry: 'Tap to try again.',

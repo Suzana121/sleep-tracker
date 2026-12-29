@@ -69,6 +69,7 @@ export default function LogScreen({ sheet = false }) {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false); // then it isn't known which nights are logged
 
   // החלונית נפתחת על תאריך מסוים: /log-night?date=2026-12-20
   const params = useLocalSearchParams();
@@ -82,8 +83,6 @@ export default function LogScreen({ sheet = false }) {
     };
   }, []);
 
-  // ref ולא state: זוכר אם כבר מילאנו את הטופס, בלי לגרום לרינדור נוסף
-  const hasLoaded = useRef(false);
   const known = useRef({}); // the saved nights as this screen last saw them, by date
 
   // ערכים נגזרים
@@ -111,22 +110,19 @@ export default function LogScreen({ sheet = false }) {
           if (!active) return;
           const byDate = indexByDate(nights);
           setNightsByDate(byDate);
-          // רק בפעם הראשונה ממלאים את הטופס (עד אז מוצג ספינר, אז התאריך עדיין היום).
-          // אחר כך לא דורסים מה שהמשתמשת באמצע לשנות
-          if (!hasLoaded.current) {
-            hasLoaded.current = true;
-            fillForm(byDate[todayString()]);
-          } else {
-            // The night on the screen was saved somewhere else (the tab stays open under the sheet):
-            // show the new details, or saving here would bring the old ones back
-            const night = byDate[shownDate.current];
-            if (night && details(night) !== details(known.current[shownDate.current])) fillForm(night);
-          }
+          setLoadFailed(false);
+          // Fill the form only if the night on the screen isn't the one this screen knows: on the first load,
+          // or when it was saved somewhere else (the tab stays open under the sheet). Otherwise saving here
+          // would bring the old details back. By the date on the screen and not by today: after a failed load
+          // she may already be on another night. A night that isn't logged keeps what she is changing
+          const night = byDate[shownDate.current];
+          if (night && details(night) !== details(known.current[shownDate.current])) fillForm(night);
+          if (!night) setSaved(false); // deleted in the meantime: it can be saved again
           known.current = byDate;
         })
         .catch((e) => {
           console.log('Load error:', e);
-          if (active) setError(t('log.loadError'));
+          if (active) setLoadFailed(true);
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -197,7 +193,7 @@ export default function LogScreen({ sheet = false }) {
       await saveNight(user.uid, night);
       setNightsByDate((current) => ({ ...current, [date]: { id: date, ...night } }));
       known.current = { ...known.current, [date]: night };
-      setSaved(true);
+      if (shownDate.current === date) setSaved(true); // not if she moved to another night while it was saving
       // If she already closed the sheet while it was saving, closing again would close the screen under it
       if (sheet && mounted.current) closeSheet();
     } catch (e) {
@@ -243,7 +239,6 @@ export default function LogScreen({ sheet = false }) {
           onOpenCalendar={() => setCalendarOpen(true)}
         />
       </Appear>
-      {existing && !saved ? <Appear><Text style={styles.note}>{t('log.alreadyLogged')}</Text></Appear> : null}
 
       {healthConnected ? (
         <PressableScale style={styles.import} onPress={importNight} disabled={importing} accessibilityRole="button">
@@ -258,7 +253,7 @@ export default function LogScreen({ sheet = false }) {
       {healthConnected && importNote ? <Appear key={importNote}><Text style={styles.note}>{importNote}</Text></Appear> : null}
 
       <Appear index={2}>
-        <SleepClock bedMin={bedMin} wakeMin={wakeMin} onChange={changeTimes} />
+        <SleepClock bedMin={bedMin} wakeMin={wakeMin} logged={existing ? true : loadFailed ? null : false} onChange={changeTimes} />
       </Appear>
 
       {duration < 6 * 60 ? (
@@ -293,7 +288,7 @@ export default function LogScreen({ sheet = false }) {
         </PressableScale>
       </Appear>
 
-      {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
+      {error || loadFailed ? <Appear><Text style={styles.error}>{error ?? t('log.loadError')}</Text></Appear> : null}
 
       <CalendarModal
         visible={calendarOpen}

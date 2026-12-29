@@ -131,7 +131,9 @@ function EndIcon({ minutes, icon, label, active, onStep }) {
   );
 }
 
-export default function SleepClock({ bedMin, wakeMin, onChange }) {
+// logged: whether this night is already saved. Until then the clock is gray.
+// null = the nights didn't load, so it isn't known: gray too, but it doesn't say "not logged"
+export default function SleepClock({ bedMin, wakeMin, logged, onChange }) {
   const duration = sleepDuration(bedMin, wakeMin);
   const [dragging, setDragging] = useState(null);
   // הגרירה הנוכחית. ref: משתנה בכל תזוזה של האצבע, בלי רינדור
@@ -173,6 +175,9 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
     },
   });
 
+  const arc = logged ? colors.clockArc : colors.clockArcGray;
+  const arcActive = logged ? colors.clockArcActive : colors.clockArcGrayActive;
+
   // אותו חלק של הקשת, בלי הקצוות: הקו המנוקד עובר רק בין האייקונים
   const inset = ((STROKE / 2 + 6) / (2 * Math.PI * RADIUS)) * DAY;
 
@@ -184,7 +189,7 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
             <ClockFace />
             <Path
               d={arcPath(bedMin, wakeMin)}
-              stroke={dragging === BLOCK ? colors.clockArcActive : colors.clockArc}
+              stroke={dragging === BLOCK ? arcActive : arc}
               strokeWidth={STROKE}
               strokeLinecap="round"
               fill="none"
@@ -192,7 +197,7 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
             {duration > inset * 2 ? (
               <Path
                 d={arcPath(bedMin + inset, wakeMin - inset)}
-                stroke={colors.clockArcEdge}
+                stroke={logged ? colors.clockArcEdge : colors.textMuted}
                 strokeWidth={2}
                 strokeDasharray="0.1 7"
                 strokeLinecap="round"
@@ -203,11 +208,11 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
 
           <View style={styles.center} pointerEvents="none">
             <View style={styles.timeRow}>
-              <Text style={styles.time}>{formatTime(bedMin)}</Text>
+              <Text style={[styles.time, !logged && styles.gray]}>{formatTime(bedMin)}</Text>
               <Ionicons name="bed" size={20} color={colors.textMuted} />
             </View>
             <View style={styles.timeRow}>
-              <Text style={styles.time}>{formatTime(wakeMin)}</Text>
+              <Text style={[styles.time, !logged && styles.gray]}>{formatTime(wakeMin)}</Text>
               <Ionicons name="alarm" size={20} color={colors.textMuted} />
             </View>
           </View>
@@ -229,8 +234,12 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
         </View>
       </GestureDetector>
 
-      <Text style={styles.summary}>
-        {t('log.timeInBed')} <Text style={styles.summaryValue}>{durationText(duration)}</Text>
+      {/* A screen reader can't see the gray, so it says that the night isn't logged */}
+      <Text
+        style={[styles.summary, !logged && styles.gray]}
+        accessibilityLabel={`${t('log.timeInBed')} ${durationText(duration)}${logged !== false ? '' : `, ${t('dashboard.notLogged')}`}`}
+      >
+        {t('log.timeInBed')} <Text style={[styles.summaryValue, !logged && styles.gray]}>{durationText(duration)}</Text>
       </Text>
     </View>
   );
@@ -259,4 +268,5 @@ const styles = StyleSheet.create({
   endActive: { backgroundColor: colors.whiteFaint, transform: [{ scale: 1.1 }] },
   summary: { color: colors.primary, fontSize: 18, textAlign: 'center' },
   summaryValue: { color: colors.primary, fontSize: 22, fontWeight: '300', fontVariant: ['tabular-nums'] },
+  gray: { color: colors.textMuted },
 });

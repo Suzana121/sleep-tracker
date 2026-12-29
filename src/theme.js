@@ -73,6 +73,8 @@ export const colors = {
   clockTick: 'rgba(255, 255, 255, 0.2)', // the small ticks between the hours
   clockArc: '#8f7bff',
   clockArcActive: '#a998ff', // while the whole arc is dragged
+  clockArcGray: '#6b6878', // a night that isn't logged yet
+  clockArcGrayActive: '#7d7a8b',
   clockArcEdge: '#ffffff',
   white: '#ffffff', // the bed and alarm icons on the arc
   whiteFaint: '#ffffff33', // behind a handle while it is dragged
