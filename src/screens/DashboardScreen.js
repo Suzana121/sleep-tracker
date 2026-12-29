@@ -19,7 +19,7 @@ import { useGoal } from '../context/GoalContext';
 import { getNights } from '../services/sleepService';
 import { formatGoal, goalPercent } from '../utils/goal';
 import { formatDuration, formatTime } from '../utils/sleepMath';
-import { qualityLabel } from '../data/quality';
+import QualityBattery from '../components/QualityBattery';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { changeText } from '../utils/changeText';
@@ -197,7 +197,9 @@ export default function DashboardScreen() {
       </Appear>
 
       <Appear index={2} style={styles.row}>
-        <StatTile label={t('dashboard.quality')} value={qualityLabel(night.quality)} />
+        <StatTile label={t('dashboard.quality')}>
+          <QualityBattery value={night.quality} large />
+        </StatTile>
         <StatTile label={t('dashboard.bedTime')} value={formatTime(night.bedMin)} />
         <StatTile label={t('dashboard.wakeTime')} value={formatTime(night.wakeMin)} />
       </Appear>

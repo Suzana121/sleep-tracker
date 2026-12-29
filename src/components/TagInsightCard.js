@@ -3,19 +3,18 @@ import Text from './AppText';
 import GlassCard from './GlassCard';
 import IconCircle from './IconCircle';
 import { findTag, tagLabel } from '../data/tags';
-import { qualityLabel } from '../data/quality';
+import { qualityPercent } from '../utils/quality';
 import { t } from '../i18n';
 import { colors, fontSizes, radius, spacing } from '../theme';
 
-// 'With   ▬▬▬▬▬▬──   Rested'
+// 'With   ▬▬▬▬▬▬──'
 function QualityBar({ label, quality, color }) {
   return (
-    <View style={styles.barRow}>
+    <View style={styles.barRow} accessible accessibilityLabel={`${label} ${qualityPercent(quality)}%`}>
       <Text style={styles.barLabel}>{label}</Text>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${(quality / 5) * 100}%`, backgroundColor: color }]} />
+        <View style={[styles.fill, { width: `${qualityPercent(quality)}%`, backgroundColor: color }]} />
       </View>
-      <Text style={styles.barValue}>{qualityLabel(quality)}</Text>
     </View>
   );
 }
@@ -56,5 +55,4 @@ const styles = StyleSheet.create({
   barLabel: { color: colors.textMuted, fontSize: fontSizes.caption, width: 48 },
   track: { flex: 1, height: 5, borderRadius: radius.pill, backgroundColor: colors.cardRaised, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
-  barValue: { color: colors.textMuted, fontSize: fontSizes.caption, width: 84 },
 });

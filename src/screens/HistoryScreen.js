@@ -5,10 +5,10 @@ import Appear from '../components/Appear';
 import Animated from 'react-native-reanimated';
 import { enter, leave, reflow } from '../motion';
 import { router, useFocusEffect } from 'expo-router';
+import QualityBattery from '../components/QualityBattery';
 import SleepCard from '../components/SleepCard';
 import { deleteNight, getNights } from '../services/sleepService';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
-import { qualityFace } from '../data/quality';
 import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
 import { useTabBarLayout } from '../hooks/useTabBarLayout';
@@ -75,8 +75,6 @@ export default function HistoryScreen() {
   const total = nights.reduce((sum, n) => sum + sleepDuration(n.bedMin, n.wakeMin), 0);
   const average = nights.length > 0 ? Math.round(total / nights.length) : 0;
   const qualityTotal = nights.reduce((sum, n) => sum + n.quality, 0);
-  // הממוצע מוצג כפרצוף הקרוב אליו
-  const qualityAverage = nights.length > 0 ? qualityFace(qualityTotal / nights.length) : '–';
 
   if (loading) {
     return (
@@ -111,9 +109,14 @@ export default function HistoryScreen() {
             {t('history.summary', {
               count: nights.length,
               average: formatDuration(average),
-              quality: qualityAverage,
             })}
           </Text>
+          {nights.length > 0 ? (
+            <View style={styles.average}>
+              <Text style={styles.sub}>{t('history.averageQuality')}</Text>
+              <QualityBattery value={qualityTotal / nights.length} />
+            </View>
+          ) : null}
           <Text style={styles.hint}>{t('history.hint')}</Text>
           {error ? (
             <Pressable onPress={handleRefresh}>
@@ -135,6 +138,7 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.sm, gap: spacing.xs },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700' },
   sub: { color: colors.textMuted, fontSize: fontSizes.bodyLarge },
+  average: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: { color: colors.textFaint, fontSize: fontSizes.small },
   error: { color: colors.warning, fontSize: fontSizes.body, marginTop: 6 },
   empty: { color: colors.textMuted, fontSize: fontSizes.bodyLarge, textAlign: 'center', marginTop: 40 },

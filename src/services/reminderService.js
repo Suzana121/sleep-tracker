@@ -38,10 +38,12 @@ async function saveReminder(settings) {
 // On Android 13+ the permission prompt only appears once a channel exists, so the channel comes first
 async function ensurePermission() {
   if (Platform.OS === 'android') {
+    // Creating the channel fails in Expo Go. The reminder still works without it: the library shows it in a
+    // general channel of its own. In a build of our own the channel is created as usual
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: t('reminder.channelName'),
       importance: AndroidImportance.HIGH,
-    });
+    }).catch((e) => console.log('Reminder channel error:', e));
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;

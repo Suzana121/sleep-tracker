@@ -2,11 +2,11 @@
 import { formatDuration, formatTime, sleepDuration } from '../utils/sleepMath';
 import { formatNightDate } from '../utils/dates';
 import { tagLabel } from '../data/tags';
-import { qualityFace, qualityLabel } from '../data/quality';
 import { t } from '../i18n';
 import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
 import PressableScale from './PressableScale';
+import QualityBattery from './QualityBattery';
 import SleepStages from './SleepStages';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
@@ -18,7 +18,7 @@ export default function SleepCard({ night, onPress, onLongPress }) {
     <PressableScale style={styles.card} onPress={onPress} onLongPress={onLongPress} accessibilityRole="button">
       <View style={styles.top}>
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
-        <Text style={styles.quality}>{qualityFace(night.quality)} {qualityLabel(night.quality)}</Text>
+        <QualityBattery value={night.quality} />
       </View>
 
       <Text style={[styles.duration, isShort && styles.short]}>
@@ -44,9 +44,8 @@ export default function SleepCard({ night, onPress, onLongPress }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: 6 },
-  top: { flexDirection: 'row', justifyContent: 'space-between' },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   date: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  quality: { color: colors.highlight, fontSize: fontSizes.body },
   duration: { color: colors.primary, fontSize: 26, fontWeight: '300' },
   short: { color: colors.warning },
   unit: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },
