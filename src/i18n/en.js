@@ -124,7 +124,8 @@ export default {
   health: {
     fill: 'Fill in from {{app}}',
     found: 'Filled in from {{app}}. Check it and save.',
-    notFound: 'No sleep found in {{app}} for this night. If you did record it, check that this app is allowed to read your sleep.',
+    notFound: 'No sleep in {{app}} ended on this date. Pick the date of the morning you woke up.',
+    checkAccess: 'If the date is right, check that this app is allowed to read your sleep.',
     error: "Couldn't read from {{app}}. Please try again.",
     connectTitle: 'Fill in your nights from {{app}}',
     connectText: 'If a watch or your phone tracks your sleep, one tap fills in the night. The app only reads your sleep and never changes anything.',

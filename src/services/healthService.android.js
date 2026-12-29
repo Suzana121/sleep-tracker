@@ -38,8 +38,9 @@ export async function connectHealth() {
 }
 
 export async function readSleep(from, to) {
-  // It can be taken back later in the phone's settings. Then it looks like there is no sleep, like on iPhone
-  if (!(await askPermission())) return [];
+  // The permission can be taken back later in the phone's settings. Then this throws with `denied`,
+  // so the message says that and not "no sleep found"
+  await connectHealth();
 
   const { records } = await healthConnect().readRecords('SleepSession', {
     timeRangeFilter: { operator: 'between', startTime: from.toISOString(), endTime: to.toISOString() },

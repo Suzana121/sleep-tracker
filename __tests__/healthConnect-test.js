@@ -29,9 +29,9 @@ test('connecting fails when it is refused, or without Health Connect', async () 
   await expect(connectHealth()).rejects.not.toHaveProperty('denied');
 });
 
-test('without permission there is no sleep, and nothing is read', async () => {
+test('without permission reading fails as denied, and nothing is read', async () => {
   requestPermission.mockResolvedValue([]);
-  expect(await readSleep(from, to)).toEqual([]);
+  await expect(readSleep(from, to)).rejects.toMatchObject({ denied: true });
   expect(readRecords).not.toHaveBeenCalled();
 });
 

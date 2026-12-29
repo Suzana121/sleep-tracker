@@ -170,10 +170,12 @@ export default function LogScreen({ sheet = false }) {
         setStages(found.stages);
         setSaved(false);
       }
-      setImportNote(t(found ? 'health.found' : 'health.notFound', { app: healthApp }));
+      // Apple doesn't tell the app if reading isn't allowed, so on iPhone the message mentions that too
+      const notFound = Platform.OS === 'ios' ? ['health.notFound', 'health.checkAccess'] : ['health.notFound'];
+      setImportNote((found ? ['health.found'] : notFound).map((key) => t(key, { app: healthApp })).join(' '));
     } catch (e) {
       console.log('Health import error:', e);
-      if (shownDate.current === date) setImportNote(t('health.error', { app: healthApp }));
+      if (shownDate.current === date) setImportNote(t(e.denied ? 'health.denied' : 'health.error', { app: healthApp }));
     } finally {
       setImporting(false);
     }
