@@ -27,11 +27,18 @@ export function HealthProvider({ children }) {
     await AsyncStorage.setItem(STORAGE_KEY, String(next)).catch((e) => console.log('Health setting save error:', e));
   }
 
+  // A new account is asked again, also on a phone where another account already chose
+  async function askAgain() {
+    setConnected(null);
+    await AsyncStorage.removeItem(STORAGE_KEY).catch((e) => console.log('Health setting clear error:', e));
+  }
+
   const value = {
     loading,
     connected: healthApp !== null && connected === true,
     needsChoice: healthApp !== null && connected === null,
     changeConnected,
+    askAgain,
   };
   return <HealthContext.Provider value={value}>{children}</HealthContext.Provider>;
 }

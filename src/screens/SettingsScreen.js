@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
 import PressableScale from '../components/PressableScale';
+import ConfirmModal from '../components/ConfirmModal';
 import GlassCard from '../components/GlassCard';
 import InfoTip from '../components/InfoTip';
 import ScreenHeader from '../components/ScreenHeader';
@@ -14,6 +15,8 @@ import { useHealth } from '../context/HealthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { healthApp } from '../services/healthService';
 import { GOAL_STEP, MAX_GOAL, MIN_GOAL } from '../utils/goal';
+import { cleanName, MAX_NAME } from '../utils/signUp';
+import { fontFor } from '../fonts';
 import { formatDuration } from '../utils/sleepMath';
 import { LANGUAGES, t } from '../i18n';
 import { colors, fontSizes, radius, spacing } from '../theme';
@@ -31,6 +34,58 @@ function LanguageRow({ label, selected, onPress }) {
       <Text style={[styles.rowText, selected && styles.rowTextOn]}>{label}</Text>
       {selected ? <Appear><Ionicons name="checkmark" size={20} color={colors.primary} /></Appear> : null}
     </Pressable>
+  );
+}
+
+// The name in the dashboard's greeting. "Save" shows up only after it was changed
+function NameRow() {
+  const { name, changeName } = useAuth();
+  const [text, setText] = useState(name);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const changed = cleanName(text) !== name;
+
+  async function save() {
+    if (!changed || saving) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await changeName(text);
+      setText(cleanName(text));
+    } catch (e) {
+      console.log('Name save error:', e.code);
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <View>
+      <View style={styles.row}>
+        <Text style={styles.rowText}>{t('settings.name')}</Text>
+        <TextInput
+          style={[styles.nameInput, { fontFamily: fontFor('400') }]} // TextInput isn't AppText, so it gets its font here
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={save}
+          editable={!saving}
+          maxLength={MAX_NAME}
+          returnKeyType="done"
+          autoComplete="given-name"
+          placeholder={t('settings.namePlaceholder')}
+          placeholderTextColor={colors.placeholder}
+          accessibilityLabel={t('settings.name')}
+        />
+        {saving ? <ActivityIndicator color={colors.primary} /> : null}
+        {changed && !saving ? (
+          <PressableScale style={styles.save} onPress={save} hitSlop={8} accessibilityRole="button">
+            <Text style={styles.saveText}>{t('settings.save')}</Text>
+          </PressableScale>
+        ) : null}
+      </View>
+      {failed ? <Text style={[styles.error, styles.nameError]}>{t('settings.nameError')}</Text> : null}
+    </View>
   );
 }
 
@@ -106,30 +161,32 @@ function GoalRow() {
   );
 }
 
-// Opened by the person icon on the dashboard
+// Opened by the top row of the dashboard, with the greeting
 export default function SettingsScreen() {
   const { user, logout } = useAuth();
   const { choice, changeLanguage } = useLanguage();
 
-  function confirmLogout() {
-    Alert.alert(t('dashboard.logoutConfirm'), user.email, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('dashboard.logout'), style: 'destructive', onPress: logout },
-    ]);
+  const [asking, setAsking] = useState(false); // "Log out?" is open
+
+  function handleLogout() {
+    setAsking(false);
+    logout();
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <ScreenHeader title={t('settings.title')} />
 
       <Appear index={0} style={styles.group}>
         <Text style={styles.section}>{t('settings.account')}</Text>
         <GlassCard style={styles.list}>
+          <NameRow />
+          <View style={styles.line} />
           <View style={styles.row}>
-            <Text style={styles.rowText} numberOfLines={1}>{user.email}</Text>
+            <Text style={styles.rowText} numberOfLines={1} adjustsFontSizeToFit>{user.email}</Text>
           </View>
           <View style={styles.line} />
-          <Pressable style={styles.row} onPress={confirmLogout} accessibilityRole="button">
+          <Pressable style={styles.row} onPress={() => setAsking(true)} accessibilityRole="button">
             <Text style={[styles.rowText, styles.logout]}>{t('dashboard.logout')}</Text>
           </Pressable>
           <View style={styles.line} />
@@ -177,6 +234,16 @@ export default function SettingsScreen() {
           </Pressable>
         </GlassCard>
       </Appear>
+
+      <ConfirmModal
+        visible={asking}
+        icon="log-out-outline"
+        title={t('dashboard.logoutConfirm')}
+        text={user.email}
+        confirmLabel={t('dashboard.logout')}
+        onConfirm={handleLogout}
+        onClose={() => setAsking(false)}
+      />
     </ScrollView>
   );
 }
@@ -188,6 +255,10 @@ const styles = StyleSheet.create({
   list: { paddingVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: spacing.md },
   rowText: { color: colors.text, fontSize: fontSizes.lead, flexShrink: 1 },
+  nameInput: { flex: 1, minHeight: 48, paddingVertical: 0, color: colors.text, fontSize: fontSizes.lead, textAlign: 'left' },
+  nameError: { paddingBottom: spacing.sm },
+  save: { borderRadius: radius.pill, backgroundColor: colors.accent, paddingHorizontal: 14, paddingVertical: 6 },
+  saveText: { color: colors.onAccent, fontSize: fontSizes.body, fontWeight: '600' },
   rowBox: { flex: 1, gap: 2, paddingVertical: spacing.sm },
   goalTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: { color: colors.textMuted, fontSize: fontSizes.small },

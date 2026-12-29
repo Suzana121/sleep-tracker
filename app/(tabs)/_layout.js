@@ -3,16 +3,18 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
+import Text from '../../src/components/AppText';
 import TabBarFade from '../../src/components/TabBarFade';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTabBarLayout } from '../../src/hooks/useTabBarLayout';
-import { fontFor } from '../../src/fonts';
 import { t } from '../../src/i18n';
 import { transition } from '../../src/motion';
 import { TAB_BAR_FADE, TAB_BAR_HEIGHT } from '../../src/utils/tabBar';
 import { colors, radius } from '../../src/theme';
 
 const SIDE = 18; // between the bar and the sides of the screen
+const BAR_RADIUS = radius.large;
+const GAP = 6; // between the open tab's background and the bar
 const BORDER = 1; // things inside the bar are placed from the inner side of its border
 
 // The tab bar's background: a real blur of what scrolls under it on iOS.
@@ -39,6 +41,11 @@ function TabIcon({ name, color, focused }) {
   );
 }
 
+// Grows with the phone's text size only a little: there is room for four names next to each other
+function TabLabel({ color, children }) {
+  return <Text style={[styles.label, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{children}</Text>;
+}
+
 export default function TabsLayout() {
   const { user } = useAuth();
   const { bottom } = useTabBarLayout();
@@ -59,7 +66,8 @@ export default function TabsLayout() {
         tabBarStyle: [styles.bar, { bottom }],
         tabBarBackground: () => <GlassTabBackground bottom={bottom} />,
         tabBarItemStyle: styles.item,
-        tabBarLabelStyle: { fontFamily: fontFor('500'), fontSize: 11 },
+        tabBarIconStyle: styles.icon,
+        tabBarLabel: (props) => <TabLabel {...props} />,
         tabBarActiveTintColor: colors.highlight,
         tabBarInactiveTintColor: colors.textFaint,
         tabBarActiveBackgroundColor: colors.cardRaised,
@@ -104,8 +112,8 @@ const styles = StyleSheet.create({
     marginHorizontal: SIDE,
     height: TAB_BAR_HEIGHT,
     paddingBottom: 0,
-    paddingHorizontal: 6,
-    borderRadius: radius.pill,
+    paddingHorizontal: GAP - 2, // the tabs add 2 of their own
+    borderRadius: BAR_RADIUS,
     borderTopWidth: BORDER,
     borderWidth: BORDER,
     borderColor: colors.border,
@@ -113,6 +121,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     elevation: 0,
   },
-  glass: { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: Platform.OS === 'android' ? colors.tabBarNoBlur : colors.tabBar },
-  item: { height: 52, marginTop: 5, borderRadius: radius.pill, overflow: 'hidden' },
+  glass: { borderRadius: BAR_RADIUS, overflow: 'hidden', backgroundColor: Platform.OS === 'android' ? colors.tabBarNoBlur : colors.tabBar },
+  // The same space around the open tab on every side, and corners that follow the bar's
+  item: { height: TAB_BAR_HEIGHT - 2 * (BORDER + GAP), marginTop: GAP, marginHorizontal: 2, borderRadius: BAR_RADIUS - GAP, overflow: 'hidden' },
+  // Lower than the default 28, so the whole name fits under it
+  icon: { height: 24, marginTop: 1 },
+  label: { fontSize: 11, lineHeight: 14, fontWeight: '500', textAlign: 'center' },
 });

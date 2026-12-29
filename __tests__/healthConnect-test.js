@@ -1,10 +1,11 @@
-import { requestPermission, initialize, readRecords } from 'react-native-health-connect';
+import { getGrantedPermissions, requestPermission, initialize, readRecords } from 'react-native-health-connect';
 import { connectHealth, readSleep } from '../src/services/healthService.android';
 
 jest.mock('expo', () => ({ isRunningInExpoGo: () => false }));
 jest.mock('react-native-health-connect', () => ({
   initialize: jest.fn(),
   requestPermission: jest.fn(),
+  getGrantedPermissions: jest.fn(),
   readRecords: jest.fn(),
 }));
 
@@ -30,13 +31,14 @@ test('connecting fails when it is refused, or without Health Connect', async () 
 });
 
 test('without permission reading fails as denied, and nothing is read', async () => {
-  requestPermission.mockResolvedValue([]);
+  getGrantedPermissions.mockResolvedValue([]);
   await expect(readSleep(from, to)).rejects.toMatchObject({ denied: true });
+  expect(requestPermission).not.toHaveBeenCalled(); // reading by itself never opens a permission screen
   expect(readRecords).not.toHaveBeenCalled();
 });
 
 test('a night becomes one sample for each stage', async () => {
-  requestPermission.mockResolvedValue(allowed);
+  getGrantedPermissions.mockResolvedValue(allowed);
   const [start, middle, end] = ['2026-12-21T22:00:00Z', '2026-12-21T23:00:00Z', '2026-12-22T00:00:00Z'];
   readRecords.mockResolvedValue({
     records: [

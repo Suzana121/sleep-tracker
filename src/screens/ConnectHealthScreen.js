@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
 import PressableScale from '../components/PressableScale';
@@ -9,7 +9,7 @@ import { healthApp } from '../services/healthService';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
-// Shown once, after logging in and before the dashboard: use the phone's health app or not.
+// Shown once, after creating the account (or logging in on a new phone) and before the dashboard: use the phone's health app or not.
 // Both buttons save a choice, and then the root layout moves on to the dashboard by itself
 export default function ConnectHealthScreen() {
   const { changeConnected } = useHealth();
@@ -29,7 +29,7 @@ export default function ConnectHealthScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <ScrollView contentContainerStyle={styles.screen}>
       <View style={styles.top}>
         <MoonOrb size={180} />
         <Appear index={1}>
@@ -38,6 +38,12 @@ export default function ConnectHealthScreen() {
         <Appear index={2}>
           <Text style={styles.sub}>{t('health.connectText', { app: healthApp })}</Text>
         </Appear>
+        {/* Samsung Health reaches the app only through Health Connect */}
+        {Platform.OS === 'android' ? (
+          <Appear index={3}>
+            <Text style={styles.hint}>{t('health.samsung')}</Text>
+          </Appear>
+        ) : null}
       </View>
 
       <Appear index={4} style={styles.actions}>
@@ -54,13 +60,13 @@ export default function ConnectHealthScreen() {
         </PressableScale>
         <Text style={styles.hint}>{t('health.changeLater')}</Text>
       </Appear>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: spacing.xxl, paddingTop: 110, paddingBottom: 48 },
-  top: { flex: 1, alignItems: 'center', gap: 14 },
+  screen: { flexGrow: 1, gap: spacing.xxl, paddingHorizontal: spacing.xxl, paddingTop: 90, paddingBottom: 48 },
+  top: { flexGrow: 1, alignItems: 'center', gap: 14 },
   title: { color: colors.text, fontSize: fontSizes.title, fontWeight: '700', textAlign: 'center', lineHeight: 40, marginTop: 30 },
   sub: { color: colors.textMuted, fontSize: fontSizes.heading, fontWeight: '300', textAlign: 'center', maxWidth: 320, lineHeight: 25 },
   actions: { gap: spacing.md },

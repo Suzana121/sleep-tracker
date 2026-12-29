@@ -9,7 +9,7 @@ I used to write down in a notebook when I went to bed and when I got up, because
 - **Log a night:** drag the two ends of a round 24-hour clock to set bedtime and wake time, rate how rested you woke up by sliding a battery, and tag the day before (coffee, screens, exercise, a stressful day, a nap and more).
 - **Dashboard and history:** last night next to your sleep goal, a chart of the last 7 days, and every saved night, which you can open, edit or delete.
 - **Insights:** compares how you woke up on nights with and without each tag, and shows your usual times on the nights you woke up rested.
-- **Import from the phone:** fills in a night from Apple Health or Health Connect (Android's shared store for health data), with sleep stages if a device measured them. The app only reads this data.
+- **Import from the phone:** once connected, the log screen fills in a new night by itself from Apple Health or Health Connect (Android's shared store for health data), with sleep stages if a device measured them. The app only reads this data.
 - **Bedtime help:** a daily reminder, and suggested bedtimes for the hour you need to wake up.
 - **Three languages:** English, Hebrew with a full right-to-left layout, and Russian.
 
@@ -19,7 +19,7 @@ I used to write down in a notebook when I went to bed and when I got up, because
 |---|---|
 | React Native 0.88, React 19, Expo SDK 58 | The app, for iPhone and Android |
 | Expo Router | Navigation: each file in `app/` is a screen |
-| Firebase Auth | Sign-up, login and password reset by email |
+| Firebase Auth | Sign-up with a link to confirm the email, login and password reset |
 | Cloud Firestore | Stores the nights. Its Security Rules give each user access only to their own data |
 | AsyncStorage | Keeps the login and settings on the phone |
 | `react-native-svg`, Reanimated | The sleep clock and the animations |
@@ -52,7 +52,7 @@ You need:
    npm install
    ```
 
-2. In the Firebase Console, add a **Web** app to your project, turn on **Email/Password** sign-in under Authentication, and create a **Firestore** database. Paste the contents of `firestore.rules` into its **Rules** tab.
+2. In the Firebase Console, add a **Web** app to your project, turn on **Email/Password** sign-in under Authentication, and create a **Firestore** database. Paste the contents of `firestore.rules` into its **Rules** tab. Under Authentication > Settings > **Password policy**, require at least 10 characters and a number, like the sign-up form does.
 
 3. Create your settings file:
 

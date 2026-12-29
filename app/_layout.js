@@ -84,7 +84,7 @@ function App() {
 
 // קומפוננטה נפרדת, כי useAuth עובד רק בתוך AuthProvider, ולא בקומפוננטה שיוצרת אותו
 function RootNavigator() {
-  const { user, initializing } = useAuth();
+  const { user, mustVerify, initializing } = useAuth();
   const { loading: loadingHealth, needsChoice } = useHealth();
 
   // עד ש-Firebase בודק אם יש חיבור שמור, מציגים ספינר. ככה מסך ההתחברות לא "מהבהב"
@@ -99,11 +99,15 @@ function RootNavigator() {
   return (
     <Stack screenLayout={glassScreenLayout} screenOptions={{ headerShown: false, contentStyle: transparent, statusBarStyle }}>
       {/* guard: המסכים בפנים זמינים רק כשהתנאי נכון */}
-      {/* Before the dashboard, once on every phone that has a health app: connect it or not */}
-      <Stack.Protected guard={!!user && needsChoice}>
+      {/* A new account opens only after the link in the email */}
+      <Stack.Protected guard={!!user && mustVerify}>
+        <Stack.Screen name="verify-email" options={swap} />
+      </Stack.Protected>
+      {/* Before the dashboard, once for a new account or phone that has a health app: connect it or not */}
+      <Stack.Protected guard={!!user && !mustVerify && needsChoice}>
         <Stack.Screen name="connect-health" options={swap} />
       </Stack.Protected>
-      <Stack.Protected guard={!!user && !needsChoice}>
+      <Stack.Protected guard={!!user && !mustVerify && !needsChoice}>
         <Stack.Screen name="(tabs)" options={swap} />
         <Stack.Screen name="log-night" options={sheet} />
         <Stack.Screen name="settings" />
