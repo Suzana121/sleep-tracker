@@ -10,10 +10,11 @@ import { colors, spacing } from '../theme';
 
 const SIZE = 310;
 const CENTER = SIZE / 2;
-const STROKE = 44; // עובי הטבעת. גם הקשת וגם האייקונים יושבים בתוכה
-const RADIUS = CENTER - STROKE / 2 - 2; // הרדיוס של אמצע הטבעת
+const STROKE = 30; // עובי הטבעת. גם הקשת וגם האייקונים יושבים בתוכה
+const TOUCH = 44; // הטבעת דקה, אבל אזור המגע נשאר רחב כדי שיהיה קל לתפוס אותה
+const RADIUS = CENTER - TOUCH / 2 - 2; // הרדיוס של אמצע הטבעת. לפי TOUCH, כדי שכל אזור המגע יהיה בתוך השעון
 const DIAL = RADIUS - STROKE / 2 - 8; // העיגול הפנימי עם הסימונים
-const GRAB = STROKE / 2 + 10; // כמה קרוב לקצה צריך לגעת כדי לתפוס אותו
+const GRAB = TOUCH / 2 + 10; // כמה קרוב לקצה צריך לגעת כדי לתפוס אותו
 const MIN_SLEEP = 30; // הקצוות נעצרים זה ליד זה, ולא עוברים אחד את השני
 
 const BED = 'bed';
@@ -49,7 +50,7 @@ function grabAt(x, y, bedMin, wakeMin) {
   const toBed = distance(pointAt(bedMin));
   const toWake = distance(pointAt(wakeMin));
   if (Math.min(toBed, toWake) < GRAB) return toBed < toWake ? BED : WAKE;
-  const onRing = Math.abs(Math.hypot(x - CENTER, y - CENTER) - RADIUS) < STROKE / 2;
+  const onRing = Math.abs(Math.hypot(x - CENTER, y - CENTER) - RADIUS) < TOUCH / 2;
   const onArc = sleepDuration(bedMin, Math.floor(minutesAt(x, y))) < sleepDuration(bedMin, wakeMin);
   return onRing && onArc ? BLOCK : null;
 }
@@ -125,7 +126,7 @@ function EndIcon({ minutes, icon, label, active, onStep }) {
       onAccessibilityAction={(e) => onStep(e.nativeEvent.actionName === 'increment' ? TIME_STEP : -TIME_STEP)}
       style={[styles.end, { left: point.x - STROKE / 2, top: point.y - STROKE / 2 }, active && styles.endActive]}
     >
-      <Ionicons name={icon} size={22} color={colors.white} />
+      <Ionicons name={icon} size={17} color={colors.white} />
     </View>
   );
 }
@@ -192,7 +193,7 @@ export default function SleepClock({ bedMin, wakeMin, onChange }) {
               <Path
                 d={arcPath(bedMin + inset, wakeMin - inset)}
                 stroke={colors.clockArcEdge}
-                strokeWidth={3}
+                strokeWidth={2}
                 strokeDasharray="0.1 7"
                 strokeLinecap="round"
                 fill="none"

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
 import PressableScale from './PressableScale';
 import { transition } from '../motion';
@@ -16,8 +17,11 @@ export default function TagChips({ selected, onToggle }) {
           <PressableScale
             key={tag.id}
             onPress={() => onToggle(tag.id)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: isOn }}
             style={[styles.chip, transition('backgroundColor', 'borderColor'), isOn && styles.chipOn]}
           >
+            <Ionicons name={tag.icon} size={16} color={isOn ? colors.onPrimary : tag.color} />
             <Text style={[styles.text, isOn && styles.textOn]}>{tagLabel(tag.id)}</Text>
           </PressableScale>
         );
@@ -29,6 +33,9 @@ export default function TagChips({ selected, onToggle }) {
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: radius.large,

@@ -8,7 +8,7 @@ import { router, useFocusEffect } from 'expo-router';
 import SleepCard from '../components/SleepCard';
 import { deleteNight, getNights } from '../services/sleepService';
 import { formatDuration, sleepDuration } from '../utils/sleepMath';
-import { qualityFace } from '../data/quality';
+import { qualityLabel } from '../data/quality';
 import { formatNightDate } from '../utils/dates';
 import { useAuth } from '../context/AuthContext';
 import { useTabBarLayout } from '../hooks/useTabBarLayout';
@@ -75,8 +75,8 @@ export default function HistoryScreen() {
   const total = nights.reduce((sum, n) => sum + sleepDuration(n.bedMin, n.wakeMin), 0);
   const average = nights.length > 0 ? Math.round(total / nights.length) : 0;
   const qualityTotal = nights.reduce((sum, n) => sum + n.quality, 0);
-  // הממוצע מוצג כפרצוף הקרוב אליו
-  const qualityAverage = nights.length > 0 ? qualityFace(qualityTotal / nights.length) : '–';
+  // הממוצע מוצג כמילה הקרובה אליו
+  const qualityAverage = nights.length > 0 ? qualityLabel(qualityTotal / nights.length) : '–';
 
   if (loading) {
     return (

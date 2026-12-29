@@ -6,7 +6,7 @@ I used to write down in a notebook when I went to bed and when I got up, because
 
 ## What it does
 
-- **Log a night:** drag the two ends of a round 24-hour clock to set bedtime and wake time, rate how you slept, and tag the day before (coffee, screens, exercise, alcohol, a heavy meal).
+- **Log a night:** drag the two ends of a round 24-hour clock to set bedtime and wake time, rate how rested you woke up on a five-cell battery, and tag the day before (coffee, screens, exercise, a stressful day, a nap and more).
 - **Dashboard and history:** last night next to your sleep goal, a chart of the last 7 days, and every saved night, which you can open, edit or delete.
 - **Insights:** compares how you woke up on nights with and without each tag, and shows your usual times on the nights you woke up rested.
 - **Import from the phone:** fills in a night from Apple Health or Health Connect (Android's shared store for health data), with sleep stages if a device measured them. The app only reads this data.
