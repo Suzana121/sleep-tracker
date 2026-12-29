@@ -139,7 +139,8 @@ export default {
   },
   history: {
     title: 'History',
-    summary: '{{count}} nights · avg {{average}} hours in bed · avg quality: {{quality}}',
+    summary: '{{count}} nights · avg {{average}} hours in bed',
+    averageQuality: 'Average quality',
     hint: 'Tap a night for its details, long-press to delete it',
     loadError: "Couldn't load your nights.",
     deleteError: 'Delete failed. Please try again.',

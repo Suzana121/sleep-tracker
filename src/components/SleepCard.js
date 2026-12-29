@@ -2,7 +2,6 @@
 import { formatDuration, formatTime, sleepDuration } from '../utils/sleepMath';
 import { formatNightDate } from '../utils/dates';
 import { tagLabel } from '../data/tags';
-import { qualityPercent } from '../utils/quality';
 import { t } from '../i18n';
 import { StyleSheet, View } from 'react-native';
 import Text from './AppText';
@@ -19,10 +18,7 @@ export default function SleepCard({ night, onPress, onLongPress }) {
     <PressableScale style={styles.card} onPress={onPress} onLongPress={onLongPress} accessibilityRole="button">
       <View style={styles.top}>
         <Text style={styles.date}>{formatNightDate(night.date)}</Text>
-        <View style={styles.rating}>
-          <QualityBattery value={night.quality} />
-          <Text style={styles.quality}>{qualityPercent(night.quality)}%</Text>
-        </View>
+        <QualityBattery value={night.quality} />
       </View>
 
       <Text style={[styles.duration, isShort && styles.short]}>
@@ -48,10 +44,8 @@ export default function SleepCard({ night, onPress, onLongPress }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.lg, gap: 6 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   date: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '700' },
-  rating: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  quality: { color: colors.highlight, fontSize: fontSizes.body, flexShrink: 1 },
   duration: { color: colors.primary, fontSize: 26, fontWeight: '300' },
   short: { color: colors.warning },
   unit: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },

@@ -136,7 +136,8 @@ export default {
   },
   history: {
     title: 'היסטוריה',
-    summary: '{{count}} לילות · ממוצע {{average}} שעות במיטה · איכות ממוצעת: {{quality}}',
+    summary: '{{count}} לילות · ממוצע {{average}} שעות במיטה',
+    averageQuality: 'איכות ממוצעת',
     hint: 'לחיצה על לילה פותחת את הפירוט שלו, ולחיצה ארוכה מוחקת אותו',
     loadError: 'לא הצלחנו לטעון את הלילות.',
     deleteError: 'המחיקה נכשלה. נסי שוב.',
