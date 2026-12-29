@@ -107,6 +107,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={swap} />
         <Stack.Screen name="log-night" options={sheet} />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="delete-account" />
         <Stack.Screen name="reminder" />
         <Stack.Screen name="best-times" />
         <Stack.Screen name="night/[id]" />

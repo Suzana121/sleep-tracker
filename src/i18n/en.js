@@ -221,6 +221,14 @@ export default {
     notifications: 'Notifications',
     phoneSettings: "Open the phone's settings",
   },
+  deleteAccount: {
+    title: 'Delete account',
+    explain: "Your account and every night you logged will be deleted for good. This can't be undone.",
+    healthNote: "The sleep data in your phone's health app stays as it is.",
+    password: 'Your password, to confirm',
+    button: 'Delete my account',
+    wrongPassword: 'Wrong password.',
+  },
   bestTimes: {
     title: 'When to go to sleep',
     subtitle: 'Bedtimes for 7 to 9 hours of sleep',
