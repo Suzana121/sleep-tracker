@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 // ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -22,6 +22,8 @@ import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { useHealth } from '../context/HealthContext';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
+
+const WARN_LINE = 20; // the height of the line for a short night
 
 const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [], stages: null };
 
@@ -48,6 +50,7 @@ function closeSheet() {
 export default function LogScreen({ sheet = false }) {
   const { user } = useAuth(); // המשתמשת המחוברת
   const { space } = useTabBarLayout();
+  const { fontScale } = useWindowDimensions(); // the text size picked in the phone's settings
   const { connected: healthConnected } = useHealth(); // picked before the dashboard, or in Settings
   const today = todayString();
   const [date, setDate] = useState(today); // הלילה שמסתיים בתאריך הזה
@@ -263,7 +266,7 @@ export default function LogScreen({ sheet = false }) {
       </Appear>
 
       {/* The line is always there, so a short night doesn't push the rest of the screen down */}
-      <View style={styles.warnLine}>
+      <View style={{ minHeight: WARN_LINE * fontScale }}>
         {duration < 6 * 60 ? (
           <Appear>
             <Text style={styles.warn}>{t('log.shortWarning')}</Text>
@@ -342,8 +345,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  warnLine: { minHeight: 20 },
-  warn: { color: colors.warning, fontSize: fontSizes.body, lineHeight: 20, textAlign: 'center' },
+  warn: { color: colors.warning, fontSize: fontSizes.body, lineHeight: WARN_LINE, textAlign: 'center' },
   health: { minHeight: 57 }, // three lines of text
   group: { gap: spacing.md },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },

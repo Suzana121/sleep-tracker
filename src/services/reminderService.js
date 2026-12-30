@@ -4,7 +4,7 @@ import { AndroidImportance } from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { t } from '../i18n';
 import { addMinutes } from '../utils/sleepMath';
-import { HEADS_UP, toHourMinute } from '../utils/reminder';
+import { HEADS_UP, mayStillArrive, toHourMinute } from '../utils/reminder';
 
 // Everything about the bedtime reminder's notification lives here, like sleepService does for Firestore.
 // The setting is saved on the phone (AsyncStorage), not in the cloud: a notification belongs to a device.
@@ -14,6 +14,15 @@ const STORAGE_KEY = 'bedtimeReminder';
 const NOTIFICATION_ID = 'bedtime-reminder';
 const HEADS_UP_ID = 'bedtime-heads-up'; // a few minutes before it
 const CHANNEL_ID = 'bedtime'; // Android groups notifications in channels the user can control
+
+// Changes to the reminder run one after the other. Otherwise turning it off while it's being scheduled again
+// could leave notifications behind for a reminder that looks off
+let lastChange = Promise.resolve();
+function inOrder(change) {
+  const result = lastChange.then(change);
+  lastChange = result.catch(() => {}); // a failed change doesn't block the next one
+  return result;
+}
 
 // Show the reminder even when the app is open. Called once, from the root layout
 export function setupNotifications() {
@@ -37,17 +46,21 @@ async function saveReminder(settings) {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
 }
 
+// Creates the Android channel, or updates its name after the language changes.
+// It fails in Expo Go. The reminder still works without it: the library shows it in a
+// general channel of its own. In a build of our own the channel is created as usual
+async function ensureChannel() {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: t('reminder.channelName'),
+    importance: AndroidImportance.HIGH,
+  }).catch((e) => console.log('Reminder channel error:', e));
+}
+
 // Asks for permission to show notifications (only the first time). true if allowed.
 // On Android 13+ the permission prompt only appears once a channel exists, so the channel comes first
 async function ensurePermission() {
-  if (Platform.OS === 'android') {
-    // Creating the channel fails in Expo Go. The reminder still works without it: the library shows it in a
-    // general channel of its own. In a build of our own the channel is created as usual
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: t('reminder.channelName'),
-      importance: AndroidImportance.HIGH,
-    }).catch((e) => console.log('Reminder channel error:', e));
-  }
+  await ensureChannel();
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
@@ -105,30 +118,52 @@ export async function askAlarmPermission() {
 
 // Turn the reminder on (or move it) to `minutes` after midnight, every day.
 // Returns false if notifications aren't allowed, and then nothing is scheduled
-export async function turnOnReminder(minutes) {
-  if (!(await ensurePermission())) return false;
-  await schedule(minutes);
-  await saveReminder({ enabled: true, minutes });
-  return true;
+export function turnOnReminder(minutes) {
+  return inOrder(async () => {
+    if (!(await ensurePermission())) return false;
+    await schedule(minutes);
+    await saveReminder({ enabled: true, minutes });
+    return true;
+  });
 }
 
-// Schedule a reminder that is on again: when the app opens (an update may have changed how it's scheduled),
-// after the language changes, and after exact alarms are allowed. It never asks for permission by itself
-export async function refreshReminder() {
-  const saved = await loadReminder();
+async function scheduleAgain(saved) {
   if (!saved?.enabled) return;
   const { granted } = await Notifications.getPermissionsAsync();
-  if (granted) await schedule(saved.minutes);
+  if (!granted) return;
+  await ensureChannel();
+  await schedule(saved.minutes);
+}
+
+// Schedule a reminder that is on again: after the language changes, and after exact alarms are allowed.
+// It never asks for permission by itself
+export function refreshReminder() {
+  return inOrder(async () => scheduleAgain(await loadReminder()));
+}
+
+// The same when the app opens, because an update may have changed how the reminder is scheduled.
+// Not while tonight's reminder may still be on its way: then it waits for the next time the app opens
+export function refreshReminderOnStart() {
+  return inOrder(async () => {
+    const saved = await loadReminder();
+    const now = new Date();
+    if (saved && mayStillArrive(now.getHours() * 60 + now.getMinutes(), saved.minutes)) return;
+    await scheduleAgain(saved);
+  });
 }
 
 // Turn it off, but remember the time for next time
-export async function turnOffReminder(minutes) {
-  await cancelAll();
-  await saveReminder({ enabled: false, minutes });
+export function turnOffReminder(minutes) {
+  return inOrder(async () => {
+    await cancelAll();
+    await saveReminder({ enabled: false, minutes });
+  });
 }
 
 // Turn it off and forget the time too, when the account is deleted
-export async function clearReminder() {
-  await cancelAll();
-  await AsyncStorage.removeItem(STORAGE_KEY);
+export function clearReminder() {
+  return inOrder(async () => {
+    await cancelAll();
+    await AsyncStorage.removeItem(STORAGE_KEY);
+  });
 }

@@ -28,6 +28,13 @@ export function suggestedReminder(nights) {
   return bedtime === null ? DEFAULT_REMINDER : addMinutes(bedtime, -REMINDER_LEAD);
 }
 
+// Without exact alarms Android can deliver tonight's reminder late, and scheduling it again would move it to
+// tomorrow. true from the heads-up until 3 hours after the reminder, when one may still be on its way
+const LATE_WINDOW = 3 * 60;
+export function mayStillArrive(now, minutes) {
+  return addMinutes(now, HEADS_UP - minutes) <= HEADS_UP + LATE_WINDOW;
+}
+
 // 1350 -> { hour: 22, minute: 30 }, the shape a daily notification trigger needs
 export function toHourMinute(minutes) {
   return { hour: Math.floor(minutes / 60), minute: minutes % 60 };

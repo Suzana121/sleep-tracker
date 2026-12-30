@@ -10,7 +10,7 @@ I used to write down in a notebook when I went to bed and when I got up, because
 - **Dashboard and history:** last night next to your sleep goal, a chart of the last 7 days, and every saved night, which you can open, edit or delete.
 - **Insights:** compares how you woke up on nights with and without each tag, and shows your usual times on the nights you woke up rested.
 - **Import from the phone:** once connected, the log screen fills in a new night by itself from Apple Health or Health Connect (Android's shared store for health data), with sleep stages if a device measured them. The app only reads this data.
-- **Bedtime help:** a daily reminder, and suggested bedtimes for the hour you need to wake up.
+- **Bedtime help:** a daily reminder with a heads-up 5 minutes before it, and suggested bedtimes for the hour you need to wake up.
 - **Three languages:** English, Hebrew with a full right-to-left layout, and Russian.
 
 ## How it is built

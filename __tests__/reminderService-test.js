@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { askAlarmPermission, needsAlarmPermission, refreshReminder, turnOffReminder, turnOnReminder } from '../src/services/reminderService';
+import { askAlarmPermission, needsAlarmPermission, refreshReminder, refreshReminderOnStart, turnOffReminder, turnOnReminder } from '../src/services/reminderService';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn() }));
 jest.mock('expo-notifications', () => ({
@@ -24,7 +24,10 @@ beforeEach(() => {
   Notifications.getPermissionsAsync.mockResolvedValue({ granted: true });
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 // [id, hour, minute] of everything that was scheduled
 const scheduled = () =>
@@ -96,4 +99,30 @@ test('after exact alarms are allowed, the reminder is scheduled again', async ()
   Notifications.requestExactAlarmPermissionsAsync.mockResolvedValue({ granted: true });
   expect(await askAlarmPermission()).toBe(true);
   expect(scheduled()).toHaveLength(2);
+});
+
+test('opening the app schedules again, but not while a late reminder may still arrive', async () => {
+  AsyncStorage.getItem.mockResolvedValue(JSON.stringify({ enabled: true, minutes: 1350 }));
+  jest.useFakeTimers({ now: new Date(2026, 11, 29, 22, 35) });
+  await refreshReminderOnStart();
+  expect(Notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+  jest.setSystemTime(new Date(2026, 11, 30, 9, 0));
+  await refreshReminderOnStart();
+  expect(scheduled()).toHaveLength(2);
+});
+
+test('turning it off while it is being scheduled again leaves nothing scheduled', async () => {
+  const active = new Set();
+  Notifications.scheduleNotificationAsync.mockImplementation(async ({ identifier }) => active.add(identifier));
+  Notifications.cancelScheduledNotificationAsync.mockImplementation(async (id) => active.delete(id));
+  AsyncStorage.getItem.mockResolvedValue(JSON.stringify({ enabled: true, minutes: 1350 }));
+  await Promise.all([refreshReminder(), turnOffReminder(1350)]);
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+  expect([...active]).toEqual([]);
+});
+
+test('after a language change the Android channel gets its new name', async () => {
+  AsyncStorage.getItem.mockResolvedValue(JSON.stringify({ enabled: true, minutes: 1350 }));
+  await refreshReminder();
+  expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledTimes(1);
 });

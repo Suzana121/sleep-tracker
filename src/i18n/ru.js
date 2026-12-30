@@ -120,7 +120,7 @@ export default {
     oneHour: '1 ч',
     minutes: '{{value}} мин',
     and: ' ',
-    shortWarning: 'Меньше 6 часов. Ты заслуживаешь лучшего отдыха.',
+    shortWarning: 'Меньше 6 часов. Тебе нужно больше сна.',
     howDidYouSleep: 'Как спалось?',
     yesterday: 'Что было вчера?',
     save: 'Сохранить запись',

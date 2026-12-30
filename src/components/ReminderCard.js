@@ -42,11 +42,15 @@ export default function ReminderCard({ suggested, bedtime }) {
   }, []);
 
   async function allowOnTime() {
+    setBusy(true);
+    setError(null);
     try {
       setMayBeLate(!(await askAlarmPermission()));
     } catch (e) {
       console.log('Alarm permission error:', e);
       setError(t('reminder.error'));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -131,7 +135,7 @@ export default function ReminderCard({ suggested, bedtime }) {
 
       {enabled && mayBeLate ? (
         <Appear>
-          <PressableScale onPress={allowOnTime} accessibilityRole="button">
+          <PressableScale onPress={allowOnTime} disabled={busy} accessibilityRole="button">
             <Text style={styles.error}>{t('reminder.mayBeLate')}</Text>
           </PressableScale>
         </Appear>
