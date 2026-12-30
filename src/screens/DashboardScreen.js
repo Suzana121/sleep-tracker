@@ -25,6 +25,7 @@ import QualityBattery from '../components/QualityBattery';
 import { formatNightDate, todayString } from '../utils/dates';
 import { dashboardStats } from '../utils/stats';
 import { changeText } from '../utils/changeText';
+import { isDemo } from '../demo';
 import { isRTL, t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
@@ -255,9 +256,11 @@ export default function DashboardScreen() {
           onPress={() => router.push('/best-times')}
         />
       </Appear>
-      <Appear index={6}>
-        <ReminderLink />
-      </Appear>
+      {isDemo ? null : (
+        <Appear index={6}>
+          <ReminderLink />
+        </Appear>
+      )}
 
       {error ? <Appear><Text style={styles.error}>{error}</Text></Appear> : null}
     </ScrollView>

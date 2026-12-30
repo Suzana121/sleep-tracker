@@ -5,6 +5,8 @@ import { GestureDetector, GestureStateManager, usePanGesture } from 'react-nativ
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import Text from './AppText';
 import { DAY, TIME_STEP, addMinutes, formatTime, sleepDuration } from '../utils/sleepMath';
+import { isDemo } from '../demo';
+import { fontFor } from '../fonts';
 import { t } from '../i18n';
 import { colors, spacing } from '../theme';
 
@@ -85,6 +87,7 @@ const TICKS = Array.from({ length: DAY / 10 }, (_, i) => {
 });
 const LABELS = [0, 6, 12, 18].map((hour) => ({ hour, at: pointAt(hour * 60, DIAL - 28) }));
 
+// In a browser an SVG text gets a serif font by default. A phone uses its own font, as before
 // הטבעת, העיגול הפנימי והסימונים. memo: לא מצוירים מחדש בכל צעד של גרירה
 const ClockFace = memo(function ClockFace() {
   return (
@@ -104,7 +107,7 @@ const ClockFace = memo(function ClockFace() {
         />
       ))}
       {LABELS.map(({ hour, at }) => (
-        <SvgText key={hour} x={at.x} y={at.y + 5} fill={colors.textMuted} fontSize="15" fontWeight="600" textAnchor="middle">
+        <SvgText key={hour} x={at.x} y={at.y + 5} fill={colors.textMuted} fontSize="15" fontWeight="600" fontFamily={isDemo ? fontFor('600') : undefined} textAnchor="middle">
           {hour}
         </SvgText>
       ))}
@@ -159,6 +162,11 @@ export default function SleepClock({ bedMin, wakeMin, logged, onChange }) {
       setDragging(mode);
       GestureStateManager.activate(e.handlerTag); // מיד, לפני שהמסך מספיק להתחיל לגלול
     },
+    // In a browser the gesture only begins after onTouchesDown, so activating it there does nothing.
+    // The first movement does it instead
+    onTouchesMove: isDemo ? (e) => {
+      if (drag.current) GestureStateManager.activate(e.handlerTag);
+    } : undefined,
     onUpdate: (e) => {
       const state = drag.current;
       if (!state) return;

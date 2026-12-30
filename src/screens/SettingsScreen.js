@@ -16,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { healthApp } from '../services/healthService';
 import { GOAL_STEP, MAX_GOAL, MIN_GOAL } from '../utils/goal';
 import { cleanName, MAX_NAME } from '../utils/signUp';
+import { isDemo } from '../demo';
 import { fontFor } from '../fonts';
 import { formatDuration } from '../utils/sleepMath';
 import { LANGUAGES, t } from '../i18n';
@@ -164,7 +165,7 @@ function GoalRow() {
 // Opened by the top row of the dashboard, with the greeting
 export default function SettingsScreen() {
   const { user, logout } = useAuth();
-  const { choice, changeLanguage } = useLanguage();
+  const { choice, language, changeLanguage } = useLanguage();
 
   const [asking, setAsking] = useState(false); // "Log out?" is open
 
@@ -181,18 +182,22 @@ export default function SettingsScreen() {
         <Text style={styles.section}>{t('settings.account')}</Text>
         <GlassCard style={styles.list}>
           <NameRow />
-          <View style={styles.line} />
-          <View style={styles.row}>
-            <Text style={styles.rowText} numberOfLines={1} adjustsFontSizeToFit>{user.email}</Text>
-          </View>
-          <View style={styles.line} />
-          <Pressable style={styles.row} onPress={() => setAsking(true)} accessibilityRole="button">
-            <Text style={[styles.rowText, styles.logout]}>{t('dashboard.logout')}</Text>
-          </Pressable>
-          <View style={styles.line} />
-          <Pressable style={styles.row} onPress={() => router.push('/delete-account')} accessibilityRole="button">
-            <Text style={[styles.rowText, styles.logout]}>{t('deleteAccount.title')}</Text>
-          </Pressable>
+          {isDemo ? null : (
+            <>
+              <View style={styles.line} />
+              <View style={styles.row}>
+                <Text style={styles.rowText} numberOfLines={1} adjustsFontSizeToFit>{user.email}</Text>
+              </View>
+              <View style={styles.line} />
+              <Pressable style={styles.row} onPress={() => setAsking(true)} accessibilityRole="button">
+                <Text style={[styles.rowText, styles.logout]}>{t('dashboard.logout')}</Text>
+              </Pressable>
+              <View style={styles.line} />
+              <Pressable style={styles.row} onPress={() => router.push('/delete-account')} accessibilityRole="button">
+                <Text style={[styles.rowText, styles.logout]}>{t('deleteAccount.title')}</Text>
+              </Pressable>
+            </>
+          )}
         </GlassCard>
       </Appear>
 
@@ -206,11 +211,13 @@ export default function SettingsScreen() {
       <Appear index={2} style={styles.group}>
         <Text style={styles.section}>{t('settings.language')}</Text>
         <GlassCard style={styles.list}>
-          <LanguageRow label={t('settings.sameAsPhone')} selected={choice === null} onPress={() => changeLanguage(null)} />
-          {LANGUAGES.map(({ code, name }) => (
+          {isDemo ? null : (
+            <LanguageRow label={t('settings.sameAsPhone')} selected={choice === null} onPress={() => changeLanguage(null)} />
+          )}
+          {LANGUAGES.map(({ code, name }, i) => (
             <View key={code}>
-              <View style={styles.line} />
-              <LanguageRow label={name} selected={choice === code} onPress={() => changeLanguage(code)} />
+              {isDemo && i === 0 ? null : <View style={styles.line} />}
+              <LanguageRow label={name} selected={(isDemo ? language : choice) === code} onPress={() => changeLanguage(code)} />
             </View>
           ))}
         </GlassCard>
@@ -225,15 +232,17 @@ export default function SettingsScreen() {
           </Appear>
       ) : null}
 
-      <Appear index={4} style={styles.group}>
-        <Text style={styles.section}>{t('settings.notifications')}</Text>
-        <GlassCard style={styles.list}>
-          <Pressable style={styles.row} onPress={() => Linking.openSettings()} accessibilityRole="button">
-            <Text style={styles.rowText}>{t('settings.phoneSettings')}</Text>
-            <Ionicons name="open-outline" size={18} color={colors.textMuted} />
-          </Pressable>
-        </GlassCard>
-      </Appear>
+      {isDemo ? null : (
+        <Appear index={4} style={styles.group}>
+          <Text style={styles.section}>{t('settings.notifications')}</Text>
+          <GlassCard style={styles.list}>
+            <Pressable style={styles.row} onPress={() => Linking.openSettings()} accessibilityRole="button">
+              <Text style={styles.rowText}>{t('settings.phoneSettings')}</Text>
+              <Ionicons name="open-outline" size={18} color={colors.textMuted} />
+            </Pressable>
+          </GlassCard>
+        </Appear>
+      )}
 
       <ConfirmModal
         visible={asking}

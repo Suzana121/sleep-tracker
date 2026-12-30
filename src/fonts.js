@@ -16,6 +16,7 @@ import {
   Roboto_700Bold,
   Roboto_800ExtraBold,
 } from '@expo-google-fonts/roboto';
+import { isDemo } from './demo';
 import i18n from './i18n';
 
 // Heebo is a Hebrew and Latin font with no Russian letters. Its Latin letters come from Roboto,
@@ -48,5 +49,7 @@ export const fontFiles = () => Object.fromEntries(Object.values(family()));
 export function fontFor(weight = '400') {
   const w = Number(weight === 'bold' ? 700 : weight === 'normal' ? 400 : weight) || 400;
   const closest = Object.keys(family()).reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a));
-  return family()[closest][0];
+  const name = family()[closest][0];
+  // A phone picks a font of its own for letters this one doesn't have (Русский in Heebo). A browser would pick a serif one
+  return isDemo ? `${name}, sans-serif` : name;
 }

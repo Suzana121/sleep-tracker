@@ -37,6 +37,7 @@ GitHub runs lint and the tests with coverage on every pull request (`.github/wor
 - **Nights:** screen → `src/services/sleepService.js` → Firestore `users/{uid}/nights/{date}`. The date is the document id, so saving a date again replaces that night.
 - **Reading:** a screen loads the nights with `getNights`, and `src/utils/` calculates everything shown from that list.
 - **Health apps:** `healthService.ios.js` (Apple Health) or `healthService.android.js` (Health Connect) → `src/utils/healthNight.js` → the Log screen, where the user checks and saves. Read only.
+- **Web = a demo only:** `src/demo.js` has `isDemo`. The `.web.js` files next to `sleepService.js`, `AuthContext.js` and `reminderService.js` replace Firebase and notifications with nights kept in memory (`src/data/demoNights.js`). A function added to one of those files is added to its `.web.js` too.
 - **On the phone only (AsyncStorage):** language, sleep goal, reminder and health app choice.
 
 ## Rules for this project

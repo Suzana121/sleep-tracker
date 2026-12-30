@@ -15,11 +15,13 @@ export const easeOut = Easing.out(Easing.cubic);
 const STAGGER = 55; // each card starts a little after the one above it
 const MAX_STAGGER = 6; // ...but the bottom of a long screen doesn't wait forever
 
+export const enterDelay = (index) => Math.min(index, MAX_STAGGER) * STAGGER;
+
 // Fades in while moving up a few points. index = its place on the screen, from the top.
 // ReduceMotion.System: skipped for people who turned on "Reduce Motion" on the phone
 export function enter(index = 0) {
   return FadeInDown.duration(durations.enter)
-    .delay(Math.min(index, MAX_STAGGER) * STAGGER)
+    .delay(enterDelay(index))
     .easing(easeOut)
     .withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] })
     .reduceMotion(ReduceMotion.System);

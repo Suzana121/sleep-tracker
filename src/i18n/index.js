@@ -4,6 +4,7 @@ import en from './en';
 import he from './he';
 import ru from './ru';
 import { russianPlural } from './plural';
+import { isDemo } from '../demo';
 import { noOrphan } from '../utils/noOrphan';
 
 const i18n = new I18n({ en, he, ru });
@@ -17,6 +18,7 @@ export const LANGUAGES = [
 export const isSupported = (code) => LANGUAGES.some((language) => language.code === code);
 
 function phoneLanguage() {
+  if (isDemo) return 'en'; // like the site around it
   const code = getLocales()[0]?.languageCode;
   return isSupported(code) ? code : 'en';
 }

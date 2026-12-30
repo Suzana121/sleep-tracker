@@ -5,6 +5,7 @@ import { NavigationBar } from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { DarkTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { enableScreens } from 'react-native-screens';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { GoalProvider } from '../src/context/GoalContext';
@@ -13,11 +14,16 @@ import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import GlassBackground from '../src/components/GlassBackground';
 import { glassScreenLayout } from '../src/components/GlassScreen';
 import { setupNotifications } from '../src/services/reminderService';
+import { isDemo } from '../src/demo';
 import { direction } from '../src/i18n';
 import { colors } from '../src/theme';
 
 // Once, when the app starts: show the bedtime reminder even while the app is open
 setupNotifications();
+
+// In a browser react-native-screens is off by default, and then the tabs you left stay visible under the open one.
+// (They are see-through, so everything would show at once)
+if (isDemo) enableScreens(true);
 
 // Keep the splash screen up until the language and its font are loaded, so text never jumps font
 SplashScreen.preventAutoHideAsync();
@@ -66,8 +72,9 @@ function App() {
       <GlassBackground />
       {/* GestureHandlerRootView: required for gestures (dragging the sleep clock's handles).
           direction: 'rtl' in Hebrew flips rows and aligns text to the right for the whole app */}
+      {/* dir: the same for a browser, where styles like `end` follow it and not the style */}
       {/* key: a new language builds all the screens again, so every text, font and arrow is updated */}
-      <GestureHandlerRootView key={language} style={{ flex: 1, direction: direction() }}>
+      <GestureHandlerRootView key={language} style={{ flex: 1, direction: direction() }} {...(isDemo && { dir: direction() })}>
         {/* LocaleProvider tells the navigators (tabs, stack animations) about the direction too */}
         <LocaleProvider direction={direction()}>
           <ThemeProvider value={glassTheme}>
@@ -111,10 +118,13 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={swap} />
         <Stack.Screen name="log-night" options={sheet} />
         <Stack.Screen name="settings" />
-        <Stack.Screen name="delete-account" />
-        <Stack.Screen name="reminder" />
         <Stack.Screen name="best-times" />
         <Stack.Screen name="night/[id]" />
+        {/* The demo has no account and no notifications */}
+        <Stack.Protected guard={!isDemo}>
+          <Stack.Screen name="delete-account" />
+          <Stack.Screen name="reminder" />
+        </Stack.Protected>
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="(auth)" options={swap} />

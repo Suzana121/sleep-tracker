@@ -83,6 +83,15 @@ npx eas-cli@latest build --platform android --profile preview
 
 `.env.local` itself is not uploaded with the code, so after changing a value run `env:push` again and make a new build.
 
+### The web demo
+
+The browser version is a demo of the app: it opens on the dashboard with 30 made-up nights, needs no account or Firebase, and starts over when the page is refreshed. Reminders and health import work only on a phone, so it hides them.
+
+```bash
+npm run web          # while developing
+npm run build:demo   # static files in dist/
+```
+
 ## Tests
 
 ```bash
