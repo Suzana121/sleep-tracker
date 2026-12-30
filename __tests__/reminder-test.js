@@ -1,4 +1,4 @@
-import { typicalBedtime, suggestedReminder, toHourMinute, DEFAULT_REMINDER } from '../src/utils/reminder';
+import { mayStillArrive, typicalBedtime, suggestedReminder, toHourMinute, DEFAULT_REMINDER } from '../src/utils/reminder';
 
 const bed = (bedMin) => ({ bedMin, wakeMin: 420 });
 
@@ -41,4 +41,10 @@ describe('toHourMinute', () => {
     expect(toHourMinute(0)).toEqual({ hour: 0, minute: 0 });
     expect(toHourMinute(425)).toEqual({ hour: 7, minute: 5 });
   });
+});
+
+test('tonight\'s reminder may still arrive from the heads-up until 3 hours after it, across midnight too', () => {
+  expect([1344, 1345, 1350, 1355, 90, 91, 720].map((now) => mayStillArrive(now, 1350))).toEqual(
+    [false, true, true, true, true, false, false] // 22:24, 22:25, 22:30, 22:35, 01:30, 01:31, 12:00
+  );
 });

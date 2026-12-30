@@ -49,7 +49,7 @@ const usualNight = (nights) => ({
 });
 
 // The average night you woke up rested from, next to the average of the others (null if there are too few).
-// -> { ready: false, count, total, need }, or { ready: true, good, others } with { bed, wake, minutes } in each
+// -> { ready: false, count, total, need }, or { ready: true, count, total, good, others } with { bed, wake, minutes } in each
 export function goodNights(nights) {
   const all = onePerDate(nights);
   const good = all.filter((n) => n.quality >= GOOD_QUALITY);
@@ -59,6 +59,8 @@ export function goodNights(nights) {
   }
   return {
     ready: true,
+    count: good.length,
+    total: all.length,
     good: usualNight(good),
     others: others.length >= MIN_NIGHTS ? usualNight(others) : null,
   };

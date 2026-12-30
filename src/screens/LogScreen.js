@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 // ScrollView של gesture-handler: ככה גרירה בשעון "מנצחת" את הגלילה
 import { ScrollView } from 'react-native-gesture-handler';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -22,6 +22,8 @@ import { useTabBarLayout } from '../hooks/useTabBarLayout';
 import { useHealth } from '../context/HealthContext';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
+
+const WARN_LINE = 20; // the height of the line for a short night
 
 const DEFAULTS = { bedMin: 23 * 60, wakeMin: 7 * 60, quality: 3, tags: [], stages: null };
 
@@ -48,6 +50,7 @@ function closeSheet() {
 export default function LogScreen({ sheet = false }) {
   const { user } = useAuth(); // המשתמשת המחוברת
   const { space } = useTabBarLayout();
+  const { fontScale } = useWindowDimensions(); // the text size picked in the phone's settings
   const { connected: healthConnected } = useHealth(); // picked before the dashboard, or in Settings
   const today = todayString();
   const [date, setDate] = useState(today); // הלילה שמסתיים בתאריך הזה
@@ -258,23 +261,18 @@ export default function LogScreen({ sheet = false }) {
         />
       </Appear>
 
-      {importing ? (
-        <View style={styles.import}>
-          <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={styles.note}>{t('health.looking', { app: healthApp })}</Text>
-        </View>
-      ) : null}
-      {!importing && healthConnected && importNote ? <Appear key={importNote}><Text style={styles.note}>{importNote}</Text></Appear> : null}
-
       <Appear index={2}>
         <SleepClock bedMin={bedMin} wakeMin={wakeMin} logged={existing ? true : loadFailed ? null : false} onChange={changeTimes} />
       </Appear>
 
-      {duration < 6 * 60 ? (
-        <Appear>
-          <Text style={styles.warn}>{t('log.shortWarning')}</Text>
-        </Appear>
-      ) : null}
+      {/* The line is always there, so a short night doesn't push the rest of the screen down */}
+      <View style={{ minHeight: WARN_LINE * fontScale }}>
+        {duration < 6 * 60 ? (
+          <Appear>
+            <Text style={styles.warn}>{t('log.shortWarning')}</Text>
+          </Appear>
+        ) : null}
+      </View>
 
       <Appear index={3} style={styles.group}>
         <Text style={styles.section}>{t('log.howDidYouSleep')}</Text>
@@ -302,6 +300,19 @@ export default function LogScreen({ sheet = false }) {
         </PressableScale>
       </Appear>
 
+      {/* About the health app. At the bottom and with a room of its own, so moving between nights moves nothing */}
+      {healthConnected ? (
+        <View style={styles.health}>
+          {importing ? (
+            <View style={styles.import}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.note}>{t('health.looking', { app: healthApp })}</Text>
+            </View>
+          ) : null}
+          {!importing && importNote ? <Appear key={importNote}><Text style={styles.note}>{importNote}</Text></Appear> : null}
+        </View>
+      ) : null}
+
       {error || loadFailed ? <Appear><Text style={styles.error}>{error ?? t('log.loadError')}</Text></Appear> : null}
 
       <CalendarModal
@@ -318,7 +329,7 @@ export default function LogScreen({ sheet = false }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  note: { color: colors.textMuted, fontSize: fontSizes.small, flexShrink: 1 },
+  note: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 19, flexShrink: 1, textAlign: 'center' },
   screen: { paddingTop: 80, paddingHorizontal: spacing.xl, gap: spacing.md },
   // On iPhone the sheet starts under the clock and icons; on Android it covers the whole screen
   sheet: { paddingTop: Platform.OS === 'ios' ? spacing.xxl : 60, paddingBottom: 48 },
@@ -334,10 +345,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  warn: { color: colors.warning, fontSize: fontSizes.body },
+  warn: { color: colors.warning, fontSize: fontSizes.body, lineHeight: WARN_LINE, textAlign: 'center' },
+  health: { minHeight: 57 }, // three lines of text
   group: { gap: spacing.md },
   section: { color: colors.text, fontSize: fontSizes.heading, fontWeight: '700', marginTop: spacing.md },
-  import: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  import: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   save: {
     marginTop: spacing.xl,
     backgroundColor: colors.accent,

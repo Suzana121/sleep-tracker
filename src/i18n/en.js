@@ -236,7 +236,7 @@ export default {
   settings: {
     title: 'Settings',
     account: 'Account',
-    name: 'Name',
+    name: 'Name', // read by screen readers only
     namePlaceholder: 'Your name',
     save: 'Save',
     nameError: "Couldn't save the name. Please try again.",
@@ -276,7 +276,8 @@ export default {
     onAt: 'Every day at {{time}}', // on the dashboard
     off: 'Off',
     title: 'Bedtime reminder',
-    onText: 'Every day at this time',
+    onText: 'Every day at this time, with a heads-up {{m}} minutes before',
+    mayBeLate: 'The reminder may come late while the phone is locked. Tap here and allow "Alarms & reminders" so it comes on time.', // Android
     offText: 'Off. Turn it on to get a nudge every evening',
     earlier: '{{m}} minutes earlier',
     later: '{{m}} minutes later',
@@ -284,6 +285,8 @@ export default {
     blocked: "Notifications are off for this app. Tap to open your phone's settings and allow them.",
     error: "Couldn't set the reminder. Please try again.",
     channelName: 'Bedtime reminder',
+    headsUpTitle: 'Wind-down in {{m}} minutes',
+    headsUpBody: "A good moment to finish up what you're doing.",
     notificationTitle: 'Time to wind down 🌙',
     notificationBody: 'Put the screen away and get ready for bed.',
   },

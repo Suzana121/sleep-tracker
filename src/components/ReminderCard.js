@@ -4,9 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import Text from './AppText';
 import Appear from './Appear';
 import PressableScale from './PressableScale';
-import { loadReminder, turnOffReminder, turnOnReminder } from '../services/reminderService';
+import { askAlarmPermission, loadReminder, needsAlarmPermission, turnOffReminder, turnOnReminder } from '../services/reminderService';
 import { addMinutes, formatTime } from '../utils/sleepMath';
-import { REMINDER_STEP } from '../utils/reminder';
+import { HEADS_UP, REMINDER_STEP } from '../utils/reminder';
 import { t } from '../i18n';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
@@ -22,6 +22,7 @@ export default function ReminderCard({ suggested, bedtime }) {
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState(false); // notifications are turned off for the app
+  const [mayBeLate, setMayBeLate] = useState(false); // Android may hold it back while the phone is locked
   const [error, setError] = useState(null);
 
   // Read the saved setting from the phone once
@@ -35,7 +36,23 @@ export default function ReminderCard({ suggested, bedtime }) {
       })
       .catch((e) => console.log('Reminder load error:', e))
       .finally(() => setLoaded(true));
+    needsAlarmPermission()
+      .then(setMayBeLate)
+      .catch((e) => console.log('Alarm permission error:', e));
   }, []);
+
+  async function allowOnTime() {
+    setBusy(true);
+    setError(null);
+    try {
+      setMayBeLate(!(await askAlarmPermission()));
+    } catch (e) {
+      console.log('Alarm permission error:', e);
+      setError(t('reminder.error'));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   // Schedule (or cancel) the notification, then show the new state
   async function apply(nextEnabled, nextMinutes) {
@@ -74,7 +91,7 @@ export default function ReminderCard({ suggested, bedtime }) {
       <View style={styles.top}>
         <View style={styles.titleBox}>
           <Text style={styles.title}>{t('reminder.title')}</Text>
-          <Text style={styles.sub}>{enabled ? t('reminder.onText') : t('reminder.offText')}</Text>
+          <Text style={styles.sub}>{enabled ? t('reminder.onText', { m: HEADS_UP }) : t('reminder.offText')}</Text>
         </View>
         <Switch
           value={enabled}
@@ -116,6 +133,13 @@ export default function ReminderCard({ suggested, bedtime }) {
         <Text style={styles.hint}>{t('reminder.usualBedtime', { time: formatTime(bedtime) })}</Text>
       ) : null}
 
+      {enabled && mayBeLate ? (
+        <Appear>
+          <PressableScale onPress={allowOnTime} disabled={busy} accessibilityRole="button">
+            <Text style={styles.error}>{t('reminder.mayBeLate')}</Text>
+          </PressableScale>
+        </Appear>
+      ) : null}
       {blocked ? (
         <Appear>
           <PressableScale onPress={() => Linking.openSettings()}>

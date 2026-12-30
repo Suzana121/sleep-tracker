@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Font from 'expo-font';
 import { currentLanguage, isSupported, setLanguage } from '../i18n';
 import { fontFiles } from '../fonts';
-import { refreshReminder } from '../services/reminderService';
+import { refreshReminder, refreshReminderOnStart } from '../services/reminderService';
 
 const STORAGE_KEY = 'language';
 const LanguageContext = createContext(null);
@@ -28,6 +28,7 @@ export function LanguageProvider({ children }) {
       await applyLanguage(valid);
       setChoice(valid);
       setCurrent(currentLanguage());
+      refreshReminderOnStart().catch((e) => console.log('Reminder refresh error:', e)); // needs the language for its text
     }
     start();
   }, []);

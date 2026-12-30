@@ -16,8 +16,8 @@ test('English and Russian get no invisible characters', () => {
   expect(shown(-105)).toBe('−1:45 vs. the night before');
   expect(shown(25)).toBe('+0:25 vs. the night before');
   setLanguage('ru');
-  expect(shown(-105)).toBe('−1:45 к предыдущей ночи');
-  expect(shown(25)).toBe('+0:25 к предыдущей ночи');
+  expect(shown(-105)).toBe('−1:45 по сравнению с предыдущей ночью');
+  expect(shown(25)).toBe('+0:25 по сравнению с предыдущей ночью');
 });
 
 test.each(['he', 'en', 'ru'])('no change has no sign, and no night before has no text (%s)', (language) => {

@@ -233,7 +233,7 @@ export default {
   settings: {
     title: 'הגדרות',
     account: 'חשבון',
-    name: 'שם',
+    name: 'שם', // read by screen readers only
     namePlaceholder: 'השם שלך',
     save: 'שמירה',
     nameError: 'לא הצלחנו לשמור את השם. נסי שוב.',
@@ -273,7 +273,8 @@ export default {
     onAt: 'כל יום ב-{{time}}', // on the dashboard
     off: 'כבויה',
     title: 'תזכורת לשינה',
-    onText: 'כל יום בשעה הזו',
+    onText: 'כל יום בשעה הזו, עם התראה מקדימה {{m}} דקות לפני',
+    mayBeLate: 'כשהטלפון נעול התזכורת עלולה להגיע באיחור. לחצי כאן ואשרי "שעונים מעוררים ותזכורות", כדי שהיא תגיע בזמן.', // Android
     offText: 'כבויה. הפעילי אותה כדי לקבל תזכורת כל ערב',
     earlier: '{{m}} דקות מוקדם יותר',
     later: '{{m}} דקות מאוחר יותר',
@@ -281,6 +282,8 @@ export default {
     blocked: 'ההתראות של האפליקציה כבויות. לחצי כדי לפתוח את ההגדרות של הטלפון ולאשר אותן.',
     error: 'לא הצלחנו לקבוע את התזכורת. נסי שוב.',
     channelName: 'תזכורת לשינה',
+    headsUpTitle: 'עוד {{m}} דקות מתחילים להירגע',
+    headsUpBody: 'זה הזמן לסיים את מה שבאמצע.',
     notificationTitle: 'הגיע הזמן להירגע 🌙',
     notificationBody: 'הניחי את המסך והתכונני לשינה.',
   },

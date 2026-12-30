@@ -4,6 +4,7 @@ import Text from './AppText';
 import Animated from 'react-native-reanimated';
 import { transition } from '../motion';
 import { fontFor } from '../fonts';
+import { inputAlign } from '../utils/inputAlign';
 import { colors, fontSizes, spacing, radius } from '../theme';
 
 const AnimatedInput = Animated.createAnimatedComponent(TextInput);
@@ -17,7 +18,7 @@ export default function AuthField({ label, value, onChangeText, ...inputProps })
       <AnimatedInput
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={[styles.input, transition('borderColor'), focused && styles.focused, { fontFamily: fontFor('400') }]} // TextInput isn't AppText, so it gets its font here
+        style={[styles.input, transition('borderColor'), focused && styles.focused, { fontFamily: fontFor('400'), textAlign: inputAlign() }]} // TextInput isn't AppText, so it gets its font here
         value={value}
         onChangeText={onChangeText}
         placeholderTextColor={colors.placeholder}
@@ -41,7 +42,6 @@ const styles = StyleSheet.create({
     height: 52,
     color: colors.text,
     fontSize: fontSizes.lead,
-    textAlign: 'left', // start: left in English, right in Hebrew
   },
   focused: { borderColor: colors.primary },
 });

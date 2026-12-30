@@ -4,6 +4,8 @@ import { DAY, addMinutes } from './sleepMath';
 
 // The reminder goes off this long before your usual bedtime
 export const REMINDER_LEAD = 30;
+// Like an alarm clock, a first notification says that the reminder is about to come
+export const HEADS_UP = 5;
 // When there are no nights yet: 22:30, half an hour before 23:00
 export const DEFAULT_REMINDER = 22 * 60 + 30;
 // The − and + buttons move the reminder by this much
@@ -24,6 +26,13 @@ export function typicalBedtime(nights) {
 export function suggestedReminder(nights) {
   const bedtime = typicalBedtime(nights);
   return bedtime === null ? DEFAULT_REMINDER : addMinutes(bedtime, -REMINDER_LEAD);
+}
+
+// Without exact alarms Android can deliver tonight's reminder late, and scheduling it again would move it to
+// tomorrow. true from the heads-up until 3 hours after the reminder, when one may still be on its way
+const LATE_WINDOW = 3 * 60;
+export function mayStillArrive(now, minutes) {
+  return addMinutes(now, HEADS_UP - minutes) <= HEADS_UP + LATE_WINDOW;
 }
 
 // 1350 -> { hour: 22, minute: 30 }, the shape a daily notification trigger needs

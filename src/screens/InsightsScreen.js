@@ -3,10 +3,9 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, V
 import { useFocusEffect } from 'expo-router';
 import Text from '../components/AppText';
 import Appear from '../components/Appear';
-import GlassCard from '../components/GlassCard';
 import GoodNightsCard from '../components/GoodNightsCard';
-import IconCircle from '../components/IconCircle';
 import InfoTip from '../components/InfoTip';
+import InsightCard from '../components/InsightCard';
 import RegularityCard from '../components/RegularityCard';
 import TagInsightCard from '../components/TagInsightCard';
 import { useAuth } from '../context/AuthContext';
@@ -31,15 +30,7 @@ function TopCard({ insights }) {
     });
     text = t('insights.top');
   }
-  return (
-    <GlassCard style={styles.top}>
-      <IconCircle icon={icon} color={colors.primary} />
-      <View style={styles.topTexts}>
-        <Text style={styles.topTitle}>{title}</Text>
-        <Text style={styles.topText}>{text}</Text>
-      </View>
-    </GlassCard>
-  );
+  return <InsightCard icon={icon} title={title} text={text} />;
 }
 
 export default function InsightsScreen() {
@@ -144,11 +135,6 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 24, fontWeight: '700' }, // smaller than on the other tabs
   sub: { color: colors.textMuted, fontSize: fontSizes.small },
   error: { color: colors.warning, fontSize: fontSizes.body },
-
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.highlightCard, borderColor: colors.highlightBorder },
-  topTexts: { flex: 1, gap: 2 },
-  topTitle: { color: colors.text, fontSize: fontSizes.bodyLarge, fontWeight: '500' },
-  topText: { color: colors.textMuted, fontSize: fontSizes.small, lineHeight: 19 },
 
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   section: { color: colors.textMuted, fontSize: fontSizes.small },
