@@ -84,6 +84,9 @@
         }
       ]
     ],
+    "experiments": {
+      "baseUrl": "/suzana-onepager/sleep-demo"
+    },
     "extra": {
       "eas": {
         "projectId": "9880521c-f634-467d-b4d0-b72856b86c51"

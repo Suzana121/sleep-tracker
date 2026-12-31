@@ -118,17 +118,17 @@ export default function InsightsScreen() {
             </Appear>
           ) : null}
           {insights.length > 0 ? (
-            <View style={styles.sectionRow}>
+            <Appear index={3} style={styles.sectionRow}>
               <Text style={styles.section}>{t('insights.tagsTitle')}</Text>
               <InfoTip text={t('insights.note')} />
-            </View>
+            </Appear>
           ) : null}
           {insights.map((insight, i) => (
-            <Appear key={insight.tag} index={i + 3}>
+            <Appear key={insight.tag} index={i + 4}>
               <TagInsightCard insight={insight} />
             </Appear>
           ))}
-          <Appear index={insights.length + 3}>
+          <Appear index={insights.length + 4}>
             <RegularityCard regularity={regularity} />
           </Appear>
         </>
